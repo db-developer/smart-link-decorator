@@ -82,6 +82,8 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 ## Documentation & Resources
 
 - [Changelog](CHANGELOG.md): version history and release notes
+- [Design decisions](docs/design-decisions.md): why the plugin is built the
+  way it is
 - [Roadmap](docs/roadmap.md): goal, planned releases, known limits and ideas
 - [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a
   change
