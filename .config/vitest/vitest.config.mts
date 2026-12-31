@@ -6,14 +6,14 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
 
-    // Projektroot zwei Ebenen über .config/vitest
+    // root of the project, two levels above .config/vitest
     root: path.resolve(import.meta.dirname, "../.."),
     sequence: {
-      shuffle: false,     // keine Zufallsreihenfolge
-      concurrent: false,  // Tests NICHT parallel, sondern nacheinander
+      shuffle: false,     // no random order
+      concurrent: false,  // run tests one after another, not in parallel
     },
 
-    // nur Tests innerhalb von src/test/
+    // only tests in src/test/
     include: ["src/test/**/*.test.ts"],
     coverage: { reportsDirectory: path.resolve(import.meta.dirname, "../../build/coverage") },
   },

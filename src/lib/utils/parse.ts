@@ -1,11 +1,11 @@
-// Reusable, precompiled regex for Obsidian-style wiki links [[TeilA|TeilB]]
+// Reusable, precompiled regex for Obsidian-style wiki links [[PartA|PartB]]
 const WIKI_LINK_REGEX = /^\[\[([^|\]]*)\|([^\]]*)\]\]$/;
 
 /**
- * Extracts the two components of an Obsidian-style wiki link of the form [[TeilA|TeilB]].
+ * Extracts the two components of an Obsidian-style wiki link of the form [[PartA|PartB]].
  *
- * @param linkString - The full link string to parse, e.g., "[[InhaltA|InhaltB]]"
- * @returns An array [TeilA, TeilB]. If a part is missing, it is replaced with an empty string.
+ * @param linkString - The full link string to parse, e.g., "[[PartA|PartB]]"
+ * @returns An array [PartA, PartB]. If a part is missing, it is replaced with an empty string.
  *
  * Only the strict pattern with both parts separated by "|" is supported.
  */

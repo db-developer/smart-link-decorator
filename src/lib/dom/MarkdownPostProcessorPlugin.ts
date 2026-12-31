@@ -10,10 +10,6 @@ export abstract class MarkdownPostProcessorPlugin {
   // Private member for Obsidian Plugin settings
   private _settings!: SmartLinkSettings;
 
-  // Private members for DOM element and context
-  private _el!: HTMLElement;
-  private _ctx!: MarkdownPostProcessorContext;
-
   // Protected readonly processor instance
   protected readonly processor: MarkdownPostProcessor;
 
@@ -25,13 +21,6 @@ export abstract class MarkdownPostProcessorPlugin {
     this.processor = processor;
     // settings are not available at this point!
     // Error: this.processor.settings = this._settings;
-  }
-
-  /**
-   * Protected getter for obsidian settings
-   */
-  protected get settings(): SmartLinkSettings {
-    return this._settings;
   }
 
   /**

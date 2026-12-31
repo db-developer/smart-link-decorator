@@ -46,13 +46,13 @@ describe( "Running 02.utils/08.00.css.test.ts", () => {
       }));
 
       expect(css).toContain('[data-sld-type*="task"]');
-      expect(css.match(/task/g)?.length).toBeGreaterThan(1); // mehrfach im CSS
+      expect(css.match(/task/g)?.length).toBeGreaterThan(1); // several times in the CSS
     });
 
     test("includes color and background only if provided", () => {
       const css = getDynamicCSS(makeMapping({
         linkType: "note",
-        // keine color, keine background
+        // no color, no background
         underline: true
       }));
 
@@ -75,7 +75,7 @@ describe( "Running 02.utils/08.00.css.test.ts", () => {
         underline: false
       }));
 
-      // sicherstellen, dass es NUR "none" ist
+      // "none" and nothing else
       expect(css).toMatch(/text-decoration:\s*none/);
     });
 
