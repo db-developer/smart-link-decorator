@@ -61,6 +61,8 @@ The characters behind the prefix are compared with the beginning of the note nam
 | `@@A` | *Anna* |
 | `@@An` | *Anna*, *Anton* |
 
+The inserted link leads to the selected note, also if several notes have the same name. It contains the path of the note in this case. If the option **New link format** of Obsidian is not set to the shortest path, the link follows this option.
+
 A note appears in the suggestion list of one or more link types only, if it is explicitly associated with the corresponding link type in its frontmatter. This association can be defined in one of the following ways:
 
 - by adding the link type identifier to the note’s frontmatter `tags`, without `@` and the prefix, e.g. `person`, or

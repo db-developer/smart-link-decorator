@@ -452,7 +452,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * This method constructs a Markdown link using the selected file and its
    * display name, optionally prefixed with an emoji from the active mapping.
    * It then replaces the text range in the editor corresponding to the
-   * trigger token with the constructed link.
+   * trigger token with the constructed link. The link leads to the selected
+   * file, also if other files have the same name.
    *
    * Both file name matches and alias matches are correctly handled via
    * suggestion.displayName. If either the editor context or the mapping
@@ -468,7 +469,10 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const mapping = this.getMappingFromContext(context);
     if (!mapping) return;
 
-    const link = `[[${suggestion.file.basename}|${mapping.emoji} ${suggestion.displayName}]]`;
+    // the name of the note if it is unique, otherwise a path; see "New link format"
+    // in the settings of Obsidian
+    const target = this.app.metadataCache.fileToLinktext(suggestion.file, context.file.path, true);
+    const link   = `[[${target}|${mapping.emoji} ${suggestion.displayName}]]`;
 
     context.editor.replaceRange(link, context.start, context.end);
   }
