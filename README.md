@@ -1,6 +1,6 @@
-[BOTTOM](#dynamic-link-type-based-suggestion-lists) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE) [ROADMAP](ROADMAP.md)
-
 # Smart Link Decorator
+
+[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md)
 
 The **Smart Link Decorator** plugin makes internal Obsidian links that use aliases more intelligent by automatically enriching them with relevant additional information.
 
@@ -70,4 +70,4 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 
 <img src="docs/images/suggester.png" width="400">
 
-[TOP](#smart-link-decorator) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE) [ROADMAP](ROADMAP.md)
+[\[TOP\]](#smart-link-decorator) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md)

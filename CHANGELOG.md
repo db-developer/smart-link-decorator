@@ -1,6 +1,6 @@
-[BOTTOM](#100---2025-12-23) [LICENSE](LICENSE) [ROADMAP](ROADMAP.md) [README](README.md)
-
 # Changelog
+
+[\[BOTTOM\]](#100---2025-12-23) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md) • [\[README\]](README.md)
 
 All notable changes to this project will be documented in this file.
 
@@ -59,4 +59,4 @@ All notable changes to this project will be documented in this file.
 - Type-specific visual styling, including font color, background color, and underline options.
 - Automatic generation of link-type–specific CSS identifiers.
 
-[TOP](#changelog) [LICENSE](LICENSE) [ROADMAP](ROADMAP.md) [README](README.md)
+[\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md) • [\[README\]](README.md)

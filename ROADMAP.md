@@ -1,6 +1,6 @@
-[BOTTOM](#out-of-scope-things-that-will-not-be-touched-by-this-plugin) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE) [README](README.md)
-
 # Roadmap
+
+[\[BOTTOM\]](#out-of-scope-things-that-will-not-be-touched-by-this-plugin) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 This document outlines potential future directions for Smart Link Decorator.
 It is intended to provide transparency, not guarantees.
@@ -36,4 +36,4 @@ It is intended to provide transparency, not guarantees.
 - Graph-level manipulation or visualization.
 - Workflow automation beyond link decoration.
 
-[TOP](#roadmap) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE) [README](README.md)
+[\[TOP\]](#roadmap) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
