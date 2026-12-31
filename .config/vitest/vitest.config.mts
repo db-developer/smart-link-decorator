@@ -1,4 +1,4 @@
-import path from "path";
+import   path           from "path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -6,8 +6,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
 
-    // Projektroot eine Ebene über .config
-    root: path.resolve(__dirname, ".."),
+    // Projektroot zwei Ebenen über .config/vitest
+    root: path.resolve(import.meta.dirname, "../.."),
     sequence: {
       shuffle: false,     // keine Zufallsreihenfolge
       concurrent: false,  // Tests NICHT parallel, sondern nacheinander
@@ -15,5 +15,6 @@ export default defineConfig({
 
     // nur Tests innerhalb von src/test/
     include: ["src/test/**/*.test.ts"],
+    coverage: { reportsDirectory: path.resolve(import.meta.dirname, "../../build/coverage") },
   },
 });

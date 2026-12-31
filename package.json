@@ -6,11 +6,16 @@
   "license": "MIT",
   "main": "main.js",
   "scripts": {
-    "build": "rollup --config .config/rollup.config.mjs --environment BUILD:production",
-    "coverage": "vitest run --coverage --config .config/vitest.config.ts",
-    "test": "vitest run --config .config/vitest.config.ts",
-    "test:watch": "vitest --watch --config .config/vitest.config.ts",
-    "test:ui": "vitest --ui --config .config/vitest.config.ts"
+    "build": "grunt build",
+    "clean": "grunt clean",
+    "coverage": "vitest run --coverage --config .config/vitest/vitest.config.mts",
+    "deploy": "grunt deploy",
+    "test": "vitest run --config .config/vitest/vitest.config.mts",
+    "test:watch": "vitest --watch --config .config/vitest/vitest.config.mts",
+    "test:ui": "vitest --ui --config .config/vitest/vitest.config.mts"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "devDependencies": {
     "@codemirror/lang-markdown": "^6.5.3",
@@ -27,7 +32,14 @@
     "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
+    "grunt": "^1.6.3",
+    "grunt-call-rollup": "^3.0.3",
+    "grunt-contrib-clean": "^2.0.1",
+    "grunt-contrib-copy": "^1.0.0",
+    "grunt-mkdir": "^1.1.0",
     "jsdom": "^31.3.0",
+    "load-grunt-config": "^4.0.1",
+    "load-grunt-tasks": "^5.1.0",
     "obsidian": "1.14.4",
     "rollup": "^5.2.1",
     "tslib": "^2.9.1",

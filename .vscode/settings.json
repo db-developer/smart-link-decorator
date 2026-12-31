@@ -1,3 +1,3 @@
 {
-  "typescript.tsserver.project": ".config/tsconfig.json"
+  "typescript.tsserver.project": ".config/tsc/tsconfig.json"
 }
