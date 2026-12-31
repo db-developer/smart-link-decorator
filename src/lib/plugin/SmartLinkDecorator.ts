@@ -7,13 +7,14 @@ import { EditorView                      } from "@codemirror/view";
 import { CMLinkAliasReplacementPlugin    } from "../cm/CMLinkAliasReplacementPlugin";
 import { CMLinkDecoratorPlugin           } from "../cm/CMLinkDecoratorPlugin";
 import { SLD_SettingsFacet               } from "../cm/SettingsFacet";
+import { generateLinkCss                 } from "../css/linkStyles";
+import { StyleSheets                     } from "../css/StyleSheets";
 import { MarkdownPostProcessorPlugin     } from "../dom/MarkdownPostProcessorPlugin";
 import { InternalLinkPostProcessorPlugin } from "../dom/InternalLinkPostProcessorPlugin";
 import { SmartLinkSettings,
          DEFAULT_SETTINGS                } from "../settings/SmartLinkSettings";
 import { SmartLinkSettingTab             } from "../settings/SmartLinkSettingTab";
 import { SmartLinkSuggester              } from "../suggester/SmartLinkSuggester";
-import { getDynamicCSS                   } from "../utils/css";
 
 declare module "obsidian" {
   interface Editor {
@@ -37,9 +38,9 @@ declare module "obsidian" {
  *
  * Key responsibilities:
  * 1. Persist and manage plugin settings (settings).
- * 2. Inject dynamic CSS rules derived from the mappings.
+ * 2. Style the links in all windows with CSS derived from the mappings.
  * 3. Ensure all open and future Markdown editors observe the latest settings.
- * 4. Clean up resources on plugin unload (e.g., disconnecting MutationObservers).
+ * 4. Clean up resources on plugin unload (e.g., removing the styles).
  *
  * Notes:
  * - Uses WeakMaps/WeakSets to track per-editor and per-leaf state without
@@ -73,12 +74,18 @@ export class SmartLinkDecorator extends Plugin {
   // the entire editor configuration.
   private settingsCompartment = new Compartment();
 
+  // The CSS of the link types, in the documents of all windows.
+  private readonly styleSheets = new StyleSheets();
+
+  // Whether the plugin has been disabled, possibly before Obsidian has started.
+  private isUnloaded = false;
+
   /**
    * Plugin entry point.
    *
    * This method is called by Obsidian when the plugin is loaded.
    * It initializes persistent settings, registers editor extensions,
-   * injects dynamic styling, and sets up observers for newly created views.
+   * styles the links in all windows, and sets up observers for newly created views.
    */
   override async onload() {
     const pluginName = "Smart Link Decorator";
@@ -126,15 +133,15 @@ export class SmartLinkDecorator extends Plugin {
         )
       ]);
 
-      // Inject dynamic CSS rules derived from the current settings.
-      this.injectDynamicCSS();
+      // Style the links in all windows with the current settings.
+      this.initStyles();
 
       // Initialize observers that attach the CMLinkDecoratorPlugin to
       // newly created Markdown views (e.g. pane switches or new tabs).
       //
       // Preconditions:
       // - Settings are loaded.
-      // - Dynamic CSS is already injected.
+      // - The CSS of the link types is generated.
       this.initViewObservers();
 
       console.log("✅ " + pluginName + " successfully started up. Plugin loaded.");
@@ -153,6 +160,9 @@ export class SmartLinkDecorator extends Plugin {
    * explicitly released.
    */
   override onunload() {
+    this.isUnloaded = true;
+    this.styleSheets.detachAll();
+
     /**
      * No further cleanup is required:
      *
@@ -187,7 +197,7 @@ export class SmartLinkDecorator extends Plugin {
    *
    * This method performs three distinct steps:
    * 1. Saves the current settings object to Obsidian's persistent storage.
-   * 2. Re-injects dynamic CSS rules that depend on the updated settings.
+   * 2. Updates the styles of the links in all windows.
    * 3. Updates all open Markdown editors by reconfiguring the CodeMirror
    *    settings compartment, ensuring that editor plugins receive the
    *    new facet values without rebuilding the entire editor configuration.
@@ -198,7 +208,7 @@ export class SmartLinkDecorator extends Plugin {
    */
   async saveSettings() {
     await this.saveData(this.settings);
-    this.injectDynamicCSS();
+    this.updateStyles();
     this.updateAllEditors();
   }
 
@@ -230,32 +240,43 @@ export class SmartLinkDecorator extends Plugin {
   }
 
   /**
-   * Injects or updates dynamic CSS rules based on the current plugin settings.
+   * Styles the links in all windows: those that are open already, and those that
+   * are opened later.
    *
-   * This method ensures that a single <style> element with a stable ID exists
-   * in the document head and updates its contents whenever settings change.
-   * The generated CSS reflects the current prefix mappings and is applied
-   * globally across all editors.
+   * A style sheet belongs to the document of its window, so every pop-out window
+   * gets one of its own and loses it when it closes.
    *
-   * Notes:
-   * - The style element is reused on subsequent calls to avoid DOM clutter.
-   * - CSS generation is driven entirely by the current `settings.mappings`.
+   * @issues #8
    */
-  public injectDynamicCSS() {
-      const styleId = "sld-dynamic-styles";
-      let styleEl = document.getElementById(styleId);
+  private initStyles(): void {
+    this.updateStyles();
 
-      if (!styleEl) {
-          styleEl = document.createElement("style");
-          styleEl.id = styleId;
-          document.head.appendChild(styleEl);
-      }
+    this.registerEvent(this.app.workspace.on("window-open",  win => { this.styleSheets.attach(win.doc); }));
+    this.registerEvent(this.app.workspace.on("window-close", win => { this.styleSheets.detach(win.doc); }));
 
-      // Generate CSS rules for each prefix mapping configuration and
-      // replace the complete stylesheet content atomically.
-      styleEl.innerHTML = this.settings.mappings.map(mapping => {
-        return getDynamicCSS(mapping);
-      }).join("\n");
+    // during the start of Obsidian there are no tabs yet, and so no windows to find
+    this.app.workspace.onLayoutReady(() => { this.attachToOpenWindows(); });
+  }
+
+  /**
+   * Styles the links in all windows that are open, unless the plugin has been
+   * disabled in the meantime.
+   *
+   * @issues #8
+   */
+  private attachToOpenWindows(): void {
+    if (this.isUnloaded) return;
+
+    this.app.workspace.iterateAllLeaves(leaf => { this.styleSheets.attach(leaf.view.containerEl.ownerDocument); });
+  }
+
+  /**
+   * Generates the CSS of the link types again, for all windows.
+   *
+   * @issues #8
+   */
+  private updateStyles(): void {
+    this.styleSheets.update(generateLinkCss(this.settings.mappings));
   }
 
   /**

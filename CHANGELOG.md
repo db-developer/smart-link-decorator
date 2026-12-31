@@ -29,6 +29,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- The styles of the links disappear when the plugin is disabled (#8)
+- A link type whose name contains quotes or other special characters no longer
+  breaks the styles of the other link types (#8)
 - README: the tag of a link type is written without `@` and the prefix (#17)
 - ROADMAP: names the two cases in which the plugin changes a note (#17)
 

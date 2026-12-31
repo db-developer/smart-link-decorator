@@ -6,6 +6,7 @@
  *
  *//*
  *  Issues:
+ *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -53,5 +54,7 @@ export class EditorSuggest {
 }
 
 export class MarkdownView {
+  containerEl = document.createElement("div");
+
   constructor(public editor?: unknown) {}
 }

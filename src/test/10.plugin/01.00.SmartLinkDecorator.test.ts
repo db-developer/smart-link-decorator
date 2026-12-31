@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -28,9 +29,13 @@ import      { SmartLinkSuggester  } from "../../lib/suggester/SmartLinkSuggester
 import      { MarkdownView,
               type Plugin         } from "../__mocks__/obsidian";
 import      { wikilinks           } from "../__mocks__/wikilinks";
-import      { defined,
+import      { createDocument,
+              defined,
               invalid,
-              mapping             } from "../helpers";
+              mapping,
+              OTHERSHEET,
+              resetWindows,
+              sheetTexts          } from "../helpers";
 
 // A tab of the workspace.
 interface Leaf { view: unknown }
@@ -42,14 +47,18 @@ const TEXT = "See [[Anna|🧑Anna]] there.";
  *
  * - `api`:      what the plugin has registered
  * - `activate`: makes a leaf the active one
+ * - `emit`:     reports that a window opens or closes
+ * - `ready`:    reports that Obsidian has started; the tabs exist from then on
  */
 function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
-  const handlers: ((leaf: Leaf | null) => void)[] = [];
+  const handlers = new Map<string, (value: unknown) => void>();
+  let ready = (): void => undefined;
   const workspace = {
     getLeavesOfType:  () => leaves,
     iterateAllLeaves: (callback: (leaf: Leaf) => void) => { leaves.forEach(callback); },
-    on(name: string, handler: (leaf: Leaf | null) => void) {
-      handlers.push(handler);
+    onLayoutReady(callback: () => void) { ready = callback; },
+    on(name: string, handler: (value: unknown) => void) {
+      handlers.set(name, handler);
       return name;
     }
   };
@@ -57,7 +66,13 @@ function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
   const api    = invalid<Plugin>(plugin);
 
   api.data = data;
-  return { plugin, api, activate: (leaf: Leaf | null) => { handlers.forEach(handler => { handler(leaf); }); } };
+  return {
+    plugin,
+    api,
+    activate: (leaf: Leaf | null) => { handlers.get("active-leaf-change")?.(leaf); },
+    emit:     (name: "window-open" | "window-close", doc: Document) => { handlers.get(name)?.({ doc }); },
+    ready:    () => { ready(); }
+  };
 }
 
 /**
@@ -75,16 +90,9 @@ function shownTypes(cm: EditorView): (string | null)[] {
   return Array.from(cm.contentDOM.querySelectorAll("[data-sld-type]")).map(el => el.getAttribute("data-sld-type"));
 }
 
-/**
- * Returns the texts of all style elements of the document.
- */
-function styles(): string[] {
-  return Array.from(document.head.querySelectorAll("style#sld-dynamic-styles")).map(el => el.textContent);
-}
-
 describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
   beforeEach(() => {
-    document.head.replaceChildren();
+    resetWindows();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
   });
   afterEach(() => { vi.restoreAllMocks(); });
@@ -102,7 +110,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       expect(api.suggesters).toEqual([expect.any(SmartLinkSuggester)]);
       expect(api.postProcessors).toHaveLength(1);
       expect(api.extensions).toHaveLength(1);
-      expect(api.events).toEqual(["active-leaf-change"]);
+      expect(api.events).toEqual(["window-open", "window-close", "active-leaf-change"]);
     });
 
     test("uses the default settings if nothing is saved", async () => {
@@ -118,12 +126,6 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       await plugin.onload();
 
       expect(plugin.settings).toEqual({ mappings, loaded: true });
-    });
-
-    test("adds the styles of all link types", async () => {
-      await createPlugin().plugin.onload();
-
-      expect(styles()).toEqual([expect.stringMatching(/"person"[^]*"location"/)]);
     });
 
     test("decorates links in the reading view with the current settings", async () => {
@@ -188,7 +190,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
 
     test.each<[string, Leaf | null]>([
       ["no tab", null],
-      ["a tab without a note", { view: {} }],
+      ["a tab without a note", { view: { containerEl: document.createElement("div") } }],
       ["a note without an editor", { view: new MarkdownView() }],
       ["a note with an unknown editor", { view: new MarkdownView({}) }]
     ])("accepts %s", async (_name, leaf) => {
@@ -201,7 +203,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
   });
 
   describe("Testing saveSettings and loadSettings", () => {
-    test("saves the settings and updates styles and open editors", async () => {
+    test("saves the settings and updates open editors", async () => {
       const leaves: ReturnType<typeof createLeaf>[] = [];
       const { plugin, api, activate }               = createPlugin(leaves);
       plugin.settings = { mappings: [mapping("@", "🧑", "person")], loaded: true };
@@ -217,7 +219,6 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       await plugin.saveSettings();
 
       expect(api.data).toEqual(plugin.settings);
-      expect(styles()).toEqual([expect.stringContaining('"friend"')]);
       expect(leaves.map(({ cm }) => shownTypes(cm))).toEqual([["friend"], ["friend"]]);
     });
 
@@ -228,7 +229,6 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
 
       expect(plugin.settings).toEqual({ mappings, loaded: false });
       expect(api.data).toEqual(plugin.settings);
-      expect(styles()).toEqual([expect.stringContaining('"topic"')]);
     });
 
     test("loads the default settings if nothing is saved", async () => {
@@ -236,6 +236,77 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       await plugin.loadSettings();
 
       expect(api.data).toEqual(DEFAULT_SETTINGS);
+    });
+  });
+
+  describe("Testing the styles", () => {
+    const styles: unknown[] = [expect.stringMatching(/"person"[^]*"location"/)];
+
+    test("styles the links in all windows that are open when Obsidian has started", async () => {
+      const popout            = createDocument();
+      const { plugin, ready } = createPlugin([createLeaf(), { view: { containerEl: { ownerDocument: popout } } }]);
+      await plugin.onload();
+      ready();
+
+      expect(sheetTexts(document)).toEqual(styles);
+      expect(sheetTexts(popout)).toEqual([OTHERSHEET, ...styles]);
+    });
+
+    test("styles the links in a window that is opened later, until it closes", async () => {
+      const popout           = createDocument();
+      const { plugin, emit } = createPlugin();
+      await plugin.onload();
+
+      emit("window-open", popout);
+      expect(sheetTexts(popout)).toEqual([OTHERSHEET, ...styles]);
+
+      emit("window-close", popout);
+      expect(sheetTexts(popout)).toEqual([OTHERSHEET]);
+    });
+
+    test("applies changed settings in all windows at once", async () => {
+      const popout                  = createDocument();
+      const { plugin, emit, ready } = createPlugin([createLeaf()]);
+      await plugin.onload();
+      ready();
+      emit("window-open", popout);
+
+      plugin.settings = { mappings: [mapping("#", "🏷️", "topic")], loaded: true };
+      await plugin.saveSettings();
+
+      expect(sheetTexts(document)).toEqual([expect.stringContaining('"topic"')]);
+      expect(sheetTexts(popout)).toEqual([OTHERSHEET, expect.stringContaining('"topic"')]);
+    });
+
+    test("creates no style elements", async () => {
+      const { plugin, ready } = createPlugin([createLeaf()]);
+      const before            = document.querySelectorAll("style").length;
+      await plugin.onload();
+      ready();
+      await plugin.saveSettings();
+
+      expect(document.querySelectorAll("style")).toHaveLength(before);
+    });
+
+    test("removes the styles from all windows when the plugin is disabled", async () => {
+      const popout                  = createDocument();
+      const { plugin, emit, ready } = createPlugin([createLeaf()]);
+      await plugin.onload();
+      ready();
+      emit("window-open", popout);
+      plugin.onunload();
+
+      expect(sheetTexts(document)).toEqual([]);
+      expect(sheetTexts(popout)).toEqual([OTHERSHEET]);
+    });
+
+    test("adds no styles if the plugin is disabled before Obsidian has started", async () => {
+      const { plugin, ready } = createPlugin([createLeaf()]);
+      await plugin.onload();
+      plugin.onunload();
+      ready();
+
+      expect(sheetTexts(document)).toEqual([]);
     });
   });
 

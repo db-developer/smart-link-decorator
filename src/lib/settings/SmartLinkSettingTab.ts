@@ -10,7 +10,6 @@ import   SmartLinkDecorator    from "../main";
 import { I18N_KEYS,
          i18n                } from "../i18n";
 import { PrefixMapping       } from "../types/PrefixMapping";
-import { getSettingsTabCSS   } from "../utils/css";
 import { hexToRgba,
          normalizeColorToHex } from "../utils/color";
 
@@ -59,26 +58,11 @@ export class SmartLinkSettingTab extends PluginSettingTab {
   }
 
   /**
-   * Persists the current plugin settings and reapplies dynamic CSS.
-   *
-   * This method performs two steps in order:
-   * 1) Save the plugin's settings asynchronously to storage.
-   * 2) Re-inject dynamic CSS to reflect any changes in colors, backgrounds,
-   *    or other style-related settings.
-   *
-   * Notes:
-   * - The method is async because saving settings may involve
-   *   asynchronous I/O.
-   * - Re-injecting CSS after saving ensures that any changes
-   *   made by the user in the settings tab take immediate effect
-   *   in the editor or UI.
+   * Saves the current plugin settings. The plugin then updates the styles
+   * and the open editors, so that a change takes effect at once.
    */
   private async save() {
-    // Persist settings to Obsidian storage first
     await this.plugin.saveSettings();
-
-    // Then re-apply dynamic CSS to reflect updated visual settings
-    this.plugin.injectDynamicCSS();
   }
 
   /**
@@ -219,30 +203,5 @@ export class SmartLinkSettingTab extends PluginSettingTab {
           this.display();
         })
     );
-
-    this.addStyling(containerEl);
-  }
-
-  /**
-   * Injects the CSS required for the settings tab into the given container.
-   *
-   * The style element is added only once per container, identified by a
-   * fixed STYLE_ID, to avoid duplicate CSS injection on re-render
-   * (e.g. when display() is called multiple times).
-   *
-   * The actual CSS is provided by getSettingsTabCSS() to keep styling
-   * concerns separated from the UI logic.
-   */
-  private addStyling(containerEl: HTMLElement): void {
-    const STYLE_ID = "smartlink-decorator-settings-style";
-
-    if (containerEl.querySelector(`#${STYLE_ID}`)) {
-      return;
-    }
-
-    const styleEl = containerEl.createEl("style");
-    styleEl.id = STYLE_ID;
-
-    styleEl.textContent = getSettingsTabCSS();
   }
 }

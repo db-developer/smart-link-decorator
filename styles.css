@@ -11,3 +11,132 @@
   text-decoration: none;
   color: inherit
 }
+
+/* ===============================
+  Settings page: variables for columns & rows
+  =============================== */
+.smartlink-grid-wrapper {
+  --smartlink-header-row-height: 30px;
+  --smartlink-row-height: 40px;
+  --smartlink-max-rows: 6;
+
+  --col-prefix: 40px;
+  --col-emoji: 48px;
+  --col-linktype: 200px;
+  --col-color: 80px;        /* Font color */
+  --col-background: 80px;   /* Background color */
+  --col-underline: 60px;
+  --col-delete: 32px;
+}
+
+/* ===============================
+  Scroll wrapper with a fixed height
+  =============================== */
+.smartlink-grid-wrapper {
+  height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
+  min-height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
+  max-height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
+
+  overflow: auto; /* vertical + horizontal */
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  padding: 0 4px 4px 4px; /* 0 at the top, prevents a gap */
+  box-sizing: border-box;
+}
+
+/* ===============================
+  Sticky Header
+  =============================== */
+.smartlink-grid-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  background-color: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-left: calc(var(--size-4-3) + var(--size-4-3)); /* Obsidian spacing token + additional padding */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--smartlink-header-row-height);
+}
+
+.smartlink-grid-header .smartlink-grid > div {
+  width: 100%;
+  text-align: left;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ===============================
+  Grid for header & controls
+  =============================== */
+.smartlink-grid,
+.smartlink-grid-header .smartlink-grid {
+  display: grid;
+  grid-template-columns:
+    var(--col-prefix)
+    var(--col-emoji)
+    var(--col-linktype)
+    var(--col-color)
+    var(--col-background)
+    var(--col-underline)
+    var(--col-delete);
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  justify-items: start;
+}
+
+/* ===============================
+  Controls per row
+  =============================== */
+.smartlink-grid-row {
+  min-height: var(--smartlink-row-height);
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.smartlink-grid-row .setting-item-control,
+.smartlink-grid-row .setting-item-control > * {
+  margin: 0 !important;
+  justify-content: flex-start !important;
+  align-items: center;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* Text input */
+.smartlink-grid-row input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 4px;
+}
+
+/* Color Picker */
+.smartlink-grid-row input[type="color"] {
+  box-sizing: border-box;
+  justify-self: center;
+  padding: 0;
+}
+
+/* Toggle */
+.smartlink-grid-row .checkbox-container {
+  justify-self: center;
+  margin: 0 !important;
+}
+
+/* Delete Button */
+.smartlink-grid-row button {
+  justify-self: start;
+  margin: 0 !important;
+}
+
+/* Hover for rows */
+.smartlink-grid-row:hover {
+  background-color: var(--background-modifier-hover);
+}

@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -25,9 +26,11 @@ import "./01.i18n/10.00.keys.test";
 import "./01.i18n/11.00.types.test";
 import "./01.i18n/12.00.index.test";
 import "./02.utils/05.00.color.test";
-import "./02.utils/08.00.css.test";
 import "./02.utils/15.00.parse.test";
 import "./03.settings/01.00.SmartLinkSettings.test";
+import "./04.css/01.00.values.test";
+import "./04.css/05.00.linkStyles.test";
+import "./04.css/10.00.StyleSheets.test";
 import "./05.cm/01.00.SettingsFacet.test";
 import "./05.cm/05.00.buildDecorations.test";
 import "./05.cm/05.10.buildDecorations.test";
