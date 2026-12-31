@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -15,24 +16,36 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { DEFAULT_SETTINGS    } from "../../lib/settings/SmartLinkSettings";
-import { hexToRgba,
-         normalizeColorToHex } from "../../lib/utils/color";
+import { createDefaultSettings,
+         createMapping } from "../../lib/settings/SmartLinkSettings";
+import { toMappings    } from "../../lib/settings/convert";
 
 describe("Running 03.settings/01.00.SmartLinkSettings.test.ts", () => {
-  describe("Testing DEFAULT_SETTINGS", () => {
+  describe("Testing function createMapping", () => {
+    test("returns an empty link type with opaque colors", () => {
+      expect(createMapping()).toEqual({ prefix: "", emoji: "", linkType: "", color: "", colorOpacity: 100, background: "", backgroundOpacity: 100, underline: false });
+    });
+
+    test("takes over the given fields", () => {
+      expect(createMapping({ prefix: "#", underline: true })).toEqual({ ...createMapping(), prefix: "#", underline: true });
+    });
+  });
+
+  describe("Testing function createDefaultSettings", () => {
     test("has the link types person and location", () => {
-      expect(DEFAULT_SETTINGS.mappings.map(({ prefix, emoji, linkType }) => [prefix, emoji, linkType]))
+      expect(createDefaultSettings().mappings.map(({ prefix, emoji, linkType }) => [prefix, emoji, linkType]))
         .toEqual([["@", "🧑", "person"], [">", "📌", "location"]]);
     });
 
-    test("is not marked as loaded", () => {
-      expect(DEFAULT_SETTINGS.loaded).toBe(false);
+    test("has settings that need no conversion", () => {
+      const { mappings } = createDefaultSettings();
+      expect(toMappings(mappings)).toEqual(mappings);
     });
 
-    test.each(DEFAULT_SETTINGS.mappings)("has colors the settings page can show for $linkType", ({ color, background, backgroundAlpha }) => {
-      expect(normalizeColorToHex(color)).toBe(color);
-      expect(hexToRgba(normalizeColorToHex(background), backgroundAlpha)).toBe(background);
+    test("returns new objects with every call", () => {
+      const first = createDefaultSettings(), second = createDefaultSettings();
+      expect(first.mappings).not.toBe(second.mappings);
+      expect(first.mappings[0]).not.toBe(second.mappings[0]);
     });
   });
 });

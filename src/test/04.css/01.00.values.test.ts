@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *
  *  © 2026, db-developer.
@@ -15,9 +16,10 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { cssColor,
-         cssString } from "../../lib/css/values";
-import { invalid   } from "../helpers";
+import      { cssColor,
+              cssString } from "../../lib/css/values";
+import type { Color     } from "../../lib/settings/color";
+import      { invalid   } from "../helpers";
 
 describe("Running 04.css/01.00.values.test.ts", () => {
   describe("Testing function cssString", () => {
@@ -39,14 +41,23 @@ describe("Running 04.css/01.00.values.test.ts", () => {
   });
 
   describe("Testing function cssColor", () => {
-    test.each(["#abc", "#abcd", "#ffb347", "#FFB34780", "rgb(255,165,0)", "rgba(255,165,0,0.15)", "rgba( 255, 165, 0, 1 )", "rgba(1,2,3,.5)", "yellow"])(
-      "accepts %s", value => {
-        expect(cssColor(value)).toBe(value);
-      });
+    test.each<[Color, number, string]>([
+      ["#ffb347", 100, "#ffb347"],
+      ["#ffa500", 15, "#ffa50026"],
+      ["#ffa500", 0, "#ffa50000"],
+      ["color-red", 100, "var(--color-red)"],
+      ["color-red", 15, "color-mix(in srgb, var(--color-red) 15%, transparent)"]
+    ])("combines %s with an opacity of %d %%", (color, opacity, expected) => {
+      expect(cssColor(color, opacity)).toBe(expected);
+    });
 
-    test.each(["", "#ab", "#abcde", "#ggg", "red; color: blue", "red blue", "rgb(1,2)", "rgba(1,2,3,0.5); color: red", "#fff } body { display: none", "url(x)", null, undefined, 7])(
-      "rejects %s", value => {
-        expect(cssColor(value)).toBeNull();
-      });
+    test.each([null, undefined, -1, 101, 0.5, "15"])("takes the opacity %s as 100 %%", opacity => {
+      expect(cssColor("#ffb347", invalid<number>(opacity))).toBe("#ffb347");
+      expect(cssColor("color-red", invalid<number>(opacity))).toBe("var(--color-red)");
+    });
+
+    test.each(["", "yellow", "#abc", "rgb(1,2,3)", "red; color: blue", "#ffffff } body { display: none", "url(x)", null, undefined, 7])("rejects %s", value => {
+      expect(cssColor(invalid<Color>(value), 100)).toBeNull();
+    });
   });
 });

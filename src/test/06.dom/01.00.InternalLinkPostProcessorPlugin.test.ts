@@ -22,7 +22,7 @@ import type { SmartLinkSettings               } from "../../lib/settings/SmartLi
 import      { invalid,
               mapping                         } from "../helpers";
 
-const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")], loaded: true };
+const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")] };
 
 /**
  * Processes a rendered block and returns it.
@@ -74,7 +74,7 @@ describe("Running 06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts", () => {
 
     test("updates the link type if the settings have changed", () => {
       const block = process(createBlock('<a class="internal-link">🧑Anna</a>'));
-      process(block, { mappings: [mapping("@", "🧑", "friend")], loaded: true });
+      process(block, { mappings: [mapping("@", "🧑", "friend")] });
 
       expect(block.innerHTML).toBe('<span data-sld-type="friend"><a class="internal-link">🧑Anna</a></span>');
     });

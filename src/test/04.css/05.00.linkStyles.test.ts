@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *
  *  © 2026, db-developer.
@@ -31,17 +32,17 @@ function cssOf(values: Partial<Record<keyof PrefixMapping, unknown>>): string {
 describe("Running 04.css/05.00.linkStyles.test.ts", () => {
   describe("Testing function generateLinkCss", () => {
     test("styles a link type in Live Preview and in the reading view, also under the mouse", () => {
-      expect(cssOf({ color: "#ffb347", background: "rgba(255,165,0,0.15)", underline: false })).toBe(`
+      expect(cssOf({ color: "#ffb347", background: "#ffa500", backgroundOpacity: 15, underline: false })).toBe(`
 .cm-s-obsidian .cm-hmd-internal-link.cm-link-alias [data-sld-type*="person"] .cm-underline, span[data-sld-type*="person"] a.internal-link {
   color: #ffb347;
-  background-color: rgba(255,165,0,0.15);
+  background-color: #ffa50026;
   border-radius: 11px;
   font-size: 14px;
   padding: 2px 7px 4px 7px;
   text-decoration: none !important;
 }
 .cm-s-obsidian .cm-hmd-internal-link.cm-link-alias [data-sld-type*="person"] .cm-underline:hover, span[data-sld-type*="person"] a.internal-link:hover {
-  background-color: color-mix(in srgb, rgba(255,165,0,0.15) 70%, white);
+  background-color: color-mix(in srgb, #ffa50026 70%, white);
   text-decoration: none !important;
 }
 `.trimStart());
@@ -76,6 +77,13 @@ describe("Running 04.css/05.00.linkStyles.test.ts", () => {
       ])("leaves a link %s as it is", (_name, html) => {
         expect(matches(html, ".cm-underline")).toEqual([false, false]);
       });
+    });
+
+    test("uses the colors of the theme with their opacity", () => {
+      const css = cssOf({ color: "text-accent", colorOpacity: 50, background: "color-blue" });
+
+      expect(css).toContain("  color: color-mix(in srgb, var(--text-accent) 50%, transparent);\n");
+      expect(css).toContain("  background-color: var(--color-blue);\n");
     });
 
     test("underlines the links of a link type", () => {

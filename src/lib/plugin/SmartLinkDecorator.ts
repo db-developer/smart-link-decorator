@@ -1,20 +1,28 @@
-import { Plugin,
+import { App,
          MarkdownView,
-         WorkspaceLeaf                   } from "obsidian";
+         PluginManifest,
+         WorkspaceLeaf                      } from "obsidian";
 import { Compartment,
-         StateEffect                     } from "@codemirror/state";
-import { EditorView                      } from "@codemirror/view";
-import { CMLinkAliasReplacementPlugin    } from "../cm/CMLinkAliasReplacementPlugin";
-import { CMLinkDecoratorPlugin           } from "../cm/CMLinkDecoratorPlugin";
-import { SLD_SettingsFacet               } from "../cm/SettingsFacet";
-import { generateLinkCss                 } from "../css/linkStyles";
-import { StyleSheets                     } from "../css/StyleSheets";
-import { MarkdownPostProcessorPlugin     } from "../dom/MarkdownPostProcessorPlugin";
-import { InternalLinkPostProcessorPlugin } from "../dom/InternalLinkPostProcessorPlugin";
-import { SmartLinkSettings,
-         DEFAULT_SETTINGS                } from "../settings/SmartLinkSettings";
-import { SmartLinkSettingTab             } from "../settings/SmartLinkSettingTab";
-import { SmartLinkSuggester              } from "../suggester/SmartLinkSuggester";
+         StateEffect                        } from "@codemirror/state";
+import { EditorView                         } from "@codemirror/view";
+import { AbstractObsidianPluginWithSettings } from "ts-obsidian-plugin";
+import { CMLinkAliasReplacementPlugin       } from "../cm/CMLinkAliasReplacementPlugin";
+import { CMLinkDecoratorPlugin              } from "../cm/CMLinkDecoratorPlugin";
+import { SLD_SettingsFacet                  } from "../cm/SettingsFacet";
+import { generateLinkCss                    } from "../css/linkStyles";
+import { StyleSheets                        } from "../css/StyleSheets";
+import { MarkdownPostProcessorPlugin        } from "../dom/MarkdownPostProcessorPlugin";
+import { InternalLinkPostProcessorPlugin    } from "../dom/InternalLinkPostProcessorPlugin";
+import { I18N,
+         I18NService                        } from "../i18n";
+import { toMappings                         } from "../settings/convert";
+import { createDefaultSettings,
+         SmartLinkSettings                  } from "../settings/SmartLinkSettings";
+import { SmartLinkSuggester                 } from "../suggester/SmartLinkSuggester";
+import { PrefixMapping                      } from "../types/PrefixMapping";
+import { SmartLinkSettingTab                } from "../ui";
+import { LOG,
+         PLUGINNAME                         } from "../utils/log";
 
 declare module "obsidian" {
   interface Editor {
@@ -49,14 +57,15 @@ declare module "obsidian" {
  * - Settings changes propagate via the settings compartment, triggering
  *   editor plugin updates deterministically.
  */
-export class SmartLinkDecorator extends Plugin {
+export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<SmartLinkSettings> {
   // Initialized during onload(); guaranteed to be available for the plugin lifetime.
   private suggester!: SmartLinkSuggester;
 
-  // Holds the current plugin settings.
-  // Initialized with a copy of the default settings and updated when the user
-  // changes configuration options.
-  override settings: SmartLinkSettings = { ...DEFAULT_SETTINGS };
+  /*
+   *  The link types of the settings. The editors keep this array, so its content is
+   *  replaced when the settings are loaded, never the array.
+   */
+  private readonly mappings: PrefixMapping[] = [];
 
   // Maps individual CodeMirror EditorView instances to their corresponding
   // configuration compartments.
@@ -81,6 +90,30 @@ export class SmartLinkDecorator extends Plugin {
   private isUnloaded = false;
 
   /**
+   * Creates the plugin and sets the language of its texts.
+   *
+   * @param app - The app of Obsidian.
+   * @param manifest - The manifest of the plugin.
+   *
+   * @issues #7
+   */
+  constructor(app: App, manifest: PluginManifest) {
+    super(app, manifest);
+    I18NService.init({ app });
+  }
+
+  /**
+   * Returns the settings for a vault without saved settings.
+   *
+   * @returns New default settings.
+   *
+   * @issues #7
+   */
+  getDefaultSettings(): SmartLinkSettings {
+    return createDefaultSettings();
+  }
+
+  /**
    * Plugin entry point.
    *
    * This method is called by Obsidian when the plugin is loaded.
@@ -88,20 +121,11 @@ export class SmartLinkDecorator extends Plugin {
    * styles the links in all windows, and sets up observers for newly created views.
    */
   override async onload() {
-    const pluginName = "Smart Link Decorator";
     try {
-      console.log("⚠️ " + pluginName + " starting up...");
+      await this.loadSettings();
 
-      // Load persisted plugin settings asynchronously and merge them
-      // with the default settings. Defaults act as a safety net for
-      // newly introduced options.
-      const loaded: unknown = await this.loadData();
-      if ( loaded ) {
-          this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded, { loaded: true });
-      }
-
-      // Register the plugin's settings tab in Obsidian's settings UI.
-      this.addSettingTab(new SmartLinkSettingTab(this.app, this));
+      // The settings page shows its examples with the styles of the link types.
+      this.addSettingTab(new SmartLinkSettingTab(this.app, this, doc => { this.styleSheets.attach(doc); }));
 
       // Initialize and register the editor suggester.
       // registerEditorSuggest() binds the suggester to the editor lifecycle and
@@ -146,12 +170,9 @@ export class SmartLinkDecorator extends Plugin {
 
       // Notes can be open already when the plugin is enabled.
       this.decorateRenderedLinks();
-
-      console.log("✅ " + pluginName + " successfully started up. Plugin loaded.");
     }
     catch (error) {
-      console.error("❌ " + pluginName + " failed to load:", error);
-      return;
+      LOG.notice(`${PLUGINNAME}: ${I18N("error.load")}`, error);
     }
   }
 
@@ -183,40 +204,56 @@ export class SmartLinkDecorator extends Plugin {
   }
 
   /**
-   * Loads persisted plugin settings and applies them as the current configuration.
+   * Loads the saved settings, or the default settings if there are none. Settings
+   * of version 1.1.1 are converted; the file changes only with the next save.
    *
-   * This method merges the stored settings with the default settings to ensure
-   * that newly introduced options always have valid fallback values.
-   * The merged settings are saved and propagated.
+   * @returns A promise that is fulfilled when the settings are loaded.
+   *
+   * @issues #7
    */
-  async loadSettings() {
-    const loaded: unknown = await this.loadData();
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded ?? {});
-    await this.saveSettings();
+  override async loadSettings(): Promise<void> {
+    await super.loadSettings();
+
+    this.mappings.splice(0, Infinity, ...toMappings(this.settings.mappings));
+    this.settings.mappings = this.mappings;
   }
 
   /**
-   * Persists plugin settings and propagates all relevant changes.
+   * Saves the settings and displays the links with them.
    *
-   * This method performs four distinct steps:
-   * 1. Saves the current settings object to Obsidian's persistent storage.
-   * 2. Updates the styles of the links in all windows.
-   * 3. Updates all open Markdown editors by reconfiguring the CodeMirror
-   *    settings compartment, ensuring that editor plugins receive the
-   *    new facet values without rebuilding the entire editor configuration.
-   * 4. Decorates the links that Obsidian has rendered already.
+   * @returns A promise that is rejected if the settings cannot be saved.
    *
-   * Note:
-   * - Editor updates are handled explicitly via `updateAllEditors()`,
-   *   replacing the need for a global `workspace.updateOptions()` call.
+   * @issues #7
    */
-  async saveSettings() {
-    await this.saveData(this.settings);
+  override async saveSettings(): Promise<void> {
+    await super.saveSettings();
+    this.applySettings();
+  }
+
+  /**
+   * Displays the links again after the settings were changed outside of this window,
+   * e.g. by a sync.
+   *
+   * @returns A promise that is fulfilled when the new settings apply.
+   *
+   * @issues #7
+   */
+  override async onExternalSettingsChange(): Promise<void> {
+    await super.onExternalSettingsChange();
+    this.applySettings();
+  }
+
+  /**
+   * Applies the settings to the styles in all windows, to all open editors and to
+   * the links that Obsidian has rendered already.
+   *
+   * @issues #7
+   */
+  private applySettings(): void {
     this.updateStyles();
     this.updateAllEditors();
     this.decorateRenderedLinks();
   }
-
   /**
    * Propagates updated plugin settings to all open Markdown editors.
    *

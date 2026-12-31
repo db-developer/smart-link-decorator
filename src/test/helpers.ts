@@ -42,7 +42,7 @@ export function defined<T>(value: T | null | undefined, what: string): T {
  *  Returns a link type with a neutral styling.
  */
 export function mapping(prefix: string, emoji: string, linkType: string): PrefixMapping {
-  return { prefix, emoji, linkType, color: "#000000", background: "#ffffff", backgroundAlpha: 1, underline: false };
+  return { prefix, emoji, linkType, color: "#000000", colorOpacity: 100, background: "#ffffff", backgroundOpacity: 100, underline: false };
 }
 
 /**

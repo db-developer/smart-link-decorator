@@ -12,131 +12,155 @@
   color: inherit
 }
 
-/* ===============================
-  Settings page: variables for columns & rows
-  =============================== */
-.smartlink-grid-wrapper {
-  --smartlink-header-row-height: 30px;
-  --smartlink-row-height: 40px;
-  --smartlink-max-rows: 6;
-
-  --col-prefix: 40px;
-  --col-emoji: 48px;
-  --col-linktype: 200px;
-  --col-color: 80px;        /* Font color */
-  --col-background: 80px;   /* Background color */
-  --col-underline: 60px;
-  --col-delete: 32px;
+/* the settings page without the card that Obsidian draws under groups of settings */
+.plugin-settings-subtabs-group {
+  --setting-items-background: transparent;
+  --setting-items-border-width: 0;
+  --setting-items-padding-x: 0;
 }
 
-/* ===============================
-  Scroll wrapper with a fixed height
-  =============================== */
-.smartlink-grid-wrapper {
-  height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
-  min-height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
-  max-height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
+/* tabs of the settings page (ts-obsidian-ui-settings) */
+.plugin-settings-subtab-nav {
+  display: flex;
+}
 
-  overflow: auto; /* vertical + horizontal */
+.plugin-settings-subtab-nav-tab {
+  cursor: pointer;
+  padding: var(--size-4-2) var(--size-4-4);
   border: 1px solid var(--background-modifier-border);
-  border-radius: 6px;
-  padding: 0 4px 4px 4px; /* 0 at the top, prevents a gap */
-  box-sizing: border-box;
+  border-radius: var(--input-radius) var(--input-radius) 0 0;
 }
 
-/* ===============================
-  Sticky Header
-  =============================== */
-.smartlink-grid-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-
-  background-color: var(--background-primary);
-  border-bottom: 1px solid var(--background-modifier-border);
-  padding-left: calc(var(--size-4-3) + var(--size-4-3)); /* Obsidian spacing token + additional padding */
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: var(--smartlink-header-row-height);
+.plugin-settings-subtab-nav-tab-active {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
 }
 
-.smartlink-grid-header .smartlink-grid > div {
+.plugin-settings-subtab-content {
+  border-top: 2px solid var(--interactive-accent);
+  padding-top: var(--size-4-3);
+}
+
+/* table of the link types */
+.smartlink-table {
   width: 100%;
-  text-align: left;
-  box-sizing: border-box;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
+  border-collapse: collapse;
 }
 
-/* ===============================
-  Grid for header & controls
-  =============================== */
-.smartlink-grid,
-.smartlink-grid-header .smartlink-grid {
+.smartlink-table th,
+.smartlink-table td {
+  padding: var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+  text-align: start;
+}
+
+.smartlink-table code {
+  white-space: pre;
+}
+
+/* the cell stays a table cell, otherwise its border does not line up */
+.smartlink-table .smartlink-buttons {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.smartlink-buttons .clickable-icon {
+  display: inline-flex;
+}
+
+.smartlink-example {
+  pointer-events: none;
+}
+
+/* dialog for one link type */
+.smartlink-field {
+  flex-wrap: wrap;
+}
+
+/* two columns: the field, and next to it a color picker or the value of a
+ * slider. A field without a second control takes both columns. */
+.smartlink-field .setting-item-control {
+  --smartlink-main: 170px;
+  --smartlink-side: 76px;
   display: grid;
-  grid-template-columns:
-    var(--col-prefix)
-    var(--col-emoji)
-    var(--col-linktype)
-    var(--col-color)
-    var(--col-background)
-    var(--col-underline)
-    var(--col-delete);
-  gap: 8px;
-  align-items: center;
-  width: max-content;
-  justify-items: start;
+  grid-template-columns: var(--smartlink-main) var(--smartlink-side);
+  gap: var(--size-4-2);
 }
 
-/* ===============================
-  Controls per row
-  =============================== */
-.smartlink-grid-row {
-  min-height: var(--smartlink-row-height);
-  display: flex;
-  align-items: center;
+.is-phone .smartlink-field .setting-item-control {
+  --smartlink-main: 1fr;
+}
+
+.smartlink-field .setting-item-control > * {
+  box-sizing: border-box;
+  width: 100%;
   margin: 0;
 }
 
-.smartlink-grid-row .setting-item-control,
-.smartlink-grid-row .setting-item-control > * {
-  margin: 0 !important;
-  justify-content: flex-start !important;
-  align-items: center;
-  width: 100% !important;
-  box-sizing: border-box;
-}
-
-/* Text input */
-.smartlink-grid-row input[type="text"] {
+/* Obsidian fits a select box to its text */
+.smartlink-field .setting-item-control select.dropdown {
   width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0 4px;
+  max-width: none;
 }
 
-/* Color Picker */
-.smartlink-grid-row input[type="color"] {
-  box-sizing: border-box;
-  justify-self: center;
+.smartlink-field .setting-item-control > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* color and opacity are one group, without a line between them. Obsidian draws
+ * it with a selector of four classes, so this one needs more. */
+.modal .modal-content .setting-item.smartlink-field.smartlink-color {
+  padding-bottom: 0;
+}
+
+.modal .modal-content .setting-item.smartlink-field.smartlink-opacity {
+  border-top: none;
+}
+
+/* the color picker shows the opacity, too: the less, the more of the
+ * checkerboard behind the color is visible */
+.smartlink-color input[type="color"]::-webkit-color-swatch-wrapper {
+  overflow: hidden;
   padding: 0;
+  border-radius: var(--input-radius);
+  background: repeating-conic-gradient(var(--color-base-30) 0 25%, var(--color-base-60) 0 50%) 0 0 / 10px 10px;
 }
 
-/* Toggle */
-.smartlink-grid-row .checkbox-container {
-  justify-self: center;
-  margin: 0 !important;
+.smartlink-color input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 0;
+  opacity: var(--smartlink-opacity, 1);
 }
 
-/* Delete Button */
-.smartlink-grid-row button {
-  justify-self: start;
-  margin: 0 !important;
+/* the value stands behind the slider, below the color picker */
+.smartlink-opacity .setting-item-control .slider-value {
+  grid-area: 1 / 2;
+  text-align: end;
 }
 
-/* Hover for rows */
-.smartlink-grid-row:hover {
-  background-color: var(--background-modifier-hover);
+.smartlink-opacity .setting-item-control .slider {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+/* the description takes the rest of the line, the control stays next to it */
+body:not(.is-phone) .smartlink-field .setting-item-info {
+  flex: 1 1 0;
+}
+
+body:not(.is-phone) .smartlink-field .setting-item-control {
+  flex: 0 0 auto;
+}
+
+/* a line of its own, below both columns */
+.smartlink-problem {
+  flex: 1 0 100%;
+  margin-top: var(--size-4-2);
+  color: var(--text-error);
+  font-size: var(--font-ui-smaller);
+}
+
+.smartlink-problem:empty {
+  display: none;
 }

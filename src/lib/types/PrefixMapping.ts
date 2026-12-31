@@ -1,30 +1,43 @@
 /**
- * Defines a mapping between a prefix character and its replacement/visual styling.
+ *  src/lib/types/PrefixMapping.ts: ts-notes-smart-link-decorator
  *
- * This interface is used by SmartLink plugins to interpret aliases in wikilinks
- * and render or replace them appropriately.
+ *  A link type of the settings.
  *
- * Fields:
- * - prefix: The character that triggers this mapping (e.g., "@", ">").
- * - emoji: The replacement string (usually an emoji) for the alias.
- * - linkType: A logical type identifier for the link (e.g., "person", "location").
- * - color: The text color to use when displaying the link.
- * - background: The background color in CSS format (e.g., "#RRGGBB" or "#RRGGBBAA").
- * - backgroundAlpha: Numeric alpha value (0–1) for dynamic styling or transparency.
- * - underline: Boolean indicating whether the link should be underlined.
+ *  @module ts-notes-smart-link-decorator/types/PrefixMapping
  *
- * Notes:
- * - This structure allows the plugin to dynamically replace or style
- *   aliases in wikilinks based on user-defined or default mappings.
- * - The combination of background and backgroundAlpha facilitates
- *   fine-grained control of transparency in rendered elements.
+ *//*
+ *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+import type { Color } from "../settings/color";
+
+/**
+ *  A link type: how the plugin recognizes its links, and how they are displayed. An
+ *  empty color leaves the display of Obsidian or the theme unchanged.
  */
 export interface PrefixMapping {
+  // The character that is replaced with the emoji at the beginning of an alias.
   prefix: string;
+  // The emoji at the beginning of the alias; it tells the link type.
   emoji: string;
+  // The name of the link type, which notes carry as a tag or as a property.
   linkType: string;
-  color: string;
-  background: string;
-  backgroundAlpha: number;
+  // The color of the text.
+  color: Color;
+  // The opacity of the text color in percent, from 0 to 100.
+  colorOpacity: number;
+  // The color behind the text.
+  background: Color;
+  // The opacity of the background in percent, from 0 to 100.
+  backgroundOpacity: number;
+  // Underlines the link.
   underline: boolean;
 }

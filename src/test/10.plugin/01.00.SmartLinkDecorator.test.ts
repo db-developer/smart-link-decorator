@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
@@ -17,25 +18,28 @@
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import type { App,
-              PluginManifest      } from "obsidian";
+              PluginManifest        } from "obsidian";
 import      { EditorState,
-              type Extension      } from "@codemirror/state";
-import      { EditorView          } from "@codemirror/view";
-import        MainExport            from "../../lib/main";
-import      { SmartLinkDecorator  } from "../../lib/plugin";
-import      { SmartLinkSettingTab } from "../../lib/settings/SmartLinkSettingTab";
-import      { DEFAULT_SETTINGS    } from "../../lib/settings/SmartLinkSettings";
-import      { SmartLinkSuggester  } from "../../lib/suggester/SmartLinkSuggester";
+              type Extension        } from "@codemirror/state";
+import      { EditorView            } from "@codemirror/view";
+import        MainExport              from "../../lib/main";
+import      { SmartLinkDecorator    } from "../../lib/plugin";
+import      { createDefaultSettings } from "../../lib/settings/SmartLinkSettings";
+import      { SmartLinkSuggester    } from "../../lib/suggester/SmartLinkSuggester";
+import type { PrefixMapping         } from "../../lib/types/PrefixMapping";
+import      { SmartLinkSettingTab   } from "../../lib/ui/SmartLinkSettingTab";
+import      { LOG                   } from "../../lib/utils/log";
 import      { MarkdownView,
-              type Plugin         } from "../__mocks__/obsidian";
-import      { wikilinks           } from "../__mocks__/wikilinks";
+              openPage,
+              type Plugin           } from "../__mocks__/obsidian";
+import      { wikilinks             } from "../__mocks__/wikilinks";
 import      { createDocument,
               defined,
               invalid,
               mapping,
               OTHERSHEET,
               resetWindows,
-              sheetTexts          } from "../helpers";
+              sheetTexts            } from "../helpers";
 
 // A tab of the workspace.
 interface Leaf { view: unknown }
@@ -62,7 +66,7 @@ function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
       return name;
     }
   };
-  const plugin = new SmartLinkDecorator(invalid<App>({ workspace }), invalid<PluginManifest>({}));
+  const plugin = new SmartLinkDecorator(invalid<App>({ workspace, vault: { getConfig: () => null } }), invalid<PluginManifest>({ name: "Smart Link Decorator" }));
   const api    = invalid<Plugin>(plugin);
 
   api.data = data;
@@ -90,11 +94,15 @@ function shownTypes(cm: EditorView): (string | null)[] {
   return Array.from(cm.contentDOM.querySelectorAll("[data-sld-type]")).map(el => el.getAttribute("data-sld-type"));
 }
 
+/**
+ * Replaces the link types in the settings, as the settings page does.
+ */
+function setMappings(plugin: SmartLinkDecorator, ...mappings: PrefixMapping[]): void {
+  plugin.settings.mappings.splice(0, Infinity, ...mappings);
+}
+
 describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
-  beforeEach(() => {
-    resetWindows();
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-  });
+  beforeEach(() => { resetWindows(); });
   afterEach(() => { vi.restoreAllMocks(); });
 
   test("is the default export of the bundle", () => {
@@ -117,7 +125,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       const { plugin } = createPlugin();
       await plugin.onload();
 
-      expect(plugin.settings).toEqual(DEFAULT_SETTINGS);
+      expect(plugin.settings).toEqual(createDefaultSettings());
     });
 
     test("uses the saved settings", async () => {
@@ -125,14 +133,14 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       const { plugin } = createPlugin([], { mappings });
       await plugin.onload();
 
-      expect(plugin.settings).toEqual({ mappings, loaded: true });
+      expect(plugin.settings).toEqual({ mappings });
     });
 
     test("decorates links in the reading view with the current settings", async () => {
       const { plugin, api } = createPlugin();
       const block           = document.createElement("div");
       await plugin.onload();
-      plugin.settings = { mappings: [mapping("@", "🧑", "friend")], loaded: true };
+      setMappings(plugin, mapping("@", "🧑", "friend"));
 
       block.innerHTML = '<a class="internal-link">🧑Anna</a>';
       api.postProcessors.forEach(postProcess => { postProcess(block, {}); });
@@ -142,12 +150,12 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
 
     test("reports an error instead of throwing it", async () => {
       const error      = new Error("not readable");
-      const report     = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const report     = vi.spyOn(LOG, "notice").mockImplementation(() => undefined);
       const { plugin } = createPlugin();
       vi.spyOn(plugin, "loadData").mockRejectedValue(error);
       await plugin.onload();
 
-      expect(report).toHaveBeenCalledWith(expect.stringContaining("failed to load"), error);
+      expect(report).toHaveBeenCalledExactlyOnceWith("Smart Link Decorator: The plugin could not be started.", error);
     });
   });
 
@@ -223,7 +231,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       leaf.view.containerEl.innerHTML = TABLE;
       await plugin.onload();
 
-      plugin.settings = { mappings: [mapping("@", "🧑", "friend")], loaded: true };
+      setMappings(plugin, mapping("@", "🧑", "friend"));
       await plugin.saveSettings();
 
       expect(types(leaf.view)).toEqual(["friend", null]);
@@ -234,8 +242,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
   describe("Testing saveSettings and loadSettings", () => {
     test("saves the settings and updates open editors", async () => {
       const leaves: ReturnType<typeof createLeaf>[] = [];
-      const { plugin, api, activate }               = createPlugin(leaves);
-      plugin.settings = { mappings: [mapping("@", "🧑", "person")], loaded: true };
+      const { plugin, api, activate }               = createPlugin(leaves, { mappings: [mapping("@", "🧑", "person")] });
       await plugin.onload();
 
       // Obsidian adds the registered extensions to every editor; the second tab stays in the background
@@ -251,20 +258,61 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       expect(leaves.map(({ cm }) => shownTypes(cm))).toEqual([["friend"], ["friend"]]);
     });
 
-    test("loads the settings and saves them", async () => {
-      const mappings        = [mapping("#", "🏷️", "topic")];
-      const { plugin, api } = createPlugin([], { mappings });
+    test("reads the settings of version 1.1.1", async () => {
+      const { plugin } = createPlugin([], { mappings: [{ prefix: "#", emoji: "🏷️", linkType: "topic", color: "#ff0000", background: "rgba(0,0,255,0.15)", backgroundAlpha: 0.15, underline: true }], loaded: true });
       await plugin.loadSettings();
 
-      expect(plugin.settings).toEqual({ mappings, loaded: false });
-      expect(api.data).toEqual(plugin.settings);
+      expect(plugin.settings.mappings).toEqual([{ prefix: "#", emoji: "🏷️", linkType: "topic", color: "#ff0000", colorOpacity: 100, background: "#0000ff", backgroundOpacity: 15, underline: true }]);
     });
 
-    test("loads the default settings if nothing is saved", async () => {
+    test("saves nothing when it loads the settings", async () => {
       const { plugin, api } = createPlugin();
       await plugin.loadSettings();
 
-      expect(api.data).toEqual(DEFAULT_SETTINGS);
+      expect(api.data).toBeNull();
+    });
+
+    test("does not share the default settings with another plugin", async () => {
+      const first = createPlugin().plugin, second = createPlugin().plugin;
+      await first.loadSettings();
+      await second.loadSettings();
+
+      setMappings(first);
+      expect(second.settings).toEqual(createDefaultSettings());
+    });
+  });
+
+  describe("Testing onExternalSettingsChange", () => {
+    test("applies settings that were changed outside, e.g. by a sync", async () => {
+      const leaves: ReturnType<typeof createLeaf>[] = [];
+      const { plugin, api, ready }                  = createPlugin(leaves);
+      await plugin.onload();
+      const leaf         = createLeaf(invalid<Extension>(api.extensions));
+      const { mappings } = plugin.settings;
+      leaves.push(leaf);
+      ready();
+
+      api.data = { mappings: [mapping("@", "🧑", "friend")] };
+      await plugin.onExternalSettingsChange();
+
+      expect(shownTypes(leaf.cm)).toEqual(["friend"]);
+      expect(sheetTexts(document)).toEqual([expect.stringContaining('"friend"')]);
+      // the editors keep the list they were given
+      expect(plugin.settings.mappings).toBe(mappings);
+    });
+  });
+
+  describe("Testing the settings page", () => {
+    test("gets the styles, also if it has a window of its own", async () => {
+      const popout          = createDocument();
+      const { plugin, api } = createPlugin();
+      await plugin.onload();
+
+      const page = invalid<SmartLinkSettingTab>(api.tabs[0]);
+      popout.body.append(page.containerEl);
+      openPage(page);
+
+      expect(sheetTexts(popout)).toEqual([OTHERSHEET, expect.stringContaining('"person"')]);
     });
   });
 
@@ -300,7 +348,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       ready();
       emit("window-open", popout);
 
-      plugin.settings = { mappings: [mapping("#", "🏷️", "topic")], loaded: true };
+      setMappings(plugin, mapping("#", "🏷️", "topic"));
       await plugin.saveSettings();
 
       expect(sheetTexts(document)).toEqual([expect.stringContaining('"topic"')]);

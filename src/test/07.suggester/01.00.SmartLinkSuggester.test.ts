@@ -27,7 +27,7 @@ import      { invalid,
               mapping             } from "../helpers";
 
 const PLUGIN = invalid<SmartLinkDecorator>({
-  settings: { mappings: [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")], loaded: true }
+  settings: { mappings: [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")] }
 });
 
 // Name of a note and what Obsidian knows about it.

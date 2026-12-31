@@ -7,6 +7,7 @@
  *
  *//*
  *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *
  *  © 2026, db-developer.
@@ -66,12 +67,12 @@ function ruleOf(selector: string, declarations: [property: string, value: string
  *
  *  @issues #8
  */
-function cssOfLinkType({ linkType, color, background, underline }: PrefixMapping): string {
-  const surface    = cssColor(background);
+function cssOfLinkType({ linkType, color, colorOpacity, background, backgroundOpacity, underline }: PrefixMapping): string {
+  const surface    = cssColor(background, backgroundOpacity);
   const decoration = `${underline ? "underline" : "none"} !important`;
 
   return ruleOf(selectorOf(linkType), [
-    ["color",            cssColor(color)],
+    ["color",            cssColor(color, colorOpacity)],
     ["background-color", surface],
     ["border-radius",    "11px"],
     ["font-size",        "14px"],
