@@ -2,13 +2,15 @@
  *  styles.css: ts-notes-smart-link-decorator
  *
  *  Styles of the settings page and of the suggestion list. The styles of the links
- *  are not defined here, they are generated from the settings.
+ *  are generated from the settings; only what is the same for all link types is
+ *  defined here.
  *
  *  Issues:
  *  - initial implementation (before issues were tracked)
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *  - #28 Add file headers and doc comments to all source files
+ *  - #45 An alias with several parts looks like several links in Live Preview
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -22,6 +24,33 @@
 /* an entry of the suggestion list that was found by an alias */
 .smartlink-suggestion-alias {
   font-style: italic;
+}
+
+/*
+ *  Obsidian splits an alias in Live Preview, e.g. at "[". The parts look like one link:
+ *  only its ends are round. A further "|" is hidden, but still stands between two parts.
+ *  Every part but the last one:
+ */
+.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias:has(+ .cm-link-alias [data-sld-type]) [data-sld-type] .cm-underline,
+.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias:has(+ [data-sld-type] + .cm-link-alias) [data-sld-type] .cm-underline {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-right: 0;
+}
+
+/* every part but the first one */
+.cm-s-obsidian .cm-link-alias:has(> [data-sld-type]) + .cm-link-alias [data-sld-type] .cm-underline,
+.cm-s-obsidian .cm-link-alias:has(> [data-sld-type]) + [data-sld-type] + .cm-link-alias [data-sld-type] .cm-underline {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  padding-left: 0;
+}
+
+/* a tag in the alias looks like the rest of the link */
+.cm-s-obsidian .cm-hashtag.cm-link-alias:has([data-sld-type] .cm-underline) {
+  padding: 0;
+  border: none;
+  background-color: transparent;
 }
 
 /* the settings page without the card that Obsidian draws under groups of settings */
