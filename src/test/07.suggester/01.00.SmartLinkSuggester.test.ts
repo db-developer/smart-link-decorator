@@ -9,6 +9,7 @@
  *  - #20 Add a setting for the number of characters before aliases are suggested
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
+ *  - #39 Selecting a suggestion on a canvas card inserts nothing
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -30,7 +31,7 @@ import      { invalid,
               mapping             } from "../helpers";
 
 // The name of the first link type starts with a capital letter, tags are often in lower case.
-const MAPPINGS = [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")];
+const MAPPINGS = [mapping("@", "🧑", "Person"), mapping(">", "📌", "location"), mapping("!", "", "none")];
 
 // Name of a note and what Obsidian knows about it.
 type Notes = Record<string, { tags?: string[]; frontmatter?: Record<string, unknown> } | null>;
@@ -59,7 +60,8 @@ function createSuggester(notes: Notes = {}, paths: string[] = [], aliasMinLength
         return note ? invalid<CachedMetadata>({ ...note, tags: note.tags?.map(tag => ({ tag })) }) : null;
       },
       fileToLinktext({ basename, path }: TFile, source: string, omitExtension: boolean): string {
-        expect([source, omitExtension]).toEqual(["diary/Today.md", true]);
+        expect(["diary/Today.md", ""]).toContain(source);
+        expect(omitExtension).toBe(true);
         const unique = paths.filter(other => other.endsWith(`/${basename}.md`)).length === 1;
         return unique ? basename : path.replace(/\.md$/, "");
       }
@@ -280,19 +282,21 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
      *  @param query - The typed text; `null` if the list has been closed.
      *  @param suggestion - The values that differ from the default.
      *  @param paths - The paths of all notes that a link can lead to.
+     *  @param file - The note in the editor; `null` on a card of a canvas.
      *
      *  @returns The calls of `replaceRange`.
      *
-     *  @issues #4
+     *  @issues #4, #39
      */
     function select(
       query: string | null,
       suggestion: Partial<SmartLinkSuggestion> = {},
-      paths = ["notes/Anna.md"]
+      paths = ["notes/Anna.md"],
+      file: TFile | null = createFile("Today", "diary")
     ): unknown[][] {
       const replaceRange = vi.fn();
       const suggester    = createSuggester({}, paths);
-      const context      = { query, start, end, editor: { replaceRange }, file: createFile("Today", "diary") };
+      const context      = { query, start, end, editor: { replaceRange }, file };
 
       suggester.context = query === null ? null : invalid<EditorSuggestContext>(context);
       suggester.selectSuggestion({ file: createFile("Anna"), displayName: "Annie", matchType: "alias", ...suggestion });
@@ -313,6 +317,14 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
         .toEqual([[`[[family/Anna|🧑 ${shown}]]`, start, end]]);
       expect(select("@@An", { ...suggestion, file: createFile("Anna", "work") }, paths))
         .toEqual([[`[[work/Anna|🧑 ${shown}]]`, start, end]]);
+    });
+
+    test("inserts the link if the editor has no file, as on a card of a canvas", () => {
+      expect(select("@@An", {}, undefined, null)).toEqual([["[[Anna|🧑 Annie]]", start, end]]);
+    });
+
+    test("inserts no space in front of the name if the link type has no emoji", () => {
+      expect(select("@!An")).toEqual([["[[Anna|Annie]]", start, end]]);
     });
 
     test("inserts nothing without a context", () => {
