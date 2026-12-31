@@ -49,7 +49,7 @@ export const CMLinkDecoratorPlugin = ViewPlugin.fromClass(
      * - The SLD_SettingsFacet value changed (e.g., new mappings applied)
      */
     update(update: ViewUpdate) {
-      if (update.docChanged || update.viewportChanged || 
+      if (update.docChanged || update.viewportChanged ||
           update.startState.facet(SLD_SettingsFacet) !== update.state.facet(SLD_SettingsFacet)) {
         const settings = update.state.facet(SLD_SettingsFacet);
         this.decorations = buildLinkDecorations(update.view, settings);

@@ -226,7 +226,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       if (!text.endsWith("]]")) return null;
 
       // Reject nested or malformed wikilinks by disallowing additional
-      // opening delimiters inside the candidate link text.      
+      // opening delimiters inside the candidate link text.
       if (text.indexOf("[[", 2) !== -1) return null;
 
       // Return the absolute document range and the raw wikilink text.

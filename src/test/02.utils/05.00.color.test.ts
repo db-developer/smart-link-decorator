@@ -89,7 +89,7 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
       expect(filterInvalidCharacters).toBeDefined();
       expect(typeof filterInvalidCharacters).toBe("function");
     });
-  
+
     test("keeps valid lowercase hex characters", () => {
       expect(filterInvalidCharacters("0123456789abcdef"))
         .toEqual("0123456789abcdef".split(""));
@@ -265,7 +265,7 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
     });
 
     test("invalid characters are replaced using filterInvalidCharacters", () => {
-      // "g" → f , "z" → f  
+      // "g" → f , "z" → f
       // Input: g3 z9 k1   nach lowercase + filter: f3 f9 f1
       expect(extractHexComponents("#g3z9k1")).toEqual({
         r: "f3",
@@ -382,7 +382,7 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
       // z.B. #33669980 → r:51,g:102,b:153,a:0.502
       const spyAlpha = vi.spyOn(ColorUtils, "hexAlphaToFloat").mockReturnValue(0.502);
       const spyParse = vi.spyOn(ColorUtils, "parseHexByte").mockImplementation((s) => parseInt(s,16));
-      
+
       expect(hexToRgba("#33669980")).toBe("rgba(51,102,153,0.502)");
 
       spyAlpha.mockRestore();
@@ -408,30 +408,30 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
       expect(typeof parseRgbFunction).toBe("function");
     });
 
-    test('converts rgb(...) to hex', () => {
-      expect(parseRgbFunction('rgb(255, 0, 128)')).toBe('#ff0080');
-      expect(parseRgbFunction('rgb(51,102,153)')).toBe('#336699');
+    test("converts rgb(...) to hex", () => {
+      expect(parseRgbFunction("rgb(255, 0, 128)")).toBe("#ff0080");
+      expect(parseRgbFunction("rgb(51,102,153)")).toBe("#336699");
     });
 
-    test('converts rgba(...) to hex ignoring alpha', () => {
-      expect(parseRgbFunction('rgba(51,102,153,0.5)')).toBe('#336699');
-      expect(parseRgbFunction('rgba(0,255,0,1)')).toBe('#00ff00');
+    test("converts rgba(...) to hex ignoring alpha", () => {
+      expect(parseRgbFunction("rgba(51,102,153,0.5)")).toBe("#336699");
+      expect(parseRgbFunction("rgba(0,255,0,1)")).toBe("#00ff00");
     });
 
-    test('trims whitespace around numbers', () => {
-      expect(parseRgbFunction('rgb(  12 , 34 , 56 )')).toBe('#0c2238');
-      expect(parseRgbFunction('rgba(1, 2, 3, 0.9)')).toBe('#010203');
+    test("trims whitespace around numbers", () => {
+      expect(parseRgbFunction("rgb(  12 , 34 , 56 )")).toBe("#0c2238");
+      expect(parseRgbFunction("rgba(1, 2, 3, 0.9)")).toBe("#010203");
     });
 
-    test('returns null for invalid input', () => {
-      expect(parseRgbFunction('rgb()')).toBeNull();
-      expect(parseRgbFunction('rgba(255,255)')).toBeNull();
-      expect(parseRgbFunction('hsl(0,0%,0%)')).toBeNull();
-      expect(parseRgbFunction('')).toBeNull();
+    test("returns null for invalid input", () => {
+      expect(parseRgbFunction("rgb()")).toBeNull();
+      expect(parseRgbFunction("rgba(255,255)")).toBeNull();
+      expect(parseRgbFunction("hsl(0,0%,0%)")).toBeNull();
+      expect(parseRgbFunction("")).toBeNull();
     });
 
-    test('clamps values above 255 and below 0', () => {
-      expect(parseRgbFunction('rgb(-10, 300, 128)')).toBe('#00ff80');
+    test("clamps values above 255 and below 0", () => {
+      expect(parseRgbFunction("rgb(-10, 300, 128)")).toBe("#00ff80");
     });
   });
   /**
@@ -443,30 +443,30 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
       expect(typeof parseHex).toBe("function");
     });
 
-    test('converts 3-digit short hex to 6-digit', () => {
-      expect(parseHex('#369')).toBe('#336699');
+    test("converts 3-digit short hex to 6-digit", () => {
+      expect(parseHex("#369")).toBe("#336699");
     });
 
-    test('converts 4-digit short hex to 6-digit ignoring alpha', () => {
-      expect(parseHex('#369f')).toBe('#336699');
+    test("converts 4-digit short hex to 6-digit ignoring alpha", () => {
+      expect(parseHex("#369f")).toBe("#336699");
     });
 
-    test('returns 6-digit hex unchanged', () => {
-      expect(parseHex('#336699')).toBe('#336699');
+    test("returns 6-digit hex unchanged", () => {
+      expect(parseHex("#336699")).toBe("#336699");
     });
 
-    test('returns 6-digit hex from 8-digit input ignoring alpha', () => {
-      expect(parseHex('#336699cc')).toBe('#336699');
+    test("returns 6-digit hex from 8-digit input ignoring alpha", () => {
+      expect(parseHex("#336699cc")).toBe("#336699");
     });
 
-    test('returns null for input without #', () => {
-      expect(parseHex('336699')).toBeNull();
-      expect(parseHex('abc')).toBeNull();
-      expect(parseHex('')).toBeNull();
+    test("returns null for input without #", () => {
+      expect(parseHex("336699")).toBeNull();
+      expect(parseHex("abc")).toBeNull();
+      expect(parseHex("")).toBeNull();
     });
 
-    test('replaces invalid characters with f', () => {
-      expect(parseHex('#g0h')).toBe('#ff00ff'); // g → f, h → f, 0 ok
+    test("replaces invalid characters with f", () => {
+      expect(parseHex("#g0h")).toBe("#ff00ff"); // g → f, h → f, 0 ok
     });
   });
   /**
@@ -478,24 +478,24 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
       expect(typeof parseHexByte).toBe("function");
     });
 
-    test('parses valid hex bytes', () => {
-      expect(parseHexByte('00')).toBe(0);
-      expect(parseHexByte('ff')).toBe(255);
-      expect(parseHexByte('80')).toBe(128);
-      expect(parseHexByte('0a')).toBe(10);
-      expect(parseHexByte('A0')).toBe(160); // uppercase
+    test("parses valid hex bytes", () => {
+      expect(parseHexByte("00")).toBe(0);
+      expect(parseHexByte("ff")).toBe(255);
+      expect(parseHexByte("80")).toBe(128);
+      expect(parseHexByte("0a")).toBe(10);
+      expect(parseHexByte("A0")).toBe(160); // uppercase
     });
 
-    test('returns NaN for invalid hex characters', () => {
-      expect(parseHexByte('gg')).toBeNaN();
-      expect(parseHexByte('x1')).toBeNaN();
-      expect(parseHexByte('1x')).toBe(1);
-      expect(parseHexByte('')).toBeNaN();
+    test("returns NaN for invalid hex characters", () => {
+      expect(parseHexByte("gg")).toBeNaN();
+      expect(parseHexByte("x1")).toBeNaN();
+      expect(parseHexByte("1x")).toBe(1);
+      expect(parseHexByte("")).toBeNaN();
     });
 
-    test('handles edge cases', () => {
-      expect(parseHexByte('0')).toBe(0);    // single character, treated as 0
-      expect(parseHexByte('f')).toBe(15);   // single character, treated as f → 15
+    test("handles edge cases", () => {
+      expect(parseHexByte("0")).toBe(0);    // single character, treated as 0
+      expect(parseHexByte("f")).toBe(15);   // single character, treated as f → 15
     });
   });
   /**
@@ -506,39 +506,39 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
       expect(normalizeColorToHex).toBeDefined();
       expect(typeof normalizeColorToHex).toBe("function");
     });
-  
-    test('normalizes 3-digit hex', () => {
-      expect(normalizeColorToHex('#369')).toBe('#336699');
+
+    test("normalizes 3-digit hex", () => {
+      expect(normalizeColorToHex("#369")).toBe("#336699");
     });
 
-    test('normalizes 4-digit hex ignoring alpha', () => {
-      expect(normalizeColorToHex('#369f')).toBe('#336699');
+    test("normalizes 4-digit hex ignoring alpha", () => {
+      expect(normalizeColorToHex("#369f")).toBe("#336699");
     });
 
-    test('normalizes 6-digit hex', () => {
-      expect(normalizeColorToHex('#336699')).toBe('#336699');
+    test("normalizes 6-digit hex", () => {
+      expect(normalizeColorToHex("#336699")).toBe("#336699");
     });
 
-    test('normalizes 8-digit hex ignoring alpha', () => {
-      expect(normalizeColorToHex('#336699cc')).toBe('#336699');
+    test("normalizes 8-digit hex ignoring alpha", () => {
+      expect(normalizeColorToHex("#336699cc")).toBe("#336699");
     });
 
-    test('normalizes rgb(...) strings', () => {
-      expect(normalizeColorToHex('rgb(51,102,153)')).toBe('#336699');
-      expect(normalizeColorToHex('rgb( 12 , 34 , 56 )')).toBe('#0c2238');
+    test("normalizes rgb(...) strings", () => {
+      expect(normalizeColorToHex("rgb(51,102,153)")).toBe("#336699");
+      expect(normalizeColorToHex("rgb( 12 , 34 , 56 )")).toBe("#0c2238");
     });
 
-    test('normalizes rgba(...) strings ignoring alpha', () => {
-      expect(normalizeColorToHex('rgba(51,102,153,0.5)')).toBe('#336699');
+    test("normalizes rgba(...) strings ignoring alpha", () => {
+      expect(normalizeColorToHex("rgba(51,102,153,0.5)")).toBe("#336699");
     });
 
-    test('throws on empty input', () => {
-      expect(() => normalizeColorToHex('')).toThrow(/empty input/);
+    test("throws on empty input", () => {
+      expect(() => normalizeColorToHex("")).toThrow(/empty input/);
     });
 
-    test('throws on unsupported formats', () => {
-      expect(() => normalizeColorToHex('hsl(0,0%,0%)')).toThrow(/Unsupported color format/);
-      expect(() => normalizeColorToHex('blue')).toThrow(/Unsupported color format/);
+    test("throws on unsupported formats", () => {
+      expect(() => normalizeColorToHex("hsl(0,0%,0%)")).toThrow(/Unsupported color format/);
+      expect(() => normalizeColorToHex("blue")).toThrow(/Unsupported color format/);
     });
   });
 });

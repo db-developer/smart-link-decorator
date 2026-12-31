@@ -1,5 +1,5 @@
 import { MarkdownPostProcessorContext } from "obsidian";
-import { MarkdownPostProcessor        } from "./MarkdownPostProcessor"
+import { MarkdownPostProcessor        } from "./MarkdownPostProcessor";
 
 /**
  * Abstract base class for MarkdownPostProcessor plugins.

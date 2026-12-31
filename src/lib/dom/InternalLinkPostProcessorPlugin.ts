@@ -7,7 +7,7 @@ import { SmartLinkSettings            } from "../settings/SmartLinkSettings";
  *
  * This plugin is used by Obsidian as a MarkdownPostProcessor.
  * It encapsulates all logic for internal links that start with certain emoji prefixes.
- * 
+ *
  * How it works:
  * 1. `MarkdownPostProcessorPlugin.fromClass` creates an anonymous subclass of the
  *    abstract base plugin class `MarkdownPostProcessorPlugin`.
@@ -108,7 +108,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
         span.setAttribute(TYPE, mapping.linkType);
       }
       return node;
-    }    
+    }
 
     /**
      * Ensures that the link is wrapped in a <span>.
@@ -136,7 +136,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
 
         parentSpan = span;
       }
-      const item = { el: node.el, span: parentSpan as HTMLSpanElement, index: node.index };
+      const item = { el: node.el, span: parentSpan, index: node.index };
       // Set or update the data-sld-type attribute
       return this.setDataSldType(item);
     }

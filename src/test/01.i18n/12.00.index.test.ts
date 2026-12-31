@@ -1,9 +1,8 @@
-import { i18n               } from "../../lib/i18n";
-import { I18N_KEYS          } from "../../lib/i18n/keys";
-import { FALLBACK_LANGUAGE, 
-         RESOURCES          } from "../../lib/i18n/res";
-
-import type { I18NKey       } from "../../lib/i18n/types";
+import      { i18n      } from "../../lib/i18n";
+import      { I18N_KEYS } from "../../lib/i18n/keys";
+import      { FALLBACK_LANGUAGE,
+              RESOURCES } from "../../lib/i18n/res";
+import type { I18NKey   } from "../../lib/i18n/types";
 
 describe("Running 01.i18n/12.00.i18n.test.ts", () => {
   describe("Testing i18n()", () => {

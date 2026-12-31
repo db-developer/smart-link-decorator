@@ -9,7 +9,7 @@ import { CMLinkDecoratorPlugin           } from "../cm/CMLinkDecoratorPlugin";
 import { SLD_SettingsFacet               } from "../cm/SettingsFacet";
 import { MarkdownPostProcessorPlugin     } from "../dom/MarkdownPostProcessorPlugin";
 import { InternalLinkPostProcessorPlugin } from "../dom/InternalLinkPostProcessorPlugin";
-import { SmartLinkSettings, 
+import { SmartLinkSettings,
          DEFAULT_SETTINGS                } from "../settings/SmartLinkSettings";
 import { SmartLinkSettingTab             } from "../settings/SmartLinkSettingTab";
 import { SmartLinkSuggester              } from "../suggester/SmartLinkSuggester";
@@ -44,7 +44,7 @@ import { getDynamicCSS                   } from "../utils/css";
 export class SmartLinkDecorator extends Plugin {
   // Initialized during onload(); guaranteed to be available for the plugin lifetime.
   private suggester!: SmartLinkSuggester;
-  
+
   // Holds the current plugin settings.
   // Initialized with a copy of the default settings and updated when the user
   // changes configuration options.
@@ -179,7 +179,7 @@ export class SmartLinkDecorator extends Plugin {
      *   without external resources.
      *
      * - _settings is plain data.
-     * 
+     *
      * - suggester cannot be null and will be re-assigned in next onload
      *   (if required)
      */
@@ -285,7 +285,7 @@ export class SmartLinkDecorator extends Plugin {
       .map(leaf => leaf.view)
       .filter((view): view is MarkdownView => view instanceof MarkdownView);
   }
-  
+
   /**
    * Initializes observers for MarkdownView leaves to automatically attach
    * the CM link plugin to their EditorView instances.
@@ -327,7 +327,7 @@ export class SmartLinkDecorator extends Plugin {
         this.addCMLinkPluginToEditor(editor);
         this.processedLeaves.add(mdView);
       }
-    }
+    };
 
     // Initial processing: handle all already open leaves (MarkdownViews)
     this.app.workspace.iterateAllLeaves(leaf => processLeaf(leaf));
@@ -383,7 +383,7 @@ export class SmartLinkDecorator extends Plugin {
       ])
     });
   }
-  
+
   /**
    * Returns the underlying CodeMirror EditorView instance for the provided
    * Obsidian MarkdownView.

@@ -11,16 +11,16 @@ import { PrefixMapping } from "../types/PrefixMapping.js";
  * The rules are constructed based on the properties of the provided `PrefixMapping`.
  *
  * Expected structure of `mapping`:
- *  - mapping.linkType: string  
+ *  - mapping.linkType: string
  *        The active type that is targeted via the `data-sld-type` attribute.
  *
- *  - mapping.color?: string  
+ *  - mapping.color?: string
  *        Text color for links of this type. Applied only if a value exists.
  *
- *  - mapping.background?: string  
+ *  - mapping.background?: string
  *        Background color for links. Used in both normal and hover states.
  *
- *  - mapping.underline: boolean  
+ *  - mapping.underline: boolean
  *        Determines whether the link is underlined (`underline`) or not (`none`).
  *
  * Logic:
@@ -38,31 +38,31 @@ export function getDynamicCSS(mapping:PrefixMapping): string {
   return `
   /* --- Editor (Live Markdown) for ${mapping.linkType} --- */
   .cm-s-obsidian span.cm-hmd-internal-link.cm-link-alias [data-sld-type*="${mapping.linkType}"] > a.cm-underline {
-    ${mapping.color ? `color: ${mapping.color};` : ''}
-    ${mapping.background ? `background-color: ${mapping.background};` : ''}
+    ${mapping.color ? `color: ${mapping.color};` : ""}
+    ${mapping.background ? `background-color: ${mapping.background};` : ""}
     border-radius: 11px;
     font-size: 14px;
     padding: 2px 7px 4px 7px;
-    text-decoration: ${mapping.underline ? `underline` : `none`} !important;
+    text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }
   /* Editor Hover-Effekt (Live Markdown) for ${mapping.linkType} */
   .cm-s-obsidian span.cm-hmd-internal-link.cm-link-alias [data-sld-type*="${mapping.linkType}"] > a.cm-underline:hover {
-    ${mapping.background ? `background-color: color-mix(in srgb, ${mapping.background} 70%, white);` : ''}
-    text-decoration: ${mapping.underline ? `underline` : `none`} !important;
+    ${mapping.background ? `background-color: color-mix(in srgb, ${mapping.background} 70%, white);` : ""}
+    text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }
   /* --- Preview (gerendert) for ${mapping.linkType} --- */
   span[data-sld-type*="${mapping.linkType}"] a.internal-link {
-    ${mapping.color ? `color: ${mapping.color};` : ''}
-    ${mapping.background ? `background-color: ${mapping.background};` : ''}
+    ${mapping.color ? `color: ${mapping.color};` : ""}
+    ${mapping.background ? `background-color: ${mapping.background};` : ""}
     border-radius: 11px;
     font-size: 14px;
     padding: 2px 7px 4px 7px;
-    text-decoration: ${mapping.underline ? `underline` : `none`} !important;
+    text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }
   /* Preview Hover-Effekt (gerendert) for ${mapping.linkType} */
   span[data-sld-type*="${mapping.linkType}"] a.internal-link:hover {
-    ${mapping.background ? `background-color: color-mix(in srgb, ${mapping.background} 70%, white);` : ''}
-    text-decoration: ${mapping.underline ? `underline` : `none`} !important;
+    ${mapping.background ? `background-color: color-mix(in srgb, ${mapping.background} 70%, white);` : ""}
+    text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }`.replace(/^\s*$/gm, ""); // leere Zeilen entfernen
 }
 
@@ -200,5 +200,5 @@ export function getSettingsTabCSS(): string {
     .smartlink-grid-row:hover {
       background-color: var(--background-modifier-hover);
     }
-  `;  
+  `;
 }

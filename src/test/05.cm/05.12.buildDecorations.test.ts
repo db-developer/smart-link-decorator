@@ -1,5 +1,5 @@
-import { RangeSetBuilder  } from "@codemirror/state";
-import { decorate         } from "../../lib/cm/buildDecorations";
+import { RangeSetBuilder } from "@codemirror/state";
+import { decorate        } from "../../lib/cm/buildDecorations";
 
 // Mock RangeSetBuilder and Decoration
 vi.mock("@codemirror/state", () => {

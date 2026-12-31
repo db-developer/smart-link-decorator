@@ -1,5 +1,4 @@
-import { I18N_KEYS         } from "../../../lib/i18n/keys";
-
+import      { I18N_KEYS    } from "../../../lib/i18n/keys";
 import type { I18NKey      } from "../../../lib/i18n/types";
 import type { I18NResource } from "../../../lib/i18n/res/I18NResource";
 

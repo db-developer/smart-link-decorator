@@ -1,7 +1,6 @@
-import { EditorState } from "@codemirror/state";
-
-import { SLD_SettingsFacet } from "../../lib/cm/SettingsFacet";
-import type { PrefixMapping } from "../../lib/types/PrefixMapping";
+import      { EditorState       } from "@codemirror/state";
+import      { SLD_SettingsFacet } from "../../lib/cm/SettingsFacet";
+import type { PrefixMapping     } from "../../lib/types/PrefixMapping";
 
 /**
  * Helper function to read the facet value from an EditorState.
@@ -26,7 +25,7 @@ describe( "Running 05.cm/01.00.SettingsFacet.test.ts", () => {
       const state = EditorState.create();
       expect(getFacetValue(state)).toEqual([]);
     });
-    
+
     test("returns the same array when a single extension contributes", () => {
       const mappings: PrefixMapping[] = [
         { prefix: ">", emoji: "📍", linkType: "location", color: "#000000", background: "#ffffff", backgroundAlpha: 1, underline: false }

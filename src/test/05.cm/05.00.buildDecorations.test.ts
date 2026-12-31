@@ -1,7 +1,7 @@
 import { EditorState          } from "@codemirror/state";
-import { EditorView, 
+import { EditorView,
          DecorationSet        } from "@codemirror/view";
-import { markdown, 
+import { markdown,
          markdownLanguage     } from "@codemirror/lang-markdown";
 import { buildLinkDecorations } from "../../lib/cm/buildDecorations";
 import { SLD_SettingsFacet    } from "../../lib/cm/SettingsFacet";
@@ -46,9 +46,9 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
       // Sammle alle data-sld-type Attribute aus den Decorations
       const types: string[] = [];
       const iter = decoSet.iter();
-      
+
       console.log( "=============>", iter.value );
-     
+
       while (iter.value) {
         const attr = iter.value.spec.attributes?.["data-sld-type"];
         console.log( "=============>", iter.value.spec.attributes );
@@ -79,7 +79,7 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
         doc: docText,
         extensions: [
           markdown({ base: markdownLanguage }),
-          SLD_SettingsFacet.of([{ prefix: "Test", emoji: "📌", linkType: "internal", color: "#ff0000", 
+          SLD_SettingsFacet.of([{ prefix: "Test", emoji: "📌", linkType: "internal", color: "#ff0000",
                                   background: "rgb(255,255,255)", backgroundAlpha: 1, underline: true }]),
         ],
       });

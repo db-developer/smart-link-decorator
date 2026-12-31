@@ -1,6 +1,5 @@
-import { en                } from "./en";
-import { de                } from "./de";
-
+import      { en           } from "./en";
+import      { de           } from "./de";
 import type { I18NResource } from "./I18NResource";
 
 /**

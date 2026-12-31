@@ -1,8 +1,8 @@
-import { MarkdownPostProcessorContext } from 'obsidian';
+import { MarkdownPostProcessorContext } from "obsidian";
 
 /**
  * Interface for a MarkdownPostProcessor.
- * Specifies that implementors must provide a hook method 
+ * Specifies that implementors must provide a hook method
  * onPostProcess that is called during processing.
  */
 export interface MarkdownPostProcessor {

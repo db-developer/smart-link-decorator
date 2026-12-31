@@ -15,7 +15,7 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
   // Mock für EditorView
   const mockView = {
     state: {
-      sliceDoc: vi.fn((from: number, to: number) => `[[link|Alias]]`),
+      sliceDoc: vi.fn((from: number, to: number) => "[[link|Alias]]"),
     },
   };
 

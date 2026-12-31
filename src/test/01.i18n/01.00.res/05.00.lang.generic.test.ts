@@ -1,8 +1,7 @@
-import { I18N_KEYS         } from "../../../lib/i18n/keys";
+import { I18N_KEYS } from "../../../lib/i18n/keys";
 // Sprachdateien importieren
-import { en                } from "../../../lib/i18n/res/en";
-import { de                } from "../../../lib/i18n/res/de";
-
+import      { en           } from "../../../lib/i18n/res/en";
+import      { de           } from "../../../lib/i18n/res/de";
 import type { I18NResource } from "../../../lib/i18n/res/I18NResource";
 
 // Liste aller Sprachressourcen

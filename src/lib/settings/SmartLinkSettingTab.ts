@@ -1,4 +1,4 @@
-import { PluginSettingTab, 
+import { PluginSettingTab,
          App,
          Setting,
          setTooltip,
@@ -8,10 +8,10 @@ import { PluginSettingTab,
          ToggleComponent     } from "obsidian";
 import   SmartLinkDecorator    from "../main";
 import { I18N_KEYS,
-         i18n                } from "../i18n" 
+         i18n                } from "../i18n";
 import { PrefixMapping       } from "../types/PrefixMapping";
 import { getSettingsTabCSS   } from "../utils/css";
-import { hexToRgba, 
+import { hexToRgba,
          normalizeColorToHex } from "../utils/color";
 
 /**
@@ -79,7 +79,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
 
     // Then re-apply dynamic CSS to reflect updated visual settings
     this.plugin.injectDynamicCSS();
-  } 
+  }
 
   /**
    * Renders the settings UI inside the Obsidian settings tab.

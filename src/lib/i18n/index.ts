@@ -1,6 +1,7 @@
-import type { App } from "obsidian";
-import type { I18NKey } from "./types";
-import { RESOURCES, FALLBACK_LANGUAGE } from "./res";
+import type { App               } from "obsidian";
+import type { I18NKey           } from "./types";
+import      { RESOURCES,
+              FALLBACK_LANGUAGE } from "./res";
 
 export { I18N_KEYS } from "./keys";
 
@@ -9,7 +10,7 @@ export { I18N_KEYS } from "./keys";
  *
  * @param key - The translation key to look up. Must be one of the defined I18NKey values.
  * @param app - The current Obsidian App instance, required to access runtime context.
- * @returns The localized string corresponding to the provided key.  
+ * @returns The localized string corresponding to the provided key.
  *          Falls die aktuelle Sprache nicht verfügbar ist, wird die Fallback-Sprache (`FALLBACK_LANGUAGE`) verwendet.
  *
  * @remarks

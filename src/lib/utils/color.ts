@@ -4,10 +4,10 @@ import { HexComponents } from "../types/HexComponents";
  * Clamp a number to the valid RGB byte range (0–255).
  *
  * Behavior:
- * - Accepts any number (integer or float).  
- * - Values below 0 are clamped to 0.  
- * - Values above 255 are clamped to 255.  
- * - Values within 0–255 are returned unchanged.  
+ * - Accepts any number (integer or float).
+ * - Values below 0 are clamped to 0.
+ * - Values above 255 are clamped to 255.
+ * - Values within 0–255 are returned unchanged.
  * - Floats are accepted and returned as floats; rounding is **not** performed.
  *   If integer values are needed (e.g., for hex conversion), the calling function
  *   must handle rounding separately.
@@ -30,7 +30,7 @@ export function clampByte(n: number): number {
  * Convert a number in the range 0–255 to a 2-digit hexadecimal string.
  *
  * Behavior:
- * - Accepts any number (integer or float). 
+ * - Accepts any number (integer or float).
  * - The number is first clamped to the valid byte range 0–255 using `clampByte`.
  * - The value is then rounded to the nearest integer because hex color components
  *   cannot have fractional values.
@@ -241,7 +241,7 @@ export function parseRgbFunction(input: string): string | null {
  * - 8-digit full hex with alpha: `#rrggbbaa` (alpha ignored)
  *
  * Behavior:
- * - Leading/trailing whitespace should be trimmed before calling (not handled internally).  
+ * - Leading/trailing whitespace should be trimmed before calling (not handled internally).
  * - Only strings starting with `#` are processed; otherwise returns `null`.
  * - Uses `extractHexComponents` to parse and sanitize the hex digits.
  * - Returns a 6-digit hex string `#rrggbb`, ignoring any alpha component.

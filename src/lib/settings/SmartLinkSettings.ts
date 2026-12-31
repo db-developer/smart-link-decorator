@@ -32,7 +32,7 @@ export interface SmartLinkSettings {
  *
  * - Emoji length considerations:
  *   - The emoji "🧑" (U+1F9D1) is represented as a surrogate pair in UTF-16
- *     and counts as two code units internally. 
+ *     and counts as two code units internally.
  *   - The emoji "📌" (U+1F4CC) is also a surrogate pair of two code units.
  *   - While both appear as a single character visually, their UTF-16
  *     representation may affect string slicing or indexing if not handled
