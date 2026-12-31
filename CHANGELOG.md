@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - The documentation has a contributing guide: how to propose and submit a change (#15)
+- The files of a release carry an artifact attestation (#9)
 
 ### Fixed
 
