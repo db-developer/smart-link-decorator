@@ -14,6 +14,7 @@
  *  - #14 Remove unused code and translate the German comments
  *  - #20 Add a setting for the number of characters before aliases are suggested
  *  - #28 Add file headers and doc comments to all source files
+ *  - #39 Selecting a suggestion on a canvas card inserts nothing
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -371,7 +372,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *
    *  @param suggestion - The selected entry.
    *
-   *  @issues initial implementation, #4
+   *  @issues initial implementation, #4, #39
    */
   selectSuggestion(suggestion: SmartLinkSuggestion): void {
     const context = this.context;
@@ -382,10 +383,15 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
 
     /*
      *  The name of the note if it is unique, otherwise a path; see "New link format" in
-     *  the settings of Obsidian.
+     *  the settings of Obsidian. A card of a canvas has no file: Obsidian passes `null`,
+     *  although its API does not say so.
      */
-    const target = this.app.metadataCache.fileToLinktext(suggestion.file, context.file.path, true);
-    const link   = `[[${target}|${mapping.emoji} ${suggestion.displayName}]]`;
+    const source = (context.file as TFile | null)?.path ?? "";
+    const target = this.app.metadataCache.fileToLinktext(suggestion.file, source, true);
+
+    // Old settings can contain a link type without an emoji.
+    const alias  = `${mapping.emoji} ${suggestion.displayName}`.trimStart();
+    const link   = `[[${target}|${alias}]]`;
 
     context.editor.replaceRange(link, context.start, context.end);
   }
