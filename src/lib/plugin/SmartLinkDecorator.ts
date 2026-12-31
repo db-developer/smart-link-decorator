@@ -1,9 +1,7 @@
 import { App,
          MarkdownView,
-         PluginManifest,
-         WorkspaceLeaf                      } from "obsidian";
-import { Compartment,
-         StateEffect                        } from "@codemirror/state";
+         PluginManifest                     } from "obsidian";
+import { Compartment                        } from "@codemirror/state";
 import { EditorView                         } from "@codemirror/view";
 import { AbstractObsidianPluginWithSettings } from "ts-obsidian-plugin";
 import { CMLinkAliasReplacementPlugin       } from "../cm/CMLinkAliasReplacementPlugin";
@@ -39,8 +37,8 @@ declare module "obsidian" {
  * with CodeMirror 6, using:
  *
  * - A dedicated `SLD_SettingsFacet` to store prefix mapping configurations.
- * - A `Compartment` per editor to allow dynamic reconfiguration without
- *   rebuilding the entire editor state.
+ * - A `Compartment` to allow dynamic reconfiguration without rebuilding the
+ *   entire editor state.
  * - A `CMLinkDecoratorPlugin` ViewPlugin to apply decorations and react
  *   to facet changes.
  *
@@ -51,8 +49,8 @@ declare module "obsidian" {
  * 4. Clean up resources on plugin unload (e.g., removing the styles).
  *
  * Notes:
- * - Uses WeakMaps/WeakSets to track per-editor and per-leaf state without
- *   preventing garbage collection.
+ * - The editor extensions are registered with Obsidian only. It adds them to all
+ *   open and future editors, and removes them when the plugin is disabled.
  * - Lifecycle methods (onload/onunload) manage initialization and cleanup.
  * - Settings changes propagate via the settings compartment, triggering
  *   editor plugin updates deterministically.
@@ -67,16 +65,6 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
    */
   private readonly mappings: PrefixMapping[] = [];
 
-  // Maps individual CodeMirror EditorView instances to their corresponding
-  // configuration compartments.
-  // A WeakMap is used so entries are automatically garbage-collected when
-  // an EditorView is destroyed.
-  private cmCompartmentMap = new WeakMap<EditorView, Compartment>();
-
-  // Tracks Markdown views that have already been processed by the plugin
-  // to avoid duplicate initialization or observer attachment.
-  // WeakSet ensures no strong references are kept to closed views.
-  private processedLeaves = new WeakSet<MarkdownView>();
 
   // Compartment used to dynamically reconfigure CodeMirror extensions that
   // depend on plugin settings (e.g. SLD_SettingsFacet) without rebuilding
@@ -118,7 +106,7 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
    *
    * This method is called by Obsidian when the plugin is loaded.
    * It initializes persistent settings, registers editor extensions,
-   * styles the links in all windows, and sets up observers for newly created views.
+   * and styles the links in all windows.
    */
   override async onload() {
     try {
@@ -160,13 +148,6 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
       // Style the links in all windows with the current settings.
       this.initStyles();
 
-      // Initialize observers that attach the CMLinkDecoratorPlugin to
-      // newly created Markdown views (e.g. pane switches or new tabs).
-      //
-      // Preconditions:
-      // - Settings are loaded.
-      // - The CSS of the link types is generated.
-      this.initViewObservers();
 
       // Notes can be open already when the plugin is enabled.
       this.decorateRenderedLinks();
@@ -190,8 +171,7 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
     /**
      * No further cleanup is required:
      *
-     * - WeakMap (cmCompartmentMap) and WeakSet (processedLeaves)
-     *   are garbage-collected automatically once their keys disappear.
+     * - Obsidian removes the registered editor extensions from all editors.
      *
      * - settingsCompartment is a CodeMirror configuration primitive
      *   without external resources.
@@ -254,6 +234,7 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
     this.updateAllEditors();
     this.decorateRenderedLinks();
   }
+
   /**
    * Propagates updated plugin settings to all open Markdown editors.
    *
@@ -347,104 +328,6 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
     return this.app.workspace.getLeavesOfType("markdown")
       .map(leaf => leaf.view)
       .filter((view): view is MarkdownView => view instanceof MarkdownView);
-  }
-
-  /**
-   * Initializes observers for MarkdownView leaves to automatically attach
-   * the CM link plugin to their EditorView instances.
-   *
-   * This method performs two main tasks:
-   *
-   * 1. **Initial processing of already open MarkdownViews**
-   *    - Iterates through all leaves in the workspace.
-   *    - For each leaf that is a MarkdownView and has not yet been processed,
-   *      retrieves the underlying CodeMirror EditorView and installs the plugin.
-   *    - Marks the leaf as processed to prevent duplicate installations.
-   *
-   * 2. **Observation of newly activated leaves**
-   *    - Registers a listener on the "active-leaf-change" event.
-   *    - When a leaf becomes active, it checks if it is a MarkdownView and not
-   *      already processed.
-   *    - Installs the plugin on the underlying EditorView if applicable.
-   *
-   * Notes:
-   * - The helper function `processLeaf` encapsulates the logic for a single leaf.
-   *   It uses an arrow function to correctly capture the plugin instance `this`.
-   * - The WeakSet `processedLeaves` tracks leaves that already received the
-   *   plugin to avoid re-installation.
-   * - The old "layout-change" listener is removed, because it triggers for many
-   *   unrelated layout modifications and is too broad for this use case.
-   */
-  private initViewObservers() {
-    // Helper function to process a single leaf
-    const processLeaf = (leaf: WorkspaceLeaf | null) => {
-      const mdView = leaf?.view;
-
-      // Skip if leaf is null, not a MarkdownView, or already processed
-      if (!mdView || !(mdView instanceof MarkdownView) ||
-          this.processedLeaves.has(mdView)) return;
-
-      // Retrieve the underlying EditorView and install the plugin
-      const editor = this.getMarkdownViewsEditorView(mdView);
-      if (editor) {
-        this.addCMLinkPluginToEditor(editor);
-        this.processedLeaves.add(mdView);
-      }
-    };
-
-    // Initial processing: handle all already open leaves (MarkdownViews)
-    this.app.workspace.iterateAllLeaves(leaf => processLeaf(leaf));
-
-    // Observe newly activated leaves (MarkdownView) for dynamic plugin installation
-    this.registerEvent(
-      this.app.workspace.on("active-leaf-change", leaf => processLeaf(leaf))
-    );
-  }
-
-  /**
-   * Attaches or updates the CodeMirror link decorator plugin for a given editor.
-   *
-   * This method ensures that each EditorView has its own dedicated Compartment.
-   * The compartment allows dynamic reconfiguration of editor extensions
-   * (e.g. settings-dependent facets) without rebuilding the entire editor state.
-   */
-  addCMLinkPluginToEditor(editor: EditorView) {
-    // Retrieve or create the compartment associated with this EditorView.
-    // The WeakMap guarantees automatic cleanup when the editor is destroyed.
-    let compartment = this.cmCompartmentMap.get(editor);
-
-    if (!compartment) {
-      compartment = new Compartment();
-      this.cmCompartmentMap.set(editor, compartment);
-
-      // Perform the initial attachment of the compartment to the editor.
-      // `appendConfig` is used to add the compartment without affecting
-      // existing editor extensions.
-      editor.dispatch({
-        effects: StateEffect.appendConfig.of([
-          compartment.of([
-            CMLinkDecoratorPlugin,
-            CMLinkAliasReplacementPlugin
-          ])
-        ])
-      });
-    }
-
-    // Reconfigure the compartment with the current settings.
-    //
-    // This updates the settings facet and ensures that the link decorator
-    // plugin observes the latest prefix mappings.
-    //
-    // Note:
-    // - Reconfiguration only affects this compartment.
-    // - Other plugins and editor extensions remain untouched.
-    editor.dispatch({
-      effects: compartment.reconfigure([
-        SLD_SettingsFacet.of(this.settings.mappings),
-        CMLinkDecoratorPlugin,
-        CMLinkAliasReplacementPlugin
-      ])
-    });
   }
 
   /**

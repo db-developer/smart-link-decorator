@@ -58,6 +58,8 @@ All notable changes to this project will be documented in this file.
 - Typing on right after a link was completed no longer damages its alias (#3)
 - A selected suggestion always links to the selected note, also if several notes have
   the same name. The link follows the option "New link format" of Obsidian (#4)
+- Links in open notes are no longer marked twice after the plugin was disabled and
+  enabled again (#5)
 - The styles of the links disappear when the plugin is disabled (#8)
 - A link type whose name contains quotes or other special characters no longer
   breaks the styles of the other link types (#8)

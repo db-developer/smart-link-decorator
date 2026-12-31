@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #5 The plugin leaves its styles behind when it is disabled
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
@@ -49,10 +50,9 @@ const TEXT = "See [[Anna|🧑Anna]] there.";
 /**
  * Returns the plugin in a workspace with the given leaves.
  *
- * - `api`:      what the plugin has registered
- * - `activate`: makes a leaf the active one
- * - `emit`:     reports that a window opens or closes
- * - `ready`:    reports that Obsidian has started; the tabs exist from then on
+ * - `api`:   what the plugin has registered
+ * - `emit`:  reports an event of the workspace
+ * - `ready`: reports that Obsidian has started; the tabs exist from then on
  */
 function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
   const handlers = new Map<string, (value: unknown) => void>();
@@ -73,9 +73,8 @@ function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
   return {
     plugin,
     api,
-    activate: (leaf: Leaf | null) => { handlers.get("active-leaf-change")?.(leaf); },
-    emit:     (name: "window-open" | "window-close", doc: Document) => { handlers.get(name)?.({ doc }); },
-    ready:    () => { ready(); }
+    emit:  (name: "window-open" | "window-close", doc: Document) => { handlers.get(name)?.({ doc }); },
+    ready: () => { ready(); }
   };
 }
 
@@ -118,7 +117,7 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       expect(api.suggesters).toEqual([expect.any(SmartLinkSuggester)]);
       expect(api.postProcessors).toHaveLength(1);
       expect(api.extensions).toHaveLength(1);
-      expect(api.events).toEqual(["window-open", "window-close", "active-leaf-change"]);
+      expect(api.events).toEqual(["window-open", "window-close"]);
     });
 
     test("uses the default settings if nothing is saved", async () => {
@@ -160,52 +159,43 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
   });
 
   describe("Testing the editors", () => {
-    test("decorates links in tabs that are open already", async () => {
-      const leaf = createLeaf();
+    test("leaves it to Obsidian to add the extensions to the editors", async () => {
+      const leaf  = createLeaf();
+      const state = leaf.cm.state;
       await createPlugin([leaf]).plugin.onload();
 
-      expect(shownTypes(leaf.cm)).toEqual(["person"]);
-    });
-
-    test("decorates links in a tab that becomes active later", async () => {
-      const { plugin, activate } = createPlugin();
-      const leaf                 = createLeaf();
-      await plugin.onload();
-      expect(shownTypes(leaf.cm)).toEqual([]);
-
-      activate(leaf);
-      expect(shownTypes(leaf.cm)).toEqual(["person"]);
-    });
-
-    test("prepares every tab once", async () => {
-      const leaf                 = createLeaf();
-      const { plugin, activate } = createPlugin([leaf]);
-      await plugin.onload();
-
-      const state = leaf.cm.state;
-      activate(leaf);
       expect(leaf.cm.state).toBe(state);
     });
 
-    test("prepares an editor again without adding its extensions twice", async () => {
-      const leaf       = createLeaf();
-      const { plugin } = createPlugin([leaf]);
+    test("marks a link once, also after the settings have been saved", async () => {
+      const leaves: ReturnType<typeof createLeaf>[] = [];
+      const { plugin, api }                         = createPlugin(leaves);
       await plugin.onload();
-      plugin.addCMLinkPluginToEditor(leaf.cm);
+      const leaf = createLeaf(invalid<Extension>(api.extensions));
+      leaves.push(leaf);
+      expect(shownTypes(leaf.cm)).toEqual(["person"]);
 
+      await plugin.saveSettings();
       expect(shownTypes(leaf.cm)).toEqual(["person"]);
     });
 
-    test.each<[string, Leaf | null]>([
-      ["no tab", null],
+    test("shows the current settings in a tab that is opened later", async () => {
+      const { plugin, api } = createPlugin();
+      await plugin.onload();
+      setMappings(plugin, mapping("@", "🧑", "friend"));
+      await plugin.saveSettings();
+
+      expect(shownTypes(createLeaf(invalid<Extension>(api.extensions)).cm)).toEqual(["friend"]);
+    });
+
+    test.each<[string, Leaf]>([
       ["a tab without a note", { view: { containerEl: document.createElement("div") } }],
       ["a note without an editor", { view: new MarkdownView() }],
       ["a note with an unknown editor", { view: new MarkdownView({}) }]
     ])("accepts %s", async (_name, leaf) => {
-      const { plugin, activate } = createPlugin(leaf ? [leaf] : []);
+      const { plugin } = createPlugin([leaf]);
       await plugin.onload();
 
-      expect(() => { activate(leaf); }).not.toThrow();
       expect(() => { plugin.updateAllEditors(); }).not.toThrow();
     });
   });
@@ -242,13 +232,11 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
   describe("Testing saveSettings and loadSettings", () => {
     test("saves the settings and updates open editors", async () => {
       const leaves: ReturnType<typeof createLeaf>[] = [];
-      const { plugin, api, activate }               = createPlugin(leaves, { mappings: [mapping("@", "🧑", "person")] });
+      const { plugin, api }                         = createPlugin(leaves, { mappings: [mapping("@", "🧑", "person")] });
       await plugin.onload();
 
-      // Obsidian adds the registered extensions to every editor; the second tab stays in the background
-      const active = createLeaf(invalid<Extension>(api.extensions));
-      leaves.push(active, createLeaf(invalid<Extension>(api.extensions)));
-      activate(active);
+      // Obsidian adds the registered extensions to every editor
+      leaves.push(createLeaf(invalid<Extension>(api.extensions)), createLeaf(invalid<Extension>(api.extensions)));
       expect(leaves.map(({ cm }) => shownTypes(cm))).toEqual([["person"], ["person"]]);
 
       defined(plugin.settings.mappings[0], "the link type").linkType = "friend";
