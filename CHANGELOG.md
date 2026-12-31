@@ -18,6 +18,12 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [1.1.2] - \<date\>
+
+### Added
+
+- The documentation has a contributing guide: how to propose and submit a change (#15)
+
 ## [1.1.1]
 
 ### Added
