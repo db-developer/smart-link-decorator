@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #2 A link type without a prefix inserts its emoji again and again
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -22,7 +23,7 @@ import type { SmartLinkSettings               } from "../../lib/settings/SmartLi
 import      { invalid,
               mapping                         } from "../helpers";
 
-const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")], loaded: true };
+const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")] };
 
 /**
  * Processes a rendered block and returns it.
@@ -74,7 +75,7 @@ describe("Running 06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts", () => {
 
     test("updates the link type if the settings have changed", () => {
       const block = process(createBlock('<a class="internal-link">🧑Anna</a>'));
-      process(block, { mappings: [mapping("@", "🧑", "friend")], loaded: true });
+      process(block, { mappings: [mapping("@", "🧑", "friend")] });
 
       expect(block.innerHTML).toBe('<span data-sld-type="friend"><a class="internal-link">🧑Anna</a></span>');
     });
@@ -87,6 +88,15 @@ describe("Running 06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts", () => {
       ["a block without links", "<p>🧑Anna</p>"]
     ])("changes nothing for %s", (_name, html) => {
       expect(process(createBlock(html)).innerHTML).toBe(html);
+    });
+
+    test("an empty emoji matches no link", () => {
+      const incomplete = mapping(">", "", "location");
+      const html       = '<a class="internal-link">🧑Anna</a>';
+
+      expect(process(createBlock(html), { mappings: [incomplete] }).innerHTML).toBe(html);
+      expect(process(createBlock(html), { mappings: [incomplete, mapping("@", "🧑", "person")] }).innerHTML)
+        .toBe(`<span data-sld-type="person">${html}</span>`);
     });
 
     test.each([null, undefined])("changes nothing if the settings are %s", settings => {

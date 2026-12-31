@@ -1,31 +1,36 @@
-import type { I18NKey           } from "./types";
-import      { RESOURCES,
-              FALLBACK_LANGUAGE } from "./res";
+/**
+ *  src/lib/i18n/index.ts: ts-notes-smart-link-decorator
+ *
+ *  Texts in the language of Obsidian; English if there is no translation.
+ *
+ *  @module ts-notes-smart-link-decorator/i18n
+ *
+ *//*
+ *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+import      { I18NService         } from "ts-obsidian-i18n";
+import type { I18NResourcesByLang } from "ts-obsidian-i18n";
+import      { de                  } from "./de";
+import      { en                  } from "./en";
+import type { TextKeys            } from "./types";
 
-export { I18N_KEYS } from "./keys";
+export { I18NService } from "ts-obsidian-i18n";
+
+// The texts of all languages.
+export const RESOURCES: I18NResourcesByLang<TextKeys> = { en, de };
 
 /**
- * Retrieves the localized string for a given key based on the current Obsidian language setting.
+ *  Returns the text for a key, in English if the language of Obsidian has none.
  *
- * @param key - The translation key to look up. Must be one of the defined I18NKey values.
- * @returns The localized string corresponding to the provided key.
- *          If the current language is not available, the fallback language (`FALLBACK_LANGUAGE`) is used.
- *
- * @remarks
- * This function reads the current language from `window.localStorage` under the key `"language"`.
- * If the language is not set or not supported, it falls back to `FALLBACK_LANGUAGE`.
- *
- * Example usage:
- * ```ts
- * import { i18n, I18N_KEYS } from "<?>/i18n";
- * new Setting(containerEl)
- *   .setName(i18n(I18N_KEYS.SETTINGS_TITLE))
- *   .setDesc(i18n(I18N_KEYS.SETTINGS_DESCRIPTION));
- * ```
+ *  @issues #7
  */
-export function i18n(key: I18NKey): string {
-  const lang     = window.localStorage.getItem("language") ?? FALLBACK_LANGUAGE;
-  const resource = RESOURCES[lang] ?? RESOURCES[FALLBACK_LANGUAGE];
-
-  return resource[key];
-}
+export const I18N = I18NService.init<TextKeys>({ resources: RESOURCES, fallbackLanguage: "en" });

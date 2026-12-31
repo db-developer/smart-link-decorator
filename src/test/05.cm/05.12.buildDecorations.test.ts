@@ -57,6 +57,15 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
         .toEqual([{ from: 0, to: 10, attributes: { "class": "test-class", "data-sld-type": "type1" } }]);
     });
 
+    test.each([
+      ["prefix", mapping("", "📌", "type1")],
+      ["emoji", mapping(">", "", "type1")]
+    ])("should not match an empty %s", (_name, incomplete) => {
+      expect(decorateAlias([incomplete], undefined, "@-alias")).toEqual([]);
+      expect(decorateAlias([incomplete, mapping("@", "🧑", "type2")], undefined, "@-alias"))
+        .toEqual([{ from: 0, to: 10, attributes: { "data-sld-type": "type2" } }]);
+    });
+
     test("should override attributes correctly", () => {
       const attributes = { "class": "test-class", "data-sld-type": "old-type" };
 

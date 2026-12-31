@@ -1,19 +1,23 @@
-import { I18N_KEYS } from "./keys";
-
 /**
- * Represents all valid translation keys defined in `I18N_KEYS`.
+ *  src/lib/i18n/types.ts: ts-notes-smart-link-decorator
  *
- * This type is automatically derived from the values of the `I18N_KEYS` object,
- * ensuring type safety when looking up localized strings.
+ *  Types of the texts.
  *
- * Using this type guarantees that only keys defined in `I18N_KEYS` can be passed
- * to functions like `i18n`, preventing typos and invalid lookups at compile time.
+ *  @module ts-notes-smart-link-decorator/i18n/types
  *
- * Example usage:
- * ```ts
- * function getTranslation(key: I18NKey) {
- *   return i18n(key, app);
- * }
- * ```
+ *//*
+ *  Issues:
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-export type I18NKey = typeof I18N_KEYS[keyof typeof I18N_KEYS];
+import type { en } from "./en";
+
+// All keys of the texts, in the form `ts-obsidian-i18n` expects.
+export type TextKeys = Record<keyof typeof en, true>;

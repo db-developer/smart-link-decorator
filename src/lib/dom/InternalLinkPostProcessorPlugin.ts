@@ -1,5 +1,6 @@
 import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
 import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
+import { startsWithMark              } from "../utils/match";
 
 /**
  * Factory-based export of the InternalLinkPostProcessorPlugin.
@@ -75,11 +76,11 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
 
       for (const link of links) {
         // Normalize text: remove zero-width characters + trim
-        const text = link.textContent?.replace(/\u200B/g, "").trim() ?? "";
+        const text = link.textContent.replace(/\u200B/g, "").trim();
         if (!text) continue;
 
         // Check if text starts with a known emoji prefix
-        const idx = prefixes.findIndex(prefix => text.startsWith(prefix));
+        const idx = prefixes.findIndex(prefix => startsWithMark(text, prefix));
         if (idx === -1) continue;
 
         result.push({ el: link, index: idx });
@@ -99,8 +100,8 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
     ): { el: HTMLAnchorElement; span: HTMLSpanElement; index: number } {
       const TYPE: string = "data-sld-type";
       const span = node.span;
-      const mapping = this.settings.mappings[node.index];
-      if (!mapping) return node;
+      // the index was found in the same settings, see filterLinks
+      const mapping = this.settings.mappings[node.index]!;
 
       const value = span.getAttribute(TYPE);
       // Set or update the attribute only if it differs from the current linkType
@@ -128,10 +129,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
         const span = document.createElement(SPAN);
 
         // Insert the link into the new span
-        const originalParent = node.el.parentElement;
-        if (originalParent) {
-          originalParent.replaceChild(span, node.el);
-        }
+        node.el.replaceWith(span);
         span.appendChild(node.el);
 
         parentSpan = span;

@@ -26,9 +26,44 @@ All notable changes to this project will be documented in this file.
 - The files of a release carry an artifact attestation (#9)
 - README: describes how the suggestion list compares names and aliases, and that
   aliases are suggested from the second character on (#20)
+- Settings page: an example link shows how the links of a link type look (#7)
+- Settings page: the colors of the theme can be selected, and text color and
+  background have an opacity (#7)
+
+### Changed
+
+- The settings page shows the link types in a table and edits them in a dialog.
+  It checks a link type before it is saved: prefix, emoji and name are required,
+  and every prefix can be used only once (#7)
+- Colors are stored in a new form. Settings of version 1.1.1 are converted, but
+  older versions of the plugin cannot read the new colors correctly (#7)
+- Texts, settings and messages come from the packages `ts-obsidian-i18n`,
+  `ts-obsidian-plugin`, `ts-obsidian-ui-settings` and `ts-obsidian-log` (#7)
+- The manifest names `db-developer` as the author and links to the profile on GitHub (#6)
 
 ### Fixed
 
+- Settings that a sync has changed apply at once (#7)
+- An emoji that consists of several parts is no longer cut off in the settings (#7)
+- A failed start and failed saving of the settings are reported in a notice (#7)
+- Links are styled in Live Preview again. An update of Obsidian had changed the
+  structure of links, so that the styles applied in the reading view only
+- Links in tables and callouts are styled in notes that are open already when the
+  plugin is enabled or its settings change
+- A link type without a prefix no longer changes notes. It inserted its emoji every
+  time the cursor left a link. An empty prefix or emoji matches no link anymore (#2)
+- An emoji that begins with a possible prefix, e.g. `1️⃣` with `1`, is inserted only
+  once (#2)
+- The cursor stays behind a link that has just been completed, and keeps its place
+  in the text when it leaves a link (#3)
+- Typing on right after a link was completed no longer damages its alias (#3)
+- A selected suggestion always links to the selected note, also if several notes have
+  the same name. The link follows the option "New link format" of Obsidian (#4)
+- Links in open notes are no longer marked twice after the plugin was disabled and
+  enabled again (#5)
+- The styles of the links disappear when the plugin is disabled (#8)
+- A link type whose name contains quotes or other special characters no longer
+  breaks the styles of the other link types (#8)
 - README: the tag of a link type is written without `@` and the prefix (#17)
 - ROADMAP: names the two cases in which the plugin changes a note (#17)
 

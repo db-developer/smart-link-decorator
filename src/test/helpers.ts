@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #8 Attach the styles without style elements
  *  - #10 Add ESLint and a type check
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
@@ -41,7 +42,7 @@ export function defined<T>(value: T | null | undefined, what: string): T {
  *  Returns a link type with a neutral styling.
  */
 export function mapping(prefix: string, emoji: string, linkType: string): PrefixMapping {
-  return { prefix, emoji, linkType, color: "#000000", background: "#ffffff", backgroundAlpha: 1, underline: false };
+  return { prefix, emoji, linkType, color: "#000000", colorOpacity: 100, background: "#ffffff", backgroundOpacity: 100, underline: false };
 }
 
 /**
@@ -55,4 +56,36 @@ export function rangesOf(decorations: DecorationSet): { from: number; to: number
     ranges.push({ from: iter.from, to: iter.to, attributes });
   }
   return ranges;
+}
+
+// A style sheet that belongs to somebody else and has to stay as it is.
+export const OTHERSHEET = ".other { color: red; }";
+
+/**
+ *  Returns the document of another window, with a style sheet of its own.
+ */
+export function createDocument(): Document {
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+
+  const doc   = defined(frame.contentDocument, "the document of the window");
+  const sheet = new (defined(doc.defaultView, "the window").CSSStyleSheet)();
+  sheet.replaceSync(OTHERSHEET);
+  doc.adoptedStyleSheets = [sheet];
+  return doc;
+}
+
+/**
+ *  Returns the rules of all constructed style sheets of a document, one text per sheet.
+ */
+export function sheetTexts(doc: Document): string[] {
+  return doc.adoptedStyleSheets.map(sheet => Array.from(sheet.cssRules).map(rule => rule.cssText).join("\n"));
+}
+
+/**
+ *  Closes all other windows and removes the constructed style sheets.
+ */
+export function resetWindows(): void {
+  document.body.replaceChildren();
+  document.adoptedStyleSheets = [];
 }

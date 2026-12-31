@@ -1,7 +1,6 @@
 import   typescript    from "@rollup/plugin-typescript";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import   commonjs      from "@rollup/plugin-commonjs";
-import   strip         from "@rollup/plugin-strip";
 import   terser        from "@rollup/plugin-terser";
 
 
@@ -35,13 +34,6 @@ export default {
     typescript({tsconfig: ".config/tsc/tsconfig.build.json" }),
     nodeResolve({browser: true}),
     commonjs(),
-    // Strip console and debugger statements first
-    strip({
-      include: "**/*.(js|ts)",
-      exclude: "src/lib/main.ts", // console.logging: "Plugin loaded" should be available!
-      functions: ["console.*"],
-      debugger: true
-    }),
     // Remove all remaining comments
     terser({
       compress: false, // obsidian demands not to obfuscate code

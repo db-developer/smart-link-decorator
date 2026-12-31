@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #6 Correct author and authorUrl in the manifest
  *  - #9 Add workflows for checks and releases
  *
  *  © 2026, db-developer.
@@ -41,6 +42,15 @@ describe("Running 00.initial/20.00.manifest.test.ts", () => {
     it("has a description of at most 250 characters that ends with a period", () => {
       expect(manifest.description.length).toBeLessThanOrEqual(250);
       expect(manifest.description).toMatch(/\.$/);
+    });
+
+    it("names the author of package.json, without an email address", () => {
+      expect(manifest.author).toBe("db-developer");
+      expect(packageJson.author).toBe(manifest.author);
+    });
+
+    it("links to the profile of the author on GitHub", () => {
+      expect(manifest.authorUrl).toBe(`https://github.com/${manifest.author}`);
     });
   });
 });

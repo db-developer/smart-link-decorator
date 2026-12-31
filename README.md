@@ -17,44 +17,35 @@ The **Smart Link Decorator** plugin makes internal Obsidian links that use alias
 
 ## Settings
 
-![The settings: a table with one row for every link type](docs/images/settings.png)
+![The settings page: a table with prefix, name and an example link of every link type](docs/images/settings.png)
 
-The settings consist of an extendable list of configurations used to define and control how internal Obsidian links with aliases are handled.
+The settings page shows a table of the **link types**. A link type defines how internal links with an alias are recognized and how they are displayed. Every row shows an example link in its real styling.
 
-Each entry represents a **link type** and defines both the behavior and visual appearance of links of that type.
+- The pencil opens the dialog for a link type, the button below the table adds a new one, and the trash can removes a link type at once.
+- Closing the dialog saves the link type, **Esc** discards the changes. On mobile devices, the button **Discard** at the end of the dialog discards them.
+- A link type needs a prefix, an emoji and a name, and every prefix can be used only once. If something is missing, the dialog stays open and shows the problem at the field.
 
----
+![The dialog for a link type](docs/images/settings.dialog.png)
 
 **Prefix**  
-A single typable character that triggers automatic replacement and opens context-aware selection lists.
+A single character that is replaced with the emoji and opens the suggestion list. Emojis, spaces and the characters `[`, `]` and `|` are not possible.
 
 When used at the beginning of an alias in an internal Obsidian link, the prefix determines the link type the link belongs to.
 
 **Emoji**  
-An emoji that automatically replaces the triggering prefix when the link is created.
+A single emoji that automatically replaces the prefix when the link is created. The field always keeps the emoji that was entered last.
 
-**Link Type**  
-A unique identifier with the following purposes:
+**Name**  
+The name of the link type. The suggestion list offers a note for this link type if **either**:
 
-- It is used to generate type-specific CSS classes dynamically.
-- It is used to restrict internal link selection lists to notes that match this link type.
+- the name is present in the note’s frontmatter `tags`, or
+- the note has a frontmatter property named `is[Name]` set to `true`.
 
-A note matches a link type if **either**:
-
-- the identifier is present in the note’s frontmatter `tags`, or
-- the note has a frontmatter property named `is[LinkType]` set to `true`.
-
-**Font Color**  
-The text color applied to internal Obsidian links of this link type.
-
-**Background**  
-A semi-transparent background color applied to internal Obsidian links of this link type.
+**Text color** and **Background**  
+Each color is selected from the colors of the theme or with the color picker, and has an opacity. **Default** leaves the text in the color of the theme, and the link without a background.
 
 **Underline**  
-Specifies whether a text underline (`text-decoration`) is applied to internal Obsidian links of this link type.
-
-**Delete**  
-Removes this link type from the settings.
+Underlines the links of this link type.
 
 ### Dynamic, Link-Type-Based Suggestion Lists
 
@@ -69,6 +60,8 @@ The characters behind the prefix are compared with the beginning of the note nam
 | `@@` | *Anna*, *Carl* |
 | `@@A` | *Anna* |
 | `@@An` | *Anna*, *Anton* |
+
+The inserted link leads to the selected note, also if several notes have the same name. It contains the path of the note in this case. If the option **New link format** of Obsidian is not set to the shortest path, the link follows this option.
 
 A note appears in the suggestion list of one or more link types only, if it is explicitly associated with the corresponding link type in its frontmatter. This association can be defined in one of the following ways:
 
@@ -94,6 +87,6 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 
 Contributions are welcome! Please read the
 [contributing guidelines](CONTRIBUTING.md) or open an issue on
-[GitHub](https://github.com/db-developer/smart-link-decorator/issues).
+[GitHub](https://github.com/db-developer/ts-notes-smart-link-decorator/issues).
 
 [\[TOP\]](#smart-link-decorator) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)

@@ -23,5 +23,5 @@ export interface MarkdownPostProcessor {
    * @param ctx Rendering context provided by Obsidian for the current
    *            Markdown post-processing pass.
    */
-  onPostProcess(el: HTMLElement, ctx: MarkdownPostProcessorContext): void;
+  onPostProcess(el: HTMLElement, ctx?: MarkdownPostProcessorContext): void;
 }

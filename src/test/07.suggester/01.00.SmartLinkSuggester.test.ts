@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #4 A suggestion can link to another note with the same name
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -27,22 +28,29 @@ import      { invalid,
               mapping             } from "../helpers";
 
 const PLUGIN = invalid<SmartLinkDecorator>({
-  settings: { mappings: [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")], loaded: true }
+  settings: { mappings: [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")] }
 });
 
 // Name of a note and what Obsidian knows about it.
 type Notes = Record<string, { tags?: string[]; frontmatter?: Record<string, unknown> } | null>;
 
 /**
- * Returns a suggester for a vault with the given notes.
+ * Returns a suggester for a vault with the given notes. The paths are all notes that
+ * a link can lead to: like in Obsidian, the text of a link is the name of the note if
+ * it is unique, and its path otherwise.
  */
-function createSuggester(notes: Notes = {}): SmartLinkSuggester {
+function createSuggester(notes: Notes = {}, paths: string[] = []): SmartLinkSuggester {
   const app = {
-    vault: { getMarkdownFiles: () => Object.keys(notes).map(createFile) },
+    vault: { getMarkdownFiles: () => Object.keys(notes).map(name => createFile(name)) },
     metadataCache: {
       getFileCache({ basename }: TFile): CachedMetadata | null {
         const note = notes[basename];
         return note ? invalid<CachedMetadata>({ ...note, tags: note.tags?.map(tag => ({ tag })) }) : null;
+      },
+      fileToLinktext({ basename, path }: TFile, source: string, omitExtension: boolean): string {
+        expect([source, omitExtension]).toEqual(["diary/Today.md", true]);
+        const unique = paths.filter(other => other.endsWith(`/${basename}.md`)).length === 1;
+        return unique ? basename : path.replace(/\.md$/, "");
       }
     }
   };
@@ -50,10 +58,10 @@ function createSuggester(notes: Notes = {}): SmartLinkSuggester {
 }
 
 /**
- * Returns the note with the given name.
+ * Returns the note with the given name in a folder.
  */
-function createFile(basename: string): TFile {
-  return invalid<TFile>({ basename, path: `notes/${basename}.md` });
+function createFile(basename: string, folder = "notes"): TFile {
+  return invalid<TFile>({ basename, path: `${folder}/${basename}.md` });
 }
 
 /**
@@ -146,6 +154,13 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
       expect(suggest(names, "@@An")).toEqual(["filename: Anna", "alias: Anton"]);
     });
 
+    test("compares every character of the query with an alias, also the first one", () => {
+      const names = { Carl: person("Anton") };
+
+      expect(suggest(names, "@@nt")).toEqual(["alias: Anton"]);
+      expect(suggest(names, "@@xt")).toEqual([]);
+    });
+
     test("ignores case", () => {
       expect(suggest(notes, "@@ANT")).toEqual(["alias: Anton"]);
     });
@@ -197,19 +212,37 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
     const end   = { line: 3, ch: 9 };
 
     /**
-     * Selects an alias of the note "Anna" and returns the calls of `replaceRange`.
+     * Selects a suggestion, by default an alias of the note "Anna", and returns the
+     * calls of `replaceRange`.
      */
-    function select(query: string | null): unknown[][] {
+    function select(
+      query: string | null,
+      suggestion: Partial<SmartLinkSuggestion> = {},
+      paths = ["notes/Anna.md"]
+    ): unknown[][] {
       const replaceRange = vi.fn();
-      const suggester    = createSuggester();
+      const suggester    = createSuggester({}, paths);
+      const context      = { query, start, end, editor: { replaceRange }, file: createFile("Today", "diary") };
 
-      suggester.context = query === null ? null : invalid<EditorSuggestContext>({ query, start, end, editor: { replaceRange } });
-      suggester.selectSuggestion({ file: createFile("Anna"), displayName: "Annie", matchType: "alias" });
+      suggester.context = query === null ? null : invalid<EditorSuggestContext>(context);
+      suggester.selectSuggestion({ file: createFile("Anna"), displayName: "Annie", matchType: "alias", ...suggestion });
       return replaceRange.mock.calls;
     }
 
     test("replaces the query by a link with the emoji and the selected name", () => {
       expect(select("@@An")).toEqual([["[[Anna|🧑 Annie]]", start, end]]);
+    });
+
+    test.each<[string, Partial<SmartLinkSuggestion>, string]>([
+      ["the name of a note", { displayName: "Anna", matchType: "filename" }, "Anna"],
+      ["an alias", { displayName: "Annie", matchType: "alias" }, "Annie"]
+    ])("links to the selected one of several notes with the same name by %s", (_name, suggestion, shown) => {
+      const paths = ["family/Anna.md", "work/Anna.md"];
+
+      expect(select("@@An", { ...suggestion, file: createFile("Anna", "family") }, paths))
+        .toEqual([[`[[family/Anna|🧑 ${shown}]]`, start, end]]);
+      expect(select("@@An", { ...suggestion, file: createFile("Anna", "work") }, paths))
+        .toEqual([[`[[work/Anna|🧑 ${shown}]]`, start, end]]);
     });
 
     test("inserts nothing without a context", () => {

@@ -5,6 +5,8 @@
  *
  *//*
  *  Issues:
+ *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #3 The cursor lands before the last bracket after a link is completed
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -15,12 +17,13 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { EditorSelection,
-         EditorState                  } from "@codemirror/state";
-import { EditorView                   } from "@codemirror/view";
-import { CMLinkAliasReplacementPlugin } from "../../lib/cm/CMLinkAliasReplacementPlugin";
-import { SLD_SettingsFacet            } from "../../lib/cm/SettingsFacet";
-import { mapping                      } from "../helpers";
+import      { EditorSelection,
+              EditorState                  } from "@codemirror/state";
+import      { EditorView                   } from "@codemirror/view";
+import      { CMLinkAliasReplacementPlugin } from "../../lib/cm/CMLinkAliasReplacementPlugin";
+import      { SLD_SettingsFacet            } from "../../lib/cm/SettingsFacet";
+import type { PrefixMapping                } from "../../lib/types/PrefixMapping";
+import      { mapping                      } from "../helpers";
 
 // The last link type has no emoji.
 const MAPPINGS = [mapping("@", "🧑", "person"), mapping(">", "📌", "location"), mapping("x", "x", "same"), mapping("!", "", "none")];
@@ -28,8 +31,8 @@ const MAPPINGS = [mapping("@", "🧑", "person"), mapping(">", "📌", "location
 /**
  * Returns an editor with the cursor at the given position, at the end by default.
  */
-function createView(doc: string, cursor = doc.length): EditorView {
-  const extensions = [CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(MAPPINGS)];
+function createView(doc: string, cursor = doc.length, mappings = MAPPINGS): EditorView {
+  const extensions = [CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(mappings)];
   return new EditorView({ state: EditorState.create({ doc, extensions, selection: { anchor: cursor } }) });
 }
 
@@ -68,6 +71,10 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
 
     test("replaces the prefix of the completed link only", () => {
       expect(type(createView("[[Berlin|>Berlin]] [[Anna|@Anna]"), "]")).toBe("[[Berlin|>Berlin]] [[Anna|🧑Anna]]");
+    });
+
+    test("replaces the prefix of the inner link if links are nested", () => {
+      expect(type(createView("[[Berlin|>Berlin [[Anna|@Anna]"), "]")).toBe("[[Berlin|>Berlin [[Anna|🧑Anna]]");
     });
 
     test("changes nothing while the note is not changed by typing", () => {
@@ -132,6 +139,139 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
       moveCursor(view, 14, 16);
 
       expect(moveCursor(view, 22)).toBe(doc);
+    });
+  });
+
+  describe("Testing the place of the cursor", () => {
+    const EMOJIS = [["one unit", "★"], ["two units", "🧑"], ["several units", "👨‍👩‍👧"]] as const;
+
+    /**
+     * Returns the text of the note with the mark "‖" at the cursor.
+     */
+    function withCursor(view: EditorView): string {
+      const text = textOf(view);
+      const { head } = view.state.selection.main;
+      return `${text.slice(0, head)}‖${text.slice(head)}`;
+    }
+
+    describe.each(EMOJIS)("with an emoji of %s", (_name, emoji) => {
+      const mappings = [mapping("@", emoji, "person")];
+
+      test.each([
+        ["at the end of a line", ""],
+        ["in the middle of a text", " there"]
+      ])("stays behind a link that is completed %s", (_place, after) => {
+        const before = "See [[Anna|@Anna]";
+        const view   = createView(before + after, before.length, mappings);
+        type(view, "]");
+
+        expect(withCursor(view)).toBe(`See [[Anna|${emoji}Anna]]‖${after}`);
+      });
+
+      test("keeps its place if it leaves the link to the right", () => {
+        const view = createView("See [[Anna|@Anna]] there", 14, mappings);
+        moveCursor(view, 21);
+
+        expect(withCursor(view)).toBe(`See [[Anna|${emoji}Anna]] th‖ere`);
+      });
+
+      test("keeps its place if it leaves the link to the left", () => {
+        const view = createView("See [[Anna|@Anna]] there", 14, mappings);
+        moveCursor(view, 2);
+
+        expect(withCursor(view)).toBe(`Se‖e [[Anna|${emoji}Anna]] there`);
+      });
+    });
+
+    test("text typed behind the link before the prefix is replaced stays complete", () => {
+      const view = createView("See [[Anna|@Anna]");
+      for (const text of ["]", ",", " "]) view.dispatch({ ...view.state.replaceSelection(text), userEvent: "input.type" });
+
+      expect(withCursor(view)).toBe("See [[Anna|🧑Anna]], ‖");
+    });
+  });
+
+  describe("Testing changes of the note before the prefix is replaced", () => {
+    /**
+     * Completes the link, changes the note at once and returns its text afterwards.
+     */
+    function completeAndChange(from: number, to: number, insert: string): string {
+      const view = createView("See [[Anna|@Anna]");
+      view.dispatch({ ...view.state.replaceSelection("]"), userEvent: "input.type" });
+      view.dispatch({ changes: { from, to, insert } });
+      return textOf(view);
+    }
+
+    test.each([
+      ["text in front of the link", 0, 3, "Look at", "Look at [[Anna|🧑Anna]]"],
+      ["text directly in front of the link", 4, 4, "also ", "See also [[Anna|🧑Anna]]"],
+      ["the name of the note", 6, 10, "Annabel", "See [[Annabel|🧑Anna]]"],
+      ["the prefix, which is removed", 11, 12, "", "See [[Anna|Anna]]"],
+      ["the prefix of another link type", 11, 12, ">", "See [[Anna|📌Anna]]"],
+      ["the whole link, which is removed", 4, 18, "", "See "]
+    ])("changes %s", (_name, from, to, insert, expected) => {
+      expect(completeAndChange(from, to, insert)).toBe(expected);
+    });
+
+    test("replaces the prefix once if one update consists of several inputs", () => {
+      const view   = createView("See [[Anna|@Anna");
+      const first  = view.state.update({ ...view.state.replaceSelection("]"), userEvent: "input.type" });
+      const second = first.state.update({ ...first.state.replaceSelection("]"), userEvent: "input.type" });
+      view.dispatch([first, second]);
+
+      expect(textOf(view)).toBe("See [[Anna|🧑Anna]]");
+    });
+
+    test("changes nothing if the editor has been closed", () => {
+      const view = createView("See [[Anna|@Anna]");
+      view.dispatch({ ...view.state.replaceSelection("]"), userEvent: "input.type" });
+      view.destroy();
+
+      expect(textOf(view)).toBe("See [[Anna|@Anna]]");
+    });
+  });
+
+  describe("Testing link types that are not complete", () => {
+    /**
+     * Enters and leaves the link at the beginning of the text three times.
+     */
+    function leaveThreeTimes(doc: string, mappings: PrefixMapping[]): string {
+      const view = createView(doc, 0, mappings);
+
+      for (let i = 0; i < 3; i++) {
+        moveCursor(view, 8);
+        moveCursor(view, view.state.doc.length);
+      }
+      return textOf(view);
+    }
+
+    test.each([
+      ["without a prefix", mapping("", "📌", "location")],
+      ["without an emoji", mapping("@", "", "location")],
+      ["without both", mapping("", "", "location")]
+    ])("a link type %s changes nothing", (_name, incomplete) => {
+      expect(leaveThreeTimes("[[Note|Bob]] there", [incomplete])).toBe("[[Note|Bob]] there");
+      expect(leaveThreeTimes("[[Note|@Bob]] there", [incomplete])).toBe("[[Note|@Bob]] there");
+    });
+
+    test.each([
+      ["without a prefix", mapping("", "📌", "location")],
+      ["without an emoji", mapping(">", "", "location")]
+    ])("a complete link type behind one %s still works", (_name, incomplete) => {
+      expect(leaveThreeTimes("[[Note|@Bob]] there", [incomplete, mapping("@", "🧑", "person")])).toBe("[[Note|🧑Bob]] there");
+    });
+  });
+
+  describe("Testing emojis that begin with a character that is a prefix", () => {
+    test.each([
+      ["of the same link type", [mapping("1", "1️⃣", "first")], "See [[Note|1Bob]]"],
+      ["of another link type", [mapping("1", "📌", "location"), mapping("@", "1️⃣", "first")], "See [[Note|@Bob]]"]
+    ])("the emoji is inserted once if the prefix is the one %s", (_name, mappings, doc) => {
+      const view = createView(doc, 12, mappings);
+
+      expect(moveCursor(view, 0)).toBe("See [[Note|1️⃣Bob]]");
+      moveCursor(view, 12);
+      expect(moveCursor(view, 0)).toBe("See [[Note|1️⃣Bob]]");
     });
   });
 });
