@@ -1,27 +1,43 @@
+/**
+ *  src/test/05.cm/01.00.SettingsFacet.test.ts: ts-notes-smart-link-decorator
+ *
+ *  The link types of all extensions become one list.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import      { EditorState       } from "@codemirror/state";
 import      { SLD_SettingsFacet } from "../../lib/cm/SettingsFacet";
 import type { PrefixMapping     } from "../../lib/types/PrefixMapping";
 import      { defined           } from "../helpers";
 
 /**
- * Helper function to read the facet value from an EditorState.
+ *  Returns the link types that apply in an editor.
+ *
+ *  @param state - The state of the editor.
+ *
+ *  @returns The link types.
+ *
+ *  @issues none (initial implementation)
  */
 function getFacetValue(state: EditorState): PrefixMapping[] {
   return state.facet(SLD_SettingsFacet);
 }
 
 describe( "Running 05.cm/01.00.SettingsFacet.test.ts", () => {
-  /**
-   * Testing SettingsFacet
-   */
   describe("Testing SettingsFacet", () => {
-    /*
-    test("buildLinkDecorations is defined and is a function", () => {
-      expect(buildLinkDecorations).toBeDefined();
-      expect(typeof buildLinkDecorations).toBe("function");
-    });
-    */
-
     test("returns an empty array when no extensions contribute", () => {
       const state = EditorState.create();
       expect(getFacetValue(state)).toEqual([]);
@@ -89,10 +105,10 @@ describe( "Running 05.cm/01.00.SettingsFacet.test.ts", () => {
 
       const result = getFacetValue(state);
 
-      // Expect only one entry for the prefix ">"
+      // There is only one entry for the prefix ">".
       expect(result).toHaveLength(1);
 
-      // Expect the last contribution to win
+      // The last contribution wins.
       expect(result[0]).toEqual(second[0]);
     });
   });

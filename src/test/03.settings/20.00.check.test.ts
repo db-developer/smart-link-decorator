@@ -6,8 +6,9 @@
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -20,6 +21,16 @@ import      { createMapping } from "../../lib/settings/SmartLinkSettings";
 import type { PrefixMapping } from "../../lib/types/PrefixMapping";
 import      { invalid       } from "../helpers";
 
+/**
+ *  Checks a link type that is valid except for the given fields.
+ *
+ *  @param fields - The fields that differ from the valid link type.
+ *  @param others - The prefixes of all other link types.
+ *
+ *  @returns The problems, by field.
+ *
+ *  @issues #7
+ */
 const check = (fields: Partial<PrefixMapping>, others: string[] = []): ReturnType<typeof checkMapping> =>
   checkMapping(createMapping({ prefix: "#", emoji: "🏷️", linkType: "topic", ...fields }), others);
 

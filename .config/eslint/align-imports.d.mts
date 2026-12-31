@@ -8,8 +8,9 @@
  *//*
  *  Issues:
  *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -22,6 +23,8 @@ import type { ESLint,
 
 /**
  *  An import statement that can be aligned.
+ *
+ *  @issues #10
  */
 export interface ImportSpec {
   // `default`: `import name from ...`; `named`: `import { a, b } from ...`
@@ -36,21 +39,43 @@ export interface ImportSpec {
 
 /**
  *  The lines a statement spans, 1-based.
+ *
+ *  @issues #10
  */
 export interface Statement {
+  // The line on which the statement starts.
   startLine: number;
+  // The line on which the statement ends.
   endLine: number;
 }
 
 /**
- *  Returns the aligned text of a block of import statements: the `from`
- *  column is aligned after the longest line, several names get one line
- *  each. Next to `import type`, all braces and names stand in one column.
+ *  Returns the aligned text of a block of import statements: the `from` column is
+ *  aligned after the longest line, several names get one line each. Next to `import
+ *  type`, all braces and names stand in one column.
+ *
+ *  @param specs - The statements of the block.
+ *  @param eol - The line ending.
+ *
+ *  @returns The aligned text, without a line ending after the last statement.
+ *
+ *  @throws A `TypeError` if `specs` is no array or `eol` is no supported line ending,
+ *          and an `Error` if `specs` is empty.
+ *
+ *  @issues #10
  */
 export declare function alignBlock(specs: ImportSpec[], eol: "\n" | "\r\n"): string;
 
 /**
  *  Splits statements into blocks of statements on consecutive lines.
+ *
+ *  @param statements - The statements, in source order.
+ *
+ *  @returns The blocks.
+ *
+ *  @throws A `TypeError` if `statements` is no array.
+ *
+ *  @issues #10
  */
 export declare function splitBlocks<T extends Statement>(statements: T[]): T[][];
 

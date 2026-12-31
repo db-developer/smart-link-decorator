@@ -6,8 +6,9 @@
  *//*
  *  Issues:
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -24,10 +25,17 @@ import { wikilinks             } from "../__mocks__/wikilinks";
 import { defined,
          mapping               } from "../helpers";
 
+// The part of the editor with the link types, so that a test can replace them.
 const settings = new Compartment();
 
 /**
- * Returns an editor whose links of the type "person" start with 🧑.
+ *  Returns an editor whose links of the type "person" start with 🧑.
+ *
+ *  @param doc - The text of the note.
+ *
+ *  @returns The editor.
+ *
+ *  @issues #11
  */
 function createView(doc: string): EditorView {
   const extensions = [wikilinks, CMLinkDecoratorPlugin, settings.of(SLD_SettingsFacet.of([mapping("@", "🧑", "person")]))];
@@ -35,7 +43,13 @@ function createView(doc: string): EditorView {
 }
 
 /**
- * Returns text and link type of all decorated links the editor shows.
+ *  Returns the decorated links that the editor shows.
+ *
+ *  @param view - The editor.
+ *
+ *  @returns Text and link type of every link.
+ *
+ *  @issues #11
  */
 function shownLinks(view: EditorView): [string | null, string | null][] {
   return Array.from(view.contentDOM.querySelectorAll("[data-sld-type]"))

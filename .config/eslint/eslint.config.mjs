@@ -1,3 +1,21 @@
+/**
+ *  .config/eslint/eslint.config.mjs: ts-notes-smart-link-decorator
+ *
+ *  Rules of ESLint for the plugin, its tests and the tool scripts.
+ *
+ *//*
+ *  Issues:
+ *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 // @ts-check
 import   path           from "node:path";
 import   js             from "@eslint/js";
@@ -8,8 +26,10 @@ import   globals        from "globals";
 import   tseslint       from "typescript-eslint";
 import   alignImports   from "./align-imports.mjs";
 
+// The root of the project, where the TypeScript projects are found.
 const repoRoot = path.resolve( import.meta.dirname, "../.." );
 
+// Every entry applies to its `files`, and later entries win.
 export default defineConfig(
   { ignores: ["dist/**", "build/**", "node_modules/**", ".obsidian/**", "main.js", "src/test/tmp/**"] },
   js.configs.recommended,

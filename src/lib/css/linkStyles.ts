@@ -10,7 +10,7 @@
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer

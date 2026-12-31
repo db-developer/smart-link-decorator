@@ -8,7 +8,7 @@
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer

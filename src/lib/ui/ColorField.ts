@@ -9,8 +9,9 @@
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -80,14 +81,20 @@ function colorOrDefault(value: string): Color {
  *  what is stored.
  */
 export class ColorField {
+  // The select box with the colors of the theme.
   private readonly dropdown: DropdownComponent;
+  // The color picker.
   private readonly picker:   ColorComponent;
+  // The slider for the opacity.
   private readonly slider:   SliderComponent;
   // The element around select box and color picker.
   private readonly control:  HTMLElement;
+  // The option for a color of the color picker, if one is selected.
   private hexOption: HTMLOptionElement | null = null;
 
+  // The selected color, empty for the default.
   private color:   Color;
+  // The selected opacity in percent.
   private opacity: number;
   // The color the color picker shows.
   private shown:   HexColor = BLACK;
@@ -123,6 +130,13 @@ export class ColorField {
 
     this.show();
 
+    /**
+     *  Takes over a color that the user has chosen.
+     *
+     *  @param value - The value of the select box or of the color picker.
+     *
+     *  @issues #7
+     */
     const select = (value: string): void => {
       this.change(colorOrDefault(value), this.opacity);
       this.show();

@@ -1,27 +1,47 @@
+/**
+ *  src/lib/dom/MarkdownPostProcessor.ts: ts-notes-smart-link-decorator
+ *
+ *  What a class has to offer that processes rendered notes.
+ *
+ *  @module ts-notes-smart-link-decorator/dom/MarkdownPostProcessor
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { MarkdownPostProcessorContext } from "obsidian";
 import { SmartLinkSettings            } from "../settings/SmartLinkSettings";
 
 /**
- * Interface for a MarkdownPostProcessor.
- * Specifies that implementors must provide a hook method
- * onPostProcess that is called during processing.
+ *  Processes the blocks of a rendered note. {@link MarkdownPostProcessorPlugin} runs it
+ *  with the current settings.
+ *
+ *  @issues none (initial implementation)
  */
 export interface MarkdownPostProcessor {
-  /**
-   * Obsidian plugin settings
-   */
+  // The settings of the plugin; they are set before every run.
   settings: SmartLinkSettings;
+
   /**
-   * Hook method invoked by the Markdown rendering pipeline.
+   *  Processes one block. It changes only what is inside of the block.
    *
-   * This method is called exactly once per post-processing run and must not
-   * be invoked manually. Implementations should perform all DOM-related
-   * transformations here.
+   *  The context is missing if the plugin processes a note that Obsidian has rendered
+   *  already.
    *
-   * @param el  Root HTML element of the rendered Markdown block.
-   *            All DOM mutations must be scoped to this subtree.
-   * @param ctx Rendering context provided by Obsidian for the current
-   *            Markdown post-processing pass.
+   *  @param el - The rendered block.
+   *  @param ctx - What Obsidian knows about the block.
+   *
+   *  @issues none (initial implementation)
    */
   onPostProcess(el: HTMLElement, ctx?: MarkdownPostProcessorContext): void;
 }

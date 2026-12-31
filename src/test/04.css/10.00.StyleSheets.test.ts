@@ -6,8 +6,9 @@
  *//*
  *  Issues:
  *  - #8 Attach the styles without style elements
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -22,7 +23,9 @@ import { createDocument,
          resetWindows,
          sheetTexts  } from "../helpers";
 
+// The CSS before a change.
 const FIRST  = ".first { color: blue; }";
+// The CSS after a change.
 const SECOND = ".second { color: green; }";
 
 describe("Running 04.css/10.00.StyleSheets.test.ts", () => {

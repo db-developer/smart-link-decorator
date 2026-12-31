@@ -1,72 +1,103 @@
+/**
+ *  src/lib/dom/InternalLinkPostProcessorPlugin.ts: ts-notes-smart-link-decorator
+ *
+ *  Marks the links in rendered notes with their link type.
+ *
+ *  @module ts-notes-smart-link-decorator/dom/InternalLinkPostProcessorPlugin
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #1 Enforce 100 % coverage thresholds in the Vitest configuration
+ *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
 import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
 import { startsWithMark              } from "../utils/match";
 
 /**
- * Factory-based export of the InternalLinkPostProcessorPlugin.
+ *  Marks every link whose text starts with the emoji of a link type: the link gets a
+ *  `<span>` around it with the link type in the attribute `data-sld-type`. The style
+ *  sheet of the plugin gives the marked links their look.
  *
- * This plugin is used by Obsidian as a MarkdownPostProcessor.
- * It encapsulates all logic for internal links that start with certain emoji prefixes.
+ *  Obsidian uses it for the reading view, and for the tables and callouts in Live
+ *  Preview.
  *
- * How it works:
- * 1. `MarkdownPostProcessorPlugin.fromClass` creates an anonymous subclass of the
- *    abstract base plugin class `MarkdownPostProcessorPlugin`.
- * 2. The anonymous class implements the actual post-processing logic:
- *    - Settings management (`_settings`, getter/setter)
- *    - Collection and filtering of internal links
- *    - Creation of wrapper spans for links
- *    - Setting/updating of `data-sld-type` attributes
- * 3. The resulting plugin object can be registered directly in Obsidian
- *    (e.g., via `registerMarkdownPostProcessor`).
- *
- * Benefits of this approach:
- * - CM6-style factory: the class is dynamically created, multiple instances are possible
- * - Encapsulation: all methods and settings remain private/protected; public API
- *   is limited to `postProcess` and settings getter/setter
- * - Reusability: other plugins could use the same factory to create
- *   customized post-processor classes.
- *
- * @type {typeof MarkdownPostProcessorPlugin}
+ *  @issues initial implementation, #2
  */
 export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromClass(
-  // Anonymous class that implements the internal link post-processing logic
   class {
+    // The settings of the plugin, as set before every run.
     private _settings!: SmartLinkSettings;
 
-    // Setter for plugin settings
+    /**
+     *  Sets the settings for the next run.
+     *
+     *  @param settings - The settings of the plugin.
+     *
+     *  @issues none (initial implementation)
+     */
     public set settings(settings: SmartLinkSettings) {
       this._settings = settings;
     }
 
-    // Getter for plugin settings
+    /**
+     *  Returns the settings of the plugin.
+     *
+     *  @returns The settings that were set last.
+     *
+     *  @issues none (initial implementation)
+     */
     public get settings(): SmartLinkSettings {
       return this._settings;
     }
 
     /**
-     * Returns all known emoji prefixes from the current settings.
-     * Used to filter internal links based on these prefixes.
+     *  Returns the emojis of all link types. In a rendered note, they stand where the
+     *  prefix was typed.
+     *
+     *  @returns The emojis in the order of the link types; empty without settings.
+     *
+     *  @issues none (initial implementation)
      */
     public getKnownPrefixes(): string[] {
-      // fallback in case settings are missing
+      // There are no settings before the first call of `postProcess`.
       return this.settings?.mappings.map(m => m.emoji) || [];
     }
 
     /**
-     * Collects all internal links within the given DOM element.
-     * @param el Root element of the rendered Markdown block
-     * @returns NodeList of all <a class="internal-link"> elements
+     *  Returns all links to other notes in a rendered block.
+     *
+     *  @param el - The rendered block.
+     *
+     *  @returns The links, whether they belong to a link type or not.
+     *
+     *  @issues none (initial implementation)
      */
     public getAllInternalLinks(el: HTMLElement): NodeListOf<HTMLAnchorElement> {
       return el.querySelectorAll<HTMLAnchorElement>("a.internal-link");
     }
 
     /**
-     * Filters the given links based on known emoji prefixes.
-     * Normalizes link text (trimming and removing zero-width characters).
-     * @param links Array of links to check
-     * @param prefixes Array of known emoji prefixes
-     * @returns Array of objects { el, index }, where index refers to the matching prefix
+     *  Returns the links whose text starts with one of the given emojis. An empty emoji
+     *  matches nothing.
+     *
+     *  @param links - The links to check.
+     *  @param prefixes - The emojis of the link types.
+     *
+     *  @returns The links that belong to a link type, each with the index of its emoji.
+     *
+     *  @issues initial implementation, #1, #2
      */
     public filterLinks(
       links: readonly HTMLAnchorElement[],
@@ -75,11 +106,10 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
       const result: { el: HTMLAnchorElement; index: number }[] = [];
 
       for (const link of links) {
-        // Normalize text: remove zero-width characters + trim
+        // A zero-width space in front of the emoji cannot be seen, but would hide it.
         const text = link.textContent.replace(/\u200B/g, "").trim();
         if (!text) continue;
 
-        // Check if text starts with a known emoji prefix
         const idx = prefixes.findIndex(prefix => startsWithMark(text, prefix));
         if (idx === -1) continue;
 
@@ -90,21 +120,24 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
     }
 
     /**
-     * Ensures that the given <span> has the "data-sld-type" attribute
-     * and that its value matches the current linkType from the settings.
-     * @param node Object containing the link, the surrounding span, and the index
-     * @returns the same object for chaining
+     *  Writes the current link type of a link into the attribute `data-sld-type`.
+     *
+     *  @param node - The link, the element around it and the index of its link type.
+     *
+     *  @returns The same object.
+     *
+     *  @issues initial implementation, #1
      */
     public setDataSldType(
       node: { el: HTMLAnchorElement; span: HTMLSpanElement; index: number }
     ): { el: HTMLAnchorElement; span: HTMLSpanElement; index: number } {
       const TYPE: string = "data-sld-type";
       const span = node.span;
-      // the index was found in the same settings, see filterLinks
+      // The index was found in the same settings, see filterLinks.
       const mapping = this.settings.mappings[node.index]!;
 
       const value = span.getAttribute(TYPE);
-      // Set or update the attribute only if it differs from the current linkType
+      // An attribute that is right already is not touched.
       if (value !== mapping.linkType) {
         span.setAttribute(TYPE, mapping.linkType);
       }
@@ -112,40 +145,38 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
     }
 
     /**
-     * Ensures that the link is wrapped in a <span>.
-     * If no parent <span> exists, one is created and inserted between the link and its parent.
-     * Afterwards, the "data-sld-type" attribute is set/updated.
-     * @param node Object containing the link and index
-     * @returns Object containing the link, span, and index
+     *  Marks a link with its link type. A link without a `<span>` around it gets one.
+     *
+     *  @param node - The link and the index of its link type.
+     *
+     *  @returns The link, the element around it and the index of its link type.
+     *
+     *  @issues initial implementation, #1
      */
     public ensureSpanWrapper(
       node: { el: HTMLAnchorElement; index: number }
     ): { el: HTMLAnchorElement; span: HTMLSpanElement; index: number } {
       const SPAN: string = "span";
-      // Check if a parent span exists
       let parentSpan = node.el.parentElement;
       if (!parentSpan || parentSpan.tagName.toLowerCase() !== SPAN) {
-        // Create a new span
         const span = document.createElement(SPAN);
 
-        // Insert the link into the new span
+        // The new element takes the place of the link and gets the link as its content.
         node.el.replaceWith(span);
         span.appendChild(node.el);
 
         parentSpan = span;
       }
       const item = { el: node.el, span: parentSpan, index: node.index };
-      // Set or update the data-sld-type attribute
       return this.setDataSldType(item);
     }
 
     /**
-     * Main method called by Obsidian during the Markdown post-processing pipeline.
-     * Executes the full internal link processing:
-     * - collects all internal links
-     * - filters by known emoji prefixes
-     * - wraps links in <span> if needed
-     * - sets/updates data-sld-type attribute
+     *  Marks all links of a rendered block that belong to a link type.
+     *
+     *  @param el - The rendered block.
+     *
+     *  @issues none (initial implementation)
      */
     public onPostProcess(el: HTMLElement): void {
       const emojis: string[] = this.getKnownPrefixes();
@@ -154,7 +185,6 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
         emojis
       );
 
-      // Ensure each link is wrapped in a <span> and has the data-sld-type set
       links.forEach(node => this.ensureSpanWrapper(node));
     }
   }

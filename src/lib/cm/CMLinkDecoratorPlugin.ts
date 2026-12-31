@@ -1,3 +1,24 @@
+/**
+ *  src/lib/cm/CMLinkDecoratorPlugin.ts: ts-notes-smart-link-decorator
+ *
+ *  Displays the links in Live Preview with the styles of their link types.
+ *
+ *  @module ts-notes-smart-link-decorator/cm/CMLinkDecoratorPlugin
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { DecorationSet,
          EditorView,
          ViewPlugin,
@@ -6,47 +27,38 @@ import { buildLinkDecorations } from "./buildDecorations";
 import { SLD_SettingsFacet    } from "./SettingsFacet";
 
 /**
- * CodeMirror 6 ViewPlugin for decorating links based on prefix mappings.
+ *  The extension of the editor that marks every link with an alias with its link type.
+ *  The style sheet of the plugin gives the marked links their look.
  *
- * This plugin observes the editor state and applies dynamic decorations
- * to Markdown links according to the current settings stored in
- * `SLD_SettingsFacet`.
+ *  The decorations are built again only if the text, the visible part of the note or
+ *  the link types in {@link SLD_SettingsFacet} have changed.
  *
- * Key insights into CM6 architecture:
- * - ViewPlugins encapsulate per-editor logic and can maintain local state.
- * - Decorations are stored in a `DecorationSet` and rendered efficiently
- *   by CodeMirror; they are immutable and replaced on state changes.
- * - `update()` is called on every transaction. Here, it selectively rebuilds
- *   decorations only if relevant changes occur:
- *    1. `docChanged` – the text document was modified.
- *    2. `viewportChanged` – the visible portion of the editor changed.
- *    3. Facet value changed – new prefix mappings were applied via a Compartment.
- *
- * Behavior:
- * - On construction, the plugin reads the current facet value and generates
- *   initial decorations.
- * - On updates, it recalculates decorations only if necessary to minimize
- *   performance overhead.
+ *  @issues none (initial implementation)
  */
 export const CMLinkDecoratorPlugin = ViewPlugin.fromClass(
   class {
-    /** Holds the current set of decorations applied to the editor */
+    // The decorations of the links that the editor shows.
     decorations: DecorationSet;
 
+    /**
+     *  Decorates the links of a note that is opened.
+     *
+     *  @param view - The editor.
+     *
+     *  @issues none (initial implementation)
+     */
     constructor(view: EditorView) {
-      // Retrieve the current settings from the SLD_SettingsFacet
       const settings = view.state.facet(SLD_SettingsFacet);
-      // Build initial decorations based on the editor state and settings
       this.decorations = buildLinkDecorations(view, settings);
     }
 
     /**
-     * Called whenever the editor state changes.
+     *  Decorates the links again if something has changed that they depend on.
+     *  CodeMirror calls this for every update of the editor.
      *
-     * Rebuilds the decorations only if:
-     * - The document content changed
-     * - The viewport changed (new lines became visible)
-     * - The SLD_SettingsFacet value changed (e.g., new mappings applied)
+     *  @param update - What has changed in the editor.
+     *
+     *  @issues none (initial implementation)
      */
     update(update: ViewUpdate) {
       if (update.docChanged || update.viewportChanged ||
@@ -57,10 +69,7 @@ export const CMLinkDecoratorPlugin = ViewPlugin.fromClass(
     }
   },
   {
-    /*
-     * Tells CodeMirror how to retrieve the decorations for rendering.
-     * This method is called automatically by the editor's rendering pipeline.
-     */
+    // CodeMirror reads the decorations of the plugin here.
     decorations: (instance) => instance.decorations,
   }
 );

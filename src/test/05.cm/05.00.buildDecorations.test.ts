@@ -1,3 +1,23 @@
+/**
+ *  src/test/05.cm/05.00.buildDecorations.test.ts: ts-notes-smart-link-decorator
+ *
+ *  Every link in an editor is marked with its link type.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #10 Add ESLint and a type check
+ *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { EditorState          } from "@codemirror/state";
 import { EditorView           } from "@codemirror/view";
 import { buildLinkDecorations } from "../../lib/cm/buildDecorations";
@@ -5,13 +25,20 @@ import { wikilinks            } from "../__mocks__/wikilinks";
 import { mapping,
          rangesOf             } from "../helpers";
 
+// Two links with a link type and one without.
 const TEXT = `
 This is some text with an internal link [[TestPrefix|📌 Foo]] inside.
 Another link [[#Tag|🔖 Bar]] here, and [[Other|Baz]] without a link type.
 `;
 
 /**
- * Returns an editor with the given text.
+ *  Returns an editor with the given text.
+ *
+ *  @param doc - The text of the note.
+ *
+ *  @returns The editor.
+ *
+ *  @issues #11
  */
 function createView(doc: string): EditorView {
   return new EditorView({ state: EditorState.create({ doc, extensions: [wikilinks] }) });

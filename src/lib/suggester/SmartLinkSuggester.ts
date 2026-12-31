@@ -1,3 +1,28 @@
+/**
+ *  src/lib/suggester/SmartLinkSuggester.ts: ts-notes-smart-link-decorator
+ *
+ *  The suggestion list: it offers the notes of a link type while the user types.
+ *
+ *  @module ts-notes-smart-link-decorator/suggester/SmartLinkSuggester
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #1 Enforce 100 % coverage thresholds in the Vitest configuration
+ *  - #4 A suggestion can link to another note with the same name
+ *  - #10 Add ESLint and a type check
+ *  - #14 Remove unused code and translate the German comments
+ *  - #20 Add a setting for the number of characters before aliases are suggested
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import      { App,
               CachedMetadata,
               Editor,
@@ -11,26 +36,25 @@ import type   SmartLinkDecorator    from "../main";
 import type { PrefixMapping       } from "../types/PrefixMapping";
 
 /**
- * Provides editor-based suggestions for SmartLink triggers.
+ *  Suggests notes after `@`, the prefix of a link type and the characters behind it. A
+ *  selected note becomes a link with the emoji of the link type.
  *
- * Extends Obsidian's EditorSuggest to offer a list of files based
- * on the prefix mappings defined in the plugin settings.
+ *  @issues initial implementation, #4, #20
  */
 export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
-  // Reference to the main plugin instance, providing access to
-  // settings, vault, and core plugin functionality needed by
-  // the SmartLinkSuggester.
+  // The plugin, for its settings.
   private plugin: SmartLinkDecorator;
 
-  // Character that starts all triggers; used to detect the
-  // beginning of a SmartLink trigger.
+  // The character that opens the suggestion list.
   private static readonly TRIGGER_START = "@";
 
   /**
-   * Creates a new SmartLinkSuggester instance.
+   *  Creates the suggestion list; the plugin registers it.
    *
-   * @param app - The Obsidian App instance.
-   * @param plugin - The main SmartLinkDecorator plugin instance.
+   *  @param app - The app of Obsidian.
+   *  @param plugin - The plugin with the settings.
+   *
+   *  @issues none (initial implementation)
    */
   constructor(app: App, plugin: SmartLinkDecorator) {
     super(app);
@@ -38,37 +62,20 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Determines whether the editor cursor is currently positioned after a valid
-   * SmartLink trigger sequence and, if so, returns the trigger context required
-   * by Obsidian to activate the suggestion list.
+   *  Decides whether the suggestion list is open. Obsidian calls this for nearly every
+   *  change in the editor.
    *
-   * This method is invoked by Obsidian on nearly every editor interaction
-   * (cursor movement, text input, deletion, etc.).
+   *  The list is open if the text before the cursor ends with `@`, the prefix of a link
+   *  type and any characters without a space. The `@` has to stand at the beginning of
+   *  the line or behind a space.
    *
-   * The responsibility of this method is NOT to generate suggestions, but solely
-   * to decide whether a suggestion context exists and to define the textual range
-   * ("token") that Obsidian should treat as the active query.
+   *  @param cursor - The position of the cursor.
+   *  @param editor - The editor of the note.
    *
-   * Trigger rules:
-   * - The trigger must start with the trigger character (e.g. '@').
-   * - The trigger character must be located at the beginning of a line or be
-   *   preceded by a whitespace character.
-   * - The character immediately following the trigger character determines
-   *   whether the trigger is semantically valid (via {@link isTrigger}).
-   * - If any of these conditions fail, no suggestion context is created.
+   *  @returns The range of the typed text, which a selected link replaces, and the text
+   *           as query; `null` if the list is not open.
    *
-   * If a trigger is detected, the returned {@link EditorSuggestTriggerInfo}
-   * defines:
-   * - `start`: the position of the trigger character ('@')
-   * - `end`:   the current cursor position
-   *
-   * Obsidian will automatically extract the substring between `start` and `end`
-   * and expose it as {@link EditorSuggestContext.query} in {@link getSuggestions}.
-   *
-   * @param cursor - The current cursor position within the editor.
-   * @param editor - The active editor instance.
-   * @returns A trigger context if a valid SmartLink trigger is detected;
-   *          otherwise `null`.
+   *  @issues none (initial implementation)
    */
   public onTrigger(
     cursor: EditorPosition,
@@ -81,12 +88,12 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const match = beforeCursor.match(/(^|\s)(@+)([^\s]*)$/);
     if (!match) return null;
 
-    // a match has an index and all three groups, an empty one at least
+    // A match has an index and all three groups, an empty one at least.
     const triggerStart = match.index! + match[1]!.length;
-    const atSequence   = match[2]!;          // "@@@"
-    const queryPart    = match[3]!;          // "foo@bar"
+    const atSequence   = match[2]!;
+    const queryPart    = match[3]!;
 
-    // Prefix = first char AFTER the first '@'
+    // The prefix is the character behind the first "@".
     const prefix = (atSequence + queryPart).charAt(1);
     if (!this.isTrigger(prefix)) return null;
 
@@ -98,22 +105,20 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Checks whether the given metadata contains a matching tag.
+   *  Returns whether a note has one of two tags, in its text or in its properties.
    *
-   * Considers both inline markdown tags and frontmatter tags and compares
-   * them against the original and normalized tag values.
+   *  @param cache - What Obsidian knows about the note.
+   *  @param original - The name of the link type, as in the settings.
+   *  @param normalized - The same name in lower case.
    *
-   * @param cache - Cached metadata of the markdown file.
-   * @param original - Original tag value as defined by the mapping.
-   * @param normalized - Normalized tag value for comparison.
-   * @returns True if a matching tag is found; otherwise, false.
+   *  @returns `true` if one of the tags was found, otherwise `false`.
+   *
+   *  @issues none (initial implementation)
    */
   private hasTag(cache: CachedMetadata, original: string, normalized: string): boolean {
-    // strip leading '#' from inline tags!
+    // Tags in the text start with "#", those in the properties do not.
     const inlineTags = cache.tags?.map(t => t.tag.replace(/^#/, "")) ?? [];
-    // frontmatter tags don't use a leading '#'
     const fmTags: unknown   = cache.frontmatter?.tags;
-    // make some tag smoothie...
     const fmList: unknown[] = Array.isArray(fmTags) ? fmTags : fmTags ? [fmTags] : [];
     const tags              = [ ...inlineTags, ...fmList ];
 
@@ -121,21 +126,22 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Checks whether the frontmatter contains a boolean flag matching the link type.
+   *  Returns whether a property of a note names the link type, e.g. `isPerson: true` or
+   *  `is[Person]: true`. Upper and lower case do not matter; only the value `true`
+   *  counts.
    *
-   * Supports both "isLocation" and "is[location]" style properties and performs
-   * case-insensitive matching. Only boolean true values are accepted.
+   *  @param cache - What Obsidian knows about the note.
+   *  @param original - The name of the link type, as in the settings.
+   *  @param normalized - The same name in lower case.
    *
-   * @param cache - Cached metadata of the markdown file.
-   * @param original - Original link type value.
-   * @param normalized - Normalized link type value.
-   * @returns True if a matching frontmatter flag exists and is true.
+   *  @returns `true` if such a property was found, otherwise `false`.
+   *
+   *  @issues none (initial implementation)
    */
   private hasFlag(cache: CachedMetadata, original: string, normalized: string): boolean {
     const fm = cache.frontmatter;
     if (!fm) return false;
 
-    // Normalize all expected keys to lowercase
     const expectedKeys = new Set([
       `is${original}`.toLowerCase(),
       `is${normalized}`.toLowerCase(),
@@ -151,54 +157,40 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Checks whether the given file name starts with the provided query string.
+   *  Returns whether the name of a note starts with the typed characters. Upper and
+   *  lower case do not matter.
    *
-   * The first character of the query string is treated as a prefix indicator
-   * and is therefore removed before comparison.
+   *  @param file - The note.
+   *  @param str - The query: the prefix and the characters behind it.
    *
-   * The comparison is performed against the file's base name (without path)
-   * and is case-insensitive.
+   *  @returns `true` if the name starts with the characters behind the prefix, also if
+   *           there are none; otherwise `false`.
    *
-   * @param file - The file to compare against.
-   * @param str - The query string from the suggestion context.
-   * @returns `true` if the file name starts with the query (excluding the prefix),
-   *          otherwise `false`.
+   *  @issues initial implementation, #1
    */
   private fileStartsWith(file: TFile, str: string): boolean {
     // Without a name behind the prefix, every file matches
     if (str.length < 2) return true;
 
-    // Remove the prefix character (first character of the query)
     const query = str.slice(1);
 
-    // Extract the file name without its extension
     const fileName = file.basename;
 
-    // Perform a case-insensitive "starts with" comparison
     return fileName.toLowerCase().startsWith(query.toLowerCase());
   }
 
   /**
-   * Returns the first alias that contains the given query string.
+   *  Returns the first alias that contains the given text.
    *
-   * The provided aliases value may be either a single string or an array of
-   * strings (as commonly found in frontmatter metadata). This method normalizes
-   * the input into an array and performs a case-insensitive substring search.
+   *  @param aliases - The property `aliases` of a note: one alias, a list, or anything
+   *    else that a user can write there. Everything that is no text is skipped.
+   *  @param query - The text to find, in lower case.
    *
-   * The query is expected to be already normalized (e.g. trigger prefix removed)
-   * before being passed to this method.
+   *  @returns The alias, or `null` if none contains the text.
    *
-   * If multiple aliases match the query, the first matching alias (in declaration
-   * order) is returned.
-   *
-   * @param aliases - A single alias string or an array of alias strings extracted
-   *                  from file frontmatter metadata.
-   * @param query   - The normalized query string used to search within aliases.
-   * @returns The first alias that contains the query string, or null if no match
-   *          is found.
+   *  @issues initial implementation, #1
    */
   private getAliasListFirstMatch(aliases: unknown, query: string): string | null {
-    // Normalize aliases into an array of strings
     const aliasList: unknown[] = Array.isArray(aliases) ? aliases : [aliases];
 
     for (const alias of aliasList) {
@@ -210,64 +202,56 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Finds the first alias of a file that matches the given query string.
+   *  Returns the first alias of a note that contains the typed characters. Upper and
+   *  lower case do not matter.
    *
-   * The comparison ignores case; the query can occur anywhere within an alias.
-   * The query is expected to include the trigger prefix as its first character,
-   * which will be removed before matching against aliases.
+   *  @param cache - What Obsidian knows about the note.
+   *  @param query - The query: the prefix and at least one character behind it.
    *
-   * If multiple aliases match, the first matching alias (in declaration order)
-   * is returned.
+   *  @returns The alias, or `null` if there is none.
    *
-   * @param cache - The CachedMetadata of the file whose aliases should be inspected.
-   * @param query - The query string without the trigger, with at least one character
-   *                behind the prefix.
-   * @returns The matching alias string, or null if no alias matches the query.
+   *  @issues initial implementation, #1, #20
    */
   private findMatchingAlias(cache: CachedMetadata, query: string): string | null {
     const aliases: unknown = cache.frontmatter?.aliases;
     if (!aliases) return null;
 
-    // Remove the trigger prefix (e.g. "@") from the query
+    // The first character is the prefix.
     const needle = query.slice(1).toLowerCase();
 
     return this.getAliasListFirstMatch(aliases, needle);
   }
 
   /**
-   * Sorts smart link suggestions by relevance against a normalized query.
+   *  Sorts the suggestions: the shorter the text of an entry, the higher it stands. A
+   *  text that starts with the typed characters gets one point more, which is as much
+   *  as one character. Entries with the same points are sorted by the alphabet.
    *
-   * The query is expected to start with a valid prefix character (as defined
-   * in the plugin settings). The first character is stripped before matching.
-   * This function assumes that this invariant is already enforced by the caller.
+   *  @param query - The query: the prefix and the characters behind it.
+   *  @param suggestions - The suggestions; this array is sorted.
    *
-   * Scoring rules:
-   * - Suggestions whose displayName starts with the query score highest.
-   * - Suggestions whose displayName merely includes the query score lower.
-   * - Longer display names are penalized proportionally to their excess length.
-   * - Ties are resolved alphabetically by displayName.
+   *  @returns The same array.
    *
-   * Note: This method sorts the provided suggestions array in place.
-   *
-   * @param query
-   *   The raw user query, including a leading prefix character.
-   *   The first character must correspond to one of the configured prefixes.
-   *
-   * @param suggestions
-   *   The list of smart link suggestions to be sorted.
-   *
-   * @returns
-   *   The sorted suggestions array (same instance as provided).
+   *  @issues initial implementation, #1
    */
   private sortSuggestions(query: string, suggestions: SmartLinkSuggestion[]) {
     query = query.slice(1).toLowerCase();
 
+    /**
+     *  Returns the points of a suggestion.
+     *
+     *  @param s - The suggestion.
+     *
+     *  @returns The points; the entry with the most points stands first.
+     *
+     *  @issues initial implementation, #1
+     */
     const score = (s: SmartLinkSuggestion) => {
       const name = s.displayName.toLowerCase();
-      // Every suggestion includes the query, see getSuggestions
+      // Every suggestion contains the query, see getSuggestions.
       const baseScore = name.startsWith(query) ? 2 : 1;
 
-      // Penalize longer display names: subtract the extra length
+      // The shorter a name, the more of it was typed.
       const lengthPenalty = name.length - query.length;
 
       return baseScore - lengthPenalty;
@@ -278,58 +262,46 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
       const scoreA = score(a);
       const scoreB = score(b);
 
-      // Descending by score
       if (scoreB !== scoreA) return scoreB - scoreA;
 
-      // Alphabetical tie-breaker
       return a.displayName.localeCompare(b.displayName);
     });
   }
 
   /**
-   * Builds the list of smart link suggestions based on the current editor context.
+   *  Returns the entries of the suggestion list. Obsidian calls this as long as
+   *  {@link onTrigger} finds a query.
    *
-   * This method is invoked by Obsidian after a trigger has been detected via
-   * {@link onTrigger}. It evaluates all markdown files in the vault and returns
-   * a list of {@link SmartLinkSuggestion} objects that satisfy both:
+   *  A note is suggested if it belongs to the link type, by a tag or a property, and if
+   *  one of these applies:
    *
-   * 1. Structural constraints defined by the active PrefixMapping
-   *    (e.g. required tags or flags).
-   * 2. Textual matching against the user's query, either by:
-   *    - matching the beginning of the file's basename, or
-   *    - matching one of the file's aliases. Aliases are left out until the query
-   *      has as many characters behind the prefix as the settings require.
+   *  - Its name starts with the characters behind the prefix.
+   *  - One of its aliases contains them. Aliases are left out until as many characters
+   *    are typed as the settings require.
    *
-   * For each matching file, the method enriches the result with contextual
-   * metadata describing *how* the match occurred (filename vs. alias), which
-   * is later used by rendering and selection logic.
+   *  A note appears only once; its name comes before its aliases.
    *
-   * The returned suggestions are intentionally ordered by match type, giving
-   * filename matches precedence over alias matches.
+   *  @param context - The context of the suggestion list, as Obsidian passes it.
    *
-   * @param context - The EditorSuggestContext provided by Obsidian, containing
-   *                  the current query string and editor state.
-   * @returns An array of SmartLinkSuggestion objects to be displayed in the
-   *          suggestion list.
+   *  @returns The sorted entries; empty if the prefix belongs to no link type.
    *
-   * @issues #20
+   *  @issues initial implementation, #20
    */
   public getSuggestions(context: EditorSuggestContext): SmartLinkSuggestion[] {
     const mapping = this.getMappingFromContext(context);
     if (!mapping) return [];
 
-    // Original tag (link type) as defined in settings
     const original = mapping.linkType;
-    // Normalized tag variant used for case-insensitive matching
+    // A tag is found as the user has named the link type, and in lower case.
     const normalized = original.toLowerCase();
 
     const suggestions: SmartLinkSuggestion[] = [];
 
-    // Remove the trigger character '@' (first character of the query)
+    // Without the "@" that opens the list.
     const query = context.query.startsWith(SmartLinkSuggester.TRIGGER_START) ?
                     context.query.slice(1) : context.query;
 
-    // The first character of the query is the prefix
+    // The first character of the query is the prefix, it does not count.
     const withAliases = query.length > this.plugin.settings.aliasMinLength;
 
     for (const file of this.app.vault.getMarkdownFiles()) {
@@ -339,7 +311,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
       const hasTag  = this.hasTag(cache, original, normalized);
       const hasFlag = this.hasFlag(cache, original, normalized);
 
-      // Skip files that do not satisfy tag/flag constraints
+      // The note does not belong to the link type.
       if (!hasTag && !hasFlag) continue;
 
       if (this.fileStartsWith(file, query)) {
@@ -365,24 +337,18 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Renders a single smart link suggestion in the suggestion list.
+   *  Shows an entry of the list: the name or the alias, and below it the path of the
+   *  note. An alias is shown in italics.
    *
-   * The display is enriched with visual cues based on how the match was
-   * determined:
-   * - If the match was based on the file name, the display name is shown
-   *   normally.
-   * - If the match was based on an alias, the display name is rendered in
-   *   italic to indicate that the suggestion originates from an alias.
+   *  @param suggestion - The entry.
+   *  @param el - The element of the entry, empty.
    *
-   * The file path is shown in a smaller font below the display name.
-   *
-   * @param suggestion - The SmartLinkSuggestion object to render.
-   * @param el - The HTML element provided by Obsidian to append content to.
+   *  @issues none (initial implementation)
    */
   public renderSuggestion(suggestion: SmartLinkSuggestion, el: HTMLElement): void {
     el.addClass("smartlink-suggestion");
 
-    // Determine the class for the title: italic if matched by alias
+    // An alias is shown in italics, see styles.css.
     const titleClass = "smartlink-suggestion-title" +
       (suggestion.matchType === "alias" ? " smartlink-suggestion-alias" : "");
 
@@ -398,20 +364,14 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Handles the selection of a smart link suggestion by the user.
+   *  Replaces the typed text with a link to the selected note. The link leads to this
+   *  note also if other notes have the same name.
    *
-   * This method constructs a Markdown link using the selected file and its
-   * display name, optionally prefixed with an emoji from the active mapping.
-   * It then replaces the text range in the editor corresponding to the
-   * trigger token with the constructed link. The link leads to the selected
-   * file, also if other files have the same name.
+   *  Does nothing if the list has been closed or its link type does not exist anymore.
    *
-   * Both file name matches and alias matches are correctly handled via
-   * suggestion.displayName. If either the editor context or the mapping
-   * cannot be retrieved, the method safely returns without performing any
-   * action.
+   *  @param suggestion - The selected entry.
    *
-   * @param suggestion - The SmartLinkSuggestion object selected by the user.
+   *  @issues initial implementation, #4
    */
   selectSuggestion(suggestion: SmartLinkSuggestion): void {
     const context = this.context;
@@ -420,8 +380,10 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const mapping = this.getMappingFromContext(context);
     if (!mapping) return;
 
-    // the name of the note if it is unique, otherwise a path; see "New link format"
-    // in the settings of Obsidian
+    /*
+     *  The name of the note if it is unique, otherwise a path; see "New link format" in
+     *  the settings of Obsidian.
+     */
     const target = this.app.metadataCache.fileToLinktext(suggestion.file, context.file.path, true);
     const link   = `[[${target}|${mapping.emoji} ${suggestion.displayName}]]`;
 
@@ -429,13 +391,13 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Determines whether the given character represents a valid trigger prefix.
+   *  Returns whether a character is the prefix of a link type.
    *
-   * A character is considered a trigger if it matches the `prefix` of any
-   * configured {@link PrefixMapping} in the plugin settings.
+   *  @param char - The character behind the first `@`; empty if there is none.
    *
-   * @param char - The single character immediately following the trigger start (e.g. '@').
-   * @returns `true` if a matching PrefixMapping exists; otherwise `false`.
+   *  @returns `true` if a link type has this prefix, otherwise `false`.
+   *
+   *  @issues none (initial implementation)
    */
   private isTrigger(char: string): boolean {
     if (!char || char.length !== 1) {
@@ -444,11 +406,15 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
 
     return this.findMappingByPrefix(char) !== null;
   }
+
   /**
-   * Finds a PrefixMapping in the plugin's settings that matches the given prefix.
+   *  Returns the link type with the given prefix.
    *
-   * @param prefix - The single-character prefix to look for.
-   * @returns The corresponding PrefixMapping if found; otherwise, null.
+   *  @param prefix - The prefix.
+   *
+   *  @returns The link type, or `null` if there is none.
+   *
+   *  @issues none (initial implementation)
    */
   private findMappingByPrefix(prefix: string): PrefixMapping | null {
     return (
@@ -459,37 +425,35 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Extracts the mapping prefix from the current editor suggest context.
+   *  Returns the prefix that was typed.
    *
-   * Removes the leading trigger character and returns the first remaining
-   * character, which represents the configured mapping prefix.
+   *  @param context - The context of the suggestion list, as Obsidian passes it.
    *
-   * @param context - Editor suggest context at the cursor position.
-   * @returns The extracted prefix character, or null if none can be derived.
+   *  @returns The first character behind the `@`, or `null` if there is none.
+   *
+   *  @issues none (initial implementation)
    */
   private getQueryPrefix(context: EditorSuggestContext): string | null {
     let query = context.query ?? "";
     if (!query) return null;
 
-    // Remove leading trigger character if present
     if (query.startsWith(SmartLinkSuggester.TRIGGER_START)) {
       query = query.slice(1);
     }
 
     if (!query) return null;
 
-    // The first character of the remaining string is the prefix
     return query.charAt(0);
   }
 
   /**
-   * Resolves the active prefix mapping from the editor suggest context.
+   *  Returns the link type whose notes are suggested.
    *
-   * Extracts the prefix character from the current query and looks up the
-   * corresponding prefix mapping defined in the plugin settings.
+   *  @param context - The context of the suggestion list, as Obsidian passes it.
    *
-   * @param context - Editor suggest context at the cursor position.
-   * @returns The matching PrefixMapping, or null if none is found.
+   *  @returns The link type, or `null` if the prefix belongs to none.
+   *
+   *  @issues none (initial implementation)
    */
   private getMappingFromContext(context: EditorSuggestContext): PrefixMapping | null {
     const prefix = this.getQueryPrefix(context);

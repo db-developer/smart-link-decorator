@@ -17,8 +17,9 @@
  *//*
  *  Issues:
  *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -33,13 +34,15 @@ const LINE_ENDINGS = [ "\n", "\r\n" ];
 const TYPE         = "type ";
 
 /**
- *  Returns the lines of a statement without the closing part (the padding,
- *  `}` or two spaces, and the `from` clause).
+ *  Returns the lines of a statement without the closing part (the padding, `}` or two
+ *  spaces, and the `from` clause).
  *
- *  @param   {import("./align-imports.d.mts").ImportSpec} spec  the statement
- *  @param   {boolean} withtype  whether the block contains `import type`
- *  @returns {string[]}  the lines of the statement
- *  @issues  #10
+ *  @param {import("./align-imports.d.mts").ImportSpec} spec The statement.
+ *  @param {boolean} withtype Whether the block contains `import type`.
+ *
+ *  @returns {string[]} The lines of the statement.
+ *
+ *  @issues #10
  */
 function statementLines( spec, withtype ) {
   const head = "import " + ( spec.typeOnly ? TYPE : ( withtype ? " ".repeat( TYPE.length ) : "" ));
@@ -53,12 +56,16 @@ function statementLines( spec, withtype ) {
 /**
  *  Returns the aligned text of a block of import statements.
  *
- *  @param   {import("./align-imports.d.mts").ImportSpec[]} specs  the statements of the block
- *  @param   {"\n" | "\r\n"} eol  the line ending
- *  @returns {string}    the aligned text, without a line ending after the last statement
- *  @throws  {TypeError} if specs is no array or eol is no supported line ending
- *  @throws  {Error}     if specs is empty
- *  @issues  #10
+ *  @param {import("./align-imports.d.mts").ImportSpec[]} specs The statements of the
+ *    block.
+ *  @param {"\n" | "\r\n"} eol The line ending.
+ *
+ *  @returns {string} The aligned text, without a line ending after the last statement.
+ *
+ *  @throws {TypeError | Error} A `TypeError` if `specs` is no array or `eol` is no
+ *          supported line ending, and an `Error` if `specs` is empty.
+ *
+ *  @issues #10
  */
 export function alignBlock( specs, eol ) {
   if ( !Array.isArray( specs )) {
@@ -84,9 +91,14 @@ export function alignBlock( specs, eol ) {
  *  Splits statements into blocks of statements on consecutive lines.
  *
  *  @template {import("./align-imports.d.mts").Statement} T
- *  @param   {T[]} statements  the statements, in source order
- *  @returns {T[][]}     the blocks
- *  @throws  {TypeError} if statements is no array
+ *
+ *  @param {T[]} statements The statements, in source order.
+ *
+ *  @returns {T[][]} The blocks.
+ *
+ *  @throws {TypeError} If `statements` is no array.
+ *
+ *  @issues #10
  */
 export function splitBlocks( statements ) {
   if ( !Array.isArray( statements )) {
@@ -104,12 +116,15 @@ export function splitBlocks( statements ) {
 }
 
 /**
- *  Returns the spec of an import declaration, or null if the rule does not
- *  support its form.
+ *  Returns the spec of an import declaration, or `null` if the rule does not support
+ *  its form.
  *
- *  @param   {import("eslint").SourceCode} sourceCode  the source code
- *  @param   {any} node  the ImportDeclaration
- *  @returns {import("./align-imports.d.mts").ImportSpec | null}  the spec, or null
+ *  @param {import("eslint").SourceCode} sourceCode The source code.
+ *  @param {any} node The `ImportDeclaration`.
+ *
+ *  @returns {import("./align-imports.d.mts").ImportSpec | null} The spec, or `null`.
+ *
+ *  @issues #10
  */
 function importSpec( sourceCode, node ) {
   const text       = sourceCode.getText( node );
@@ -137,6 +152,8 @@ function importSpec( sourceCode, node ) {
  *  The rule `align-imports`.
  *
  *  @type {import("eslint").Rule.RuleModule}
+ *
+ *  @issues #10
  */
 export const alignImportsRule = {
   meta: {
@@ -146,10 +163,30 @@ export const alignImportsRule = {
     schema: [],
     messages: { notAligned: "Import block is not aligned like a table." },
   },
+
+  /**
+   *  Checks the import statements of a file.
+   *
+   *  @param {import("eslint").Rule.RuleContext} context The file, and how to report a
+   *    problem.
+   *
+   *  @returns {import("eslint").Rule.RuleListener} The functions that ESLint calls for
+   *           the nodes.
+   *
+   *  @issues #10
+   */
   create( context ) {
     const sourceCode = context.sourceCode;
 
     return {
+      /**
+       *  Reports every block of imports that is not aligned. A block with a form that
+       *  is not supported is left alone.
+       *
+       *  @param {import("estree").Program} program The root of the syntax tree.
+       *
+       *  @issues #10
+       */
       Program( program ) {
         const eol        = sourceCode.text.includes( "\r\n" ) ? "\r\n" : "\n";
         // side-effect imports are no part of a block: they end it

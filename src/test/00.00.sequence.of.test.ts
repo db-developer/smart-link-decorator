@@ -9,7 +9,7 @@
  *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer

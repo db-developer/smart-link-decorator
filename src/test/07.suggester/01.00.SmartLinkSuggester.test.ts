@@ -8,8 +8,9 @@
  *  - #4 A suggestion can link to another note with the same name
  *  - #20 Add a setting for the number of characters before aliases are suggested
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -28,16 +29,26 @@ import type { SmartLinkSuggestion } from "../../lib/suggester/SmartLinkSuggestio
 import      { invalid,
               mapping             } from "../helpers";
 
+// The name of the first link type starts with a capital letter, tags are often in lower case.
 const MAPPINGS = [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")];
 
 // Name of a note and what Obsidian knows about it.
 type Notes = Record<string, { tags?: string[]; frontmatter?: Record<string, unknown> } | null>;
 
 /**
- * Returns a suggester for a vault with the given notes. The paths are all notes that
- * a link can lead to: like in Obsidian, the text of a link is the name of the note if
- * it is unique, and its path otherwise. Aliases are suggested from the given number of
- * characters on.
+ *  Returns a suggester for a vault with the given notes.
+ *
+ *  Like in Obsidian, the text of a link is the name of the note if it is unique, and
+ *  its path otherwise.
+ *
+ *  @param notes - The notes with their tags and properties.
+ *  @param paths - The paths of all notes that a link can lead to.
+ *  @param aliasMinLength - The number of characters from which on aliases are
+ *    suggested.
+ *
+ *  @returns The suggester.
+ *
+ *  @issues #20
  */
 function createSuggester(notes: Notes = {}, paths: string[] = [], aliasMinLength = 2): SmartLinkSuggester {
   const app = {
@@ -58,14 +69,30 @@ function createSuggester(notes: Notes = {}, paths: string[] = [], aliasMinLength
 }
 
 /**
- * Returns the note with the given name in a folder.
+ *  Returns a note.
+ *
+ *  @param basename - The name of the note.
+ *  @param folder - The folder of the note.
+ *
+ *  @returns The note.
+ *
+ *  @issues #4
  */
 function createFile(basename: string, folder = "notes"): TFile {
   return invalid<TFile>({ basename, path: `${folder}/${basename}.md` });
 }
 
 /**
- * Returns the names that are suggested for a query, with the kind of the match.
+ *  Returns what is suggested for a query.
+ *
+ *  @param notes - The notes with their tags and properties.
+ *  @param query - The typed text.
+ *  @param aliasMinLength - The number of characters from which on aliases are
+ *    suggested.
+ *
+ *  @returns The suggested names, each with the kind of the match.
+ *
+ *  @issues #20
  */
 function suggest(notes: Notes, query: unknown, aliasMinLength?: number): string[] {
   return createSuggester(notes, [], aliasMinLength).getSuggestions(invalid<EditorSuggestContext>({ query }))
@@ -73,7 +100,13 @@ function suggest(notes: Notes, query: unknown, aliasMinLength?: number): string[
 }
 
 /**
- * Returns what the suggester detects in a line; the cursor is at the mark "|".
+ *  Returns what the suggester detects in a line.
+ *
+ *  @param line - The line, with the mark "|" at the cursor.
+ *
+ *  @returns The result of `onTrigger`.
+ *
+ *  @issues #11
  */
 function trigger(line: string) {
   const ch = line.indexOf("|");
@@ -210,7 +243,14 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
 
   describe("Testing renderSuggestion", () => {
     /**
-     * Returns the rendered suggestion of the note "Anna".
+     *  Shows a suggestion of the note "Anna".
+     *
+     *  @param displayName - The text of the entry.
+     *  @param matchType - Whether the name or an alias was found.
+     *
+     *  @returns The rendered entry.
+     *
+     *  @issues #11
      */
     function render(displayName: string, matchType: SmartLinkSuggestion["matchType"]): string {
       const el = document.createElement("div");
@@ -235,8 +275,15 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
     const end   = { line: 3, ch: 9 };
 
     /**
-     * Selects a suggestion, by default an alias of the note "Anna", and returns the
-     * calls of `replaceRange`.
+     *  Selects a suggestion, by default an alias of the note "Anna".
+     *
+     *  @param query - The typed text; `null` if the list has been closed.
+     *  @param suggestion - The values that differ from the default.
+     *  @param paths - The paths of all notes that a link can lead to.
+     *
+     *  @returns The calls of `replaceRange`.
+     *
+     *  @issues #4
      */
     function select(
       query: string | null,

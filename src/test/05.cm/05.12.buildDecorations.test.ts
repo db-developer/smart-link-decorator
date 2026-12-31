@@ -1,3 +1,25 @@
+/**
+ *  src/test/05.cm/05.12.buildDecorations.test.ts: ts-notes-smart-link-decorator
+ *
+ *  A link is marked with the first link type that matches its alias.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #10 Add ESLint and a type check
+ *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #12 Update the devDependencies and remove unused ones
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import      { RangeSetBuilder } from "@codemirror/state";
 import type { Decoration      } from "@codemirror/view";
 import      { decorate        } from "../../lib/cm/buildDecorations";
@@ -6,7 +28,15 @@ import      { mapping,
               rangesOf        } from "../helpers";
 
 /**
- * Decorates the range from 0 to 10 and returns the decorations.
+ *  Decorates the range from 0 to 10.
+ *
+ *  @param settings - The link types.
+ *  @param attributes - Attributes that the decoration has already.
+ *  @param alias - The alias of the link.
+ *
+ *  @returns The decorations.
+ *
+ *  @issues #11
  */
 function decorateAlias(settings: PrefixMapping[], attributes: Record<string, string> | undefined, alias: string) {
   const builder = new RangeSetBuilder<Decoration>();

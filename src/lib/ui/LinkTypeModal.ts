@@ -12,8 +12,9 @@
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -41,12 +42,16 @@ interface FieldElements { inputEl: HTMLInputElement; problemEl: HTMLElement }
  *  Edits a copy of the link type; the link type itself changes only when it is saved.
  */
 export class LinkTypeModal extends Modal {
+  // The copy of the link type that the dialog changes.
   private readonly draft: PrefixMapping;
+  // The fields with a text, to show their problems.
   private readonly fields = new Map<TextField, FieldElements>();
   // Removes the listener at the window, which outlives the dialog.
   private readonly listeners = new AbortController();
 
+  // Whether the link type was saved or the changes were discarded already.
   private isDone          = false;
+  // Whether the dialog closes because its window does.
   private isWindowClosing = false;
 
   /**
@@ -233,6 +238,11 @@ export class LinkTypeModal extends Modal {
     setting.addText(text => {
       const { inputEl } = text.setValue(this.draft[field]);
 
+      /**
+       *  Keeps only the character that was typed last.
+       *
+       *  @issues #7
+       */
       const keepTyped = (): void => {
         const character = typedCharacter(inputEl.value, inputEl.selectionEnd);
         if (character !== inputEl.value) text.setValue(character);

@@ -1,25 +1,42 @@
+/**
+ *  src/lib/cm/SettingsFacet.ts: ts-notes-smart-link-decorator
+ *
+ *  Provides the link types of the settings to the extensions of the editor.
+ *
+ *  @module ts-notes-smart-link-decorator/cm/SettingsFacet
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { Facet         } from "@codemirror/state";
 import { PrefixMapping } from "../types/PrefixMapping";
 
 /**
- * Facet for collecting and merging all registered PrefixMappings.
+ *  The link types that apply in an editor.
  *
- * Multiple extensions may contribute arrays of PrefixMapping objects.
- * When combining these contributions:
- * - all arrays are flattened
- * - entries are de-duplicated by `prefix`
- * - if multiple entries share the same prefix, the last contribution wins
+ *  Several extensions can contribute link types. They become one list; of several link
+ *  types with the same prefix, the last one applies, as usual in CodeMirror.
  *
- * This matches the common CodeMirror convention that later extensions
- * override earlier ones.
+ *  @issues none (initial implementation)
  */
 export const SLD_SettingsFacet = Facet.define<PrefixMapping[], PrefixMapping[]>({
+  // Joins the contributed lists; there is one entry for every prefix.
   combine: values => {
     const byPrefix = new Map<string, PrefixMapping>();
 
     for (const mappings of values) {
       for (const mapping of mappings) {
-        // Later mappings with the same prefix override earlier ones
+        // A later link type with the same prefix replaces the earlier one.
         byPrefix.set(mapping.prefix, mapping);
       }
     }

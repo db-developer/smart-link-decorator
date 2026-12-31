@@ -7,8 +7,9 @@
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -25,6 +26,7 @@ import type { PrefixMapping } from "../../lib/types/PrefixMapping";
 import      { defined,
               invalid       } from "../helpers";
 
+// The dialog only passes the app on.
 const APP = invalid<App>({});
 
 // The parts of the replacement for the dialog of Obsidian that a user can reach.
@@ -33,6 +35,16 @@ interface Reachable { isOpen: boolean; bgEl: HTMLElement; closeEl: HTMLElement }
 // A link type without a problem.
 const topic = (fields: Partial<PrefixMapping> = {}): PrefixMapping => createMapping({ prefix: "#", emoji: "🏷️", linkType: "topic", ...fields });
 
+/**
+ *  Opens the dialog.
+ *
+ *  @param mapping - The link type to edit.
+ *  @param others - The prefixes of all other link types.
+ *
+ *  @returns The dialog and the list of everything it has saved.
+ *
+ *  @issues #7
+ */
 function openModal(mapping: PrefixMapping, others: string[] = []): { modal: LinkTypeModal & Reachable; saved: PrefixMapping[] } {
   const saved: PrefixMapping[] = [];
   const modal = new LinkTypeModal(APP, mapping, others, result => { saved.push(result); });
@@ -42,26 +54,89 @@ function openModal(mapping: PrefixMapping, others: string[] = []): { modal: Link
 }
 
 /**
- *  The control of a field, found by the name of the field like a user does.
+ *  Returns a control of the dialog.
+ *
+ *  @param modal - The dialog.
+ *  @param name - The name of the field.
+ *  @param selector - The kind of the control.
+ *
+ *  @returns The control.
+ *
+ *  @issues #7
  */
 function control<T extends HTMLElement = HTMLInputElement>(modal: LinkTypeModal, name: string, selector = "input"): T {
   return defined(modal.contentEl.querySelector<T>(`[data-name='${name}'] ${selector}`), `${selector} of ${name}`);
 }
 
+/**
+ *  Returns a select box of the dialog.
+ *
+ *  @param modal - The dialog.
+ *  @param name - The name of the field.
+ *
+ *  @returns The select box.
+ *
+ *  @issues #7
+ */
 const select = (modal: LinkTypeModal, name: string): HTMLSelectElement => control<HTMLSelectElement>(modal, name, "select");
+
+/**
+ *  Returns the options of a select box as the user sees them.
+ *
+ *  @param element - The select box.
+ *
+ *  @returns The texts of the options.
+ *
+ *  @issues #7
+ */
 const texts  = (element: HTMLSelectElement): string[] => Array.from(element.options, option => option.text);
+
+/**
+ *  Returns the options of a select box as the plugin reads them.
+ *
+ *  @param element - The select box.
+ *
+ *  @returns The values of the options.
+ *
+ *  @issues #7
+ */
 const values = (element: HTMLSelectElement): string[] => Array.from(element.options, option => option.value);
 
+/**
+ *  Enters a text like a user.
+ *
+ *  @param input - The field.
+ *  @param value - The text.
+ *
+ *  @issues #7
+ */
 function enter(input: HTMLInputElement, value: string): void {
   input.value = value;
   input.dispatchEvent(new Event("input"));
 }
 
+/**
+ *  Selects an option like a user.
+ *
+ *  @param element - The select box.
+ *  @param value - The value of the option.
+ *
+ *  @issues #7
+ */
 function choose(element: HTMLSelectElement, value: string): void {
   element.value = value;
   element.dispatchEvent(new Event("change"));
 }
 
+/**
+ *  Presses the key Escape in the dialog.
+ *
+ *  @param modal - The dialog.
+ *
+ *  @returns The event, to check whether it was handled.
+ *
+ *  @issues #7
+ */
 const press = (modal: LinkTypeModal): KeyboardEvent => {
   const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
   modal.contentEl.dispatchEvent(event);
@@ -69,20 +144,29 @@ const press = (modal: LinkTypeModal): KeyboardEvent => {
 };
 
 /**
- *  Returns the messages by the names of the fields they are shown at.
+ *  Returns the problems that the dialog shows.
+ *
+ *  @param modal - The dialog.
+ *
+ *  @returns The texts of the problems, by field.
+ *
+ *  @issues #7
  */
 const problems = (modal: LinkTypeModal): Record<string, string> => Object.fromEntries(
   Array.from(modal.contentEl.querySelectorAll<HTMLElement>(".setting-item"))
     .map(item => [item.dataset["name"] ?? "", item.querySelector(".smartlink-problem")?.textContent ?? ""] as const)
     .filter(([, message]) => message !== ""));
 
+// The text for a prefix that is not possible.
 const PREFIXPROBLEM = "Enter exactly one character. Emojis, spaces and the characters [ ] | are not possible here.";
 
+// The fields for a single character.
 const CHARACTERFIELDS = [
   { name: "Prefix", field: "prefix" },
   { name: "Emoji",  field: "emoji"  }
 ] as const;
 
+// The fields of the two colors.
 const COLORFIELDS = [
   { name: "Text color", opacity: "Opacity of the text color", field: "color",      opacityfield: "colorOpacity"      },
   { name: "Background", opacity: "Opacity of the background", field: "background", opacityfield: "backgroundOpacity" }

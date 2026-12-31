@@ -8,8 +8,9 @@
  *//*
  *  Issues:
  *  - #8 Attach the styles without style elements
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -17,12 +18,15 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+
 /**
  *  One constructed style sheet per document. A constructed sheet belongs to the
  *  document of its window, so every pop-out window needs a sheet of its own.
  */
 export class StyleSheets {
+  // The style sheet of every document that is open.
   private readonly sheets = new Map<Document, CSSStyleSheet>();
+  // The CSS that all style sheets contain at the moment.
   private css = "";
 
   /**

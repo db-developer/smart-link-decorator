@@ -8,7 +8,7 @@
  *  - #6 Correct author and authorUrl in the manifest
  *  - #9 Add workflows for checks and releases
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer

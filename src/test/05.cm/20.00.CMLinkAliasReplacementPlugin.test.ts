@@ -8,8 +8,9 @@
  *  - #2 A link type without a prefix inserts its emoji again and again
  *  - #3 The cursor lands before the last bracket after a link is completed
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -29,7 +30,15 @@ import      { mapping                      } from "../helpers";
 const MAPPINGS = [mapping("@", "🧑", "person"), mapping(">", "📌", "location"), mapping("x", "x", "same"), mapping("!", "", "none")];
 
 /**
- * Returns an editor with the cursor at the given position, at the end by default.
+ *  Returns an editor with the plugin.
+ *
+ *  @param doc - The text of the note.
+ *  @param cursor - The position of the cursor, by default the end.
+ *  @param mappings - The link types.
+ *
+ *  @returns The editor.
+ *
+ *  @issues #2
  */
 function createView(doc: string, cursor = doc.length, mappings = MAPPINGS): EditorView {
   const extensions = [CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(mappings)];
@@ -37,7 +46,14 @@ function createView(doc: string, cursor = doc.length, mappings = MAPPINGS): Edit
 }
 
 /**
- * Types a text at the cursor like a user and returns the text of the note afterwards.
+ *  Types a text at the cursor like a user.
+ *
+ *  @param view - The editor.
+ *  @param text - The text to type.
+ *
+ *  @returns The text of the note afterwards.
+ *
+ *  @issues #11
  */
 function type(view: EditorView, text: string): string {
   view.dispatch({ ...view.state.replaceSelection(text), userEvent: "input.type" });
@@ -45,7 +61,15 @@ function type(view: EditorView, text: string): string {
 }
 
 /**
- * Moves the cursor and returns the text of the note afterwards.
+ *  Moves the cursor, or selects text.
+ *
+ *  @param view - The editor.
+ *  @param anchor - The new position, or the start of the selection.
+ *  @param head - The end of the selection, by default the same position.
+ *
+ *  @returns The text of the note afterwards.
+ *
+ *  @issues #11
  */
 function moveCursor(view: EditorView, anchor: number, head = anchor): string {
   view.dispatch({ selection: EditorSelection.single(anchor, head), userEvent: "select" });
@@ -53,7 +77,14 @@ function moveCursor(view: EditorView, anchor: number, head = anchor): string {
 }
 
 /**
- * Returns the text of the note; the plugin changes it after the update only.
+ *  Returns the text of the note. The plugin changes it only after the update of the
+ *  editor, so the timers run first.
+ *
+ *  @param view - The editor.
+ *
+ *  @returns The text of the note.
+ *
+ *  @issues #11
  */
 function textOf(view: EditorView): string {
   vi.runOnlyPendingTimers();
@@ -146,7 +177,13 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
     const EMOJIS = [["one unit", "★"], ["two units", "🧑"], ["several units", "👨‍👩‍👧"]] as const;
 
     /**
-     * Returns the text of the note with the mark "‖" at the cursor.
+     *  Returns the text of the note with the mark "‖" at the cursor.
+     *
+     *  @param view - The editor.
+     *
+     *  @returns The text with the mark.
+     *
+     *  @issues #3
      */
     function withCursor(view: EditorView): string {
       const text = textOf(view);
@@ -193,7 +230,15 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
 
   describe("Testing changes of the note before the prefix is replaced", () => {
     /**
-     * Completes the link, changes the note at once and returns its text afterwards.
+     *  Completes the link and changes the note at once, before the prefix is replaced.
+     *
+     *  @param from - The start of the changed text.
+     *  @param to - The end of the changed text.
+     *  @param insert - The new text.
+     *
+     *  @returns The text of the note afterwards.
+     *
+     *  @issues #3
      */
     function completeAndChange(from: number, to: number, insert: string): string {
       const view = createView("See [[Anna|@Anna]");
@@ -233,7 +278,14 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
 
   describe("Testing link types that are not complete", () => {
     /**
-     * Enters and leaves the link at the beginning of the text three times.
+     *  Enters and leaves the link at the beginning of the text three times.
+     *
+     *  @param doc - The text of the note.
+     *  @param mappings - The link types.
+     *
+     *  @returns The text of the note afterwards.
+     *
+     *  @issues #2
      */
     function leaveThreeTimes(doc: string, mappings: PrefixMapping[]): string {
       const view = createView(doc, 0, mappings);
