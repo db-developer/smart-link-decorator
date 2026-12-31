@@ -62,6 +62,8 @@ All notable changes to this project will be documented in this file.
   several lines stay as they are (#32)
 - All link types without a prefix are styled in Live Preview, not only the last one.
   Settings of version 1.1.1 can contain them (#33)
+- A link type no longer styles the links of other link types whose name contains its
+  own, e.g. `note` and `meeting-note` (#35)
 - A selected suggestion always links to the selected note, also if several notes have
   the same name. The link follows the option "New link format" of Obsidian (#4)
 - Links in open notes are no longer marked twice after the plugin was disabled and
