@@ -8,6 +8,7 @@
  *  - #2 A link type without a prefix inserts its emoji again and again
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
+ *  - #37 Links in the same span element get the style of the last one
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -21,8 +22,11 @@ import type { MarkdownPostProcessorContext    } from "obsidian";
 import      { InternalLinkPostProcessorPlugin } from "../../lib/dom/InternalLinkPostProcessorPlugin";
 import      { MarkdownPostProcessorPlugin     } from "../../lib/dom/MarkdownPostProcessorPlugin";
 import type { SmartLinkSettings               } from "../../lib/settings/SmartLinkSettings";
-import      { invalid,
-              mapping                         } from "../helpers";
+import      { createDocument,
+              defined,
+              invalid,
+              mapping,
+              resetWindows                    } from "../helpers";
 
 // Settings with the link types "person" and "location".
 const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")], aliasMinLength: 2 };
@@ -75,10 +79,31 @@ describe("Running 06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts", () => {
       expect(block.querySelector("span")?.getAttribute("data-sld-type")).toBe("person");
     });
 
-    test("uses a span that surrounds the link already", () => {
-      const block = process(createBlock('<span class="own"><a class="internal-link">🧑Anna</a></span>'));
+    test("leaves a span of the note as it is", () => {
+      const block = process(createBlock('<span class="note"><a class="internal-link">🧑Anna</a></span>'));
 
-      expect(block.innerHTML).toBe('<span class="own" data-sld-type="person"><a class="internal-link">🧑Anna</a></span>');
+      expect(block.innerHTML).toBe('<span class="note"><span data-sld-type="person"><a class="internal-link">🧑Anna</a></span></span>');
+    });
+
+    test("gives every link in the same span its own link type, also if the block is processed again", () => {
+      const block = process(createBlock(
+        '<span><a class="internal-link">🧑Anna</a>, <a class="internal-link">📌Berlin</a>, <a class="internal-link">Carl</a></span>'
+      ));
+      const expected = '<span><span data-sld-type="person"><a class="internal-link">🧑Anna</a></span>, ' +
+        '<span data-sld-type="location"><a class="internal-link">📌Berlin</a></span>, <a class="internal-link">Carl</a></span>';
+
+      expect(block.innerHTML).toBe(expected);
+      expect(process(block).innerHTML).toBe(expected);
+    });
+
+    test("creates the span in the window of the link", () => {
+      const doc = createDocument();
+      doc.body.innerHTML = '<a class="internal-link">🧑Anna</a>';
+      process(doc.body);
+
+      const { HTMLSpanElement: SpanOfWindow } = defined(doc.defaultView, "the window");
+      expect(doc.querySelector("[data-sld-type]")).toBeInstanceOf(SpanOfWindow);
+      resetWindows();
     });
 
     test("changes nothing if a block is processed again", () => {
