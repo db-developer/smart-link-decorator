@@ -9,6 +9,7 @@
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #10 Add ESLint and a type check
  *  - #28 Add file headers and doc comments to all source files
+ *  - #33 Only one of several link types without a prefix is styled in Live Preview
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -21,7 +22,8 @@
 import      { EditorState       } from "@codemirror/state";
 import      { SLD_SettingsFacet } from "../../lib/cm/SettingsFacet";
 import type { PrefixMapping     } from "../../lib/types/PrefixMapping";
-import      { defined           } from "../helpers";
+import      { defined,
+              mapping           } from "../helpers";
 
 /**
  *  Returns the link types that apply in an editor.
@@ -110,6 +112,13 @@ describe( "Running 05.cm/01.00.SettingsFacet.test.ts", () => {
 
       // The last contribution wins.
       expect(result[0]).toEqual(second[0]);
+    });
+
+    test("keeps all link types without a prefix", () => {
+      const mappings = [mapping("", "🧑", "person"), mapping("@", "📌", "location"), mapping("", "💼", "client")];
+      const state    = EditorState.create({ extensions: [SLD_SettingsFacet.of(mappings)] });
+
+      expect(getFacetValue(state)).toEqual(mappings);
     });
   });
 });
