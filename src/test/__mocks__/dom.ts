@@ -9,6 +9,7 @@
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -47,7 +48,7 @@ function createEl(this: Node, tag: string, info: ElementInfo = {}): HTMLElement 
 /**
  *  Installs the methods; called once by the replacement of the API.
  *
- *  @issues #11
+ *  @issues #11, #48
  */
 export function installDomMethods(): void {
   Object.assign(Node.prototype, {
@@ -95,6 +96,17 @@ export function installDomMethods(): void {
      *  @issues #7
      */
     setText(this: Node, text: string) { this.textContent = text; }
+  });
+
+  Object.assign(globalThis, {
+    /**
+     *  Creates a `<span>` without a parent, in the document of the main window.
+     *
+     *  @returns The new element.
+     *
+     *  @issues #48
+     */
+    createSpan() { return document.createElement("span"); }
   });
 
   Object.defineProperty(Node.prototype, "win", { get: () => window });

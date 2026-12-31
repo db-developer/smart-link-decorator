@@ -14,6 +14,7 @@
  *  - #28 Add file headers and doc comments to all source files
  *  - #37 Links in the same span element get the style of the last one
  *  - #41 Links with brackets or a second "|" in the alias are not styled in Live Preview
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -159,17 +160,19 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
      *
      *  @returns The link, the element around it and the index of its link type.
      *
-     *  @issues initial implementation, #1, #37
+     *  @issues initial implementation, #1, #37, #48
      */
     public ensureSpanWrapper(
       node: { el: HTMLAnchorElement; index: number }
     ): { el: HTMLAnchorElement; span: HTMLSpanElement; index: number } {
       let parentSpan = node.el.parentElement;
       if (!parentSpan?.hasAttribute(TYPE)) {
-        // The link can be in a pop-out window, which has a document of its own.
-        const span = node.el.ownerDocument.createElement("span");
+        const span = createSpan();
 
-        // The new element takes the place of the link and gets the link as its content.
+        /*
+         *  The new element takes the place of the link and gets the link as its content.
+         *  In a pop-out window, it moves into the document of the link.
+         */
         node.el.replaceWith(span);
         span.appendChild(node.el);
 

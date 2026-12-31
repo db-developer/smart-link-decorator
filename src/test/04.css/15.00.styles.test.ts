@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #45 An alias with several parts looks like several links in Live Preview
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -40,6 +41,19 @@ function part(text: string, type = "person", cls = ""): string {
 }
 
 /**
+ *  Returns an alias with several parts, with the element that the plugin puts around them.
+ *
+ *  @param parts - The HTML of the parts.
+ *
+ *  @returns The HTML.
+ *
+ *  @issues #48
+ */
+function alias(...parts: string[]): string {
+  return `<span class="smartlink-parts">${parts.join("")}</span>`;
+}
+
+/**
  *  Returns the elements of a line for which a rule of `styles.css` sets a property.
  *
  *  @param html - The content of the line.
@@ -66,10 +80,11 @@ describe("Running 04.css/15.00.styles.test.ts", () => {
   describe("Testing the rules for an alias with several parts", () => {
     test.each([
       ["one part", part("🧑 Anna"), [], []],
-      ["three parts", part("🧑 Anna ") + part("[") + part("x] y"), ["🧑 Anna ", "["], ["[", "x] y"]],
-      ["a hidden \"|\"", part("🧑 Anna") + PIPE + part("x"), ["🧑 Anna"], ["x"]],
+      ["three parts", alias(part("🧑 Anna "), part("["), part("x] y")), ["🧑 Anna ", "["], ["[", "x] y"]],
+      ["a hidden \"|\"", alias(part("🧑 Anna"), PIPE, part("x")), ["🧑 Anna"], ["x"]],
       ["a link behind it", part("🧑 Anna") + HIDDEN + HIDDEN + part("🧑 Bob"), [], []],
       ["a link behind it whose target has several parts", part("🧑 Anna") + HIDDEN + HIDDEN + PIPE + part("🧑 Bob"), [], []],
+      ["two parts and such a link behind it", alias(part("a"), part("b")) + HIDDEN + HIDDEN + alias(part("c"), part("d")), ["a", "c"], ["b", "d"]],
       ["several parts, but no link type", part("Anna ", "") + part("[", "") + part("x] y", ""), [], []]
     ])("an alias with %s is round only at its ends", (_name, html, right, left) => {
       expect(matched(html, "border-top-right-radius")).toEqual(right);
@@ -83,7 +98,7 @@ describe("Running 04.css/15.00.styles.test.ts", () => {
     test("a tag in the alias has no background of its own", () => {
       const tag = part("#tag", "person", "cm-hashtag");
 
-      expect(matched(part("🧑 Anna ") + tag, "background-color")).toEqual(["#tag"]);
+      expect(matched(alias(part("🧑 Anna "), tag), "background-color")).toEqual(["#tag"]);
       expect(matched(part("Anna ", "") + part("#tag", "", "cm-hashtag"), "background-color")).toEqual([]);
       expect(matched('<span class="cm-hashtag">#tag</span>', "background-color")).toEqual([]);
     });
