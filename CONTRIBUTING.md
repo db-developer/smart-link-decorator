@@ -44,7 +44,7 @@ them.
    one.
 2. Create a branch for the issue and base your pull request on `main`.
 3. Make sure that these commands pass; they need Node.js 24 or later:
-   - `npm run coverage`: all tests; the coverage must not drop
+   - `npm run coverage`: all tests, with a coverage of 100 %
    - `npm run lint`
    - `npm run typecheck`
    - `npm run build`
