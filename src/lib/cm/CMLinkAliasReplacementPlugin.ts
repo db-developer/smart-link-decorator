@@ -14,6 +14,7 @@
  *  - #3 The cursor lands before the last bracket after a link is completed
  *  - #10 Add ESLint and a type check
  *  - #28 Add file headers and doc comments to all source files
+ *  - #32 The prefix is replaced in code and across lines
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -23,12 +24,20 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { EditorState       } from "@codemirror/state";
+import { syntaxTree        } from "@codemirror/language";
+import { EditorState,
+         Text              } from "@codemirror/state";
 import { EditorView,
          ViewPlugin,
          ViewUpdate        } from "@codemirror/view";
 import { SLD_SettingsFacet } from "./SettingsFacet";
 import { startsWithMark    } from "../utils/match";
+
+/*
+ *  The names that Obsidian gives to inline code, to the lines of a code block and to
+ *  those of a math block. The name of a node can have more parts, joined with "_".
+ */
+const CODE = ["inline-code", "hmd-codeblock", "math"];
 
 /**
  *  The extension of the editor that replaces the prefix at the beginning of an alias
@@ -40,7 +49,10 @@ import { startsWithMark    } from "../utils/match";
  *  The link types are read from {@link SLD_SettingsFacet} every time, so new settings
  *  apply at once.
  *
- *  @issues initial implementation, #2, #3
+ *  A link stands in one line, so only the line of the cursor is searched. Code and math
+ *  can contain the same characters as a link; they are never changed.
+ *
+ *  @issues initial implementation, #2, #3, #32
  */
 export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
   class {
@@ -65,18 +77,15 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      *
      *  @param update - What has changed in the editor.
      *
-     *  @issues initial implementation, #3
+     *  @issues initial implementation, #3, #32
      */
     update(update: ViewUpdate): void {
       // The note changes while links are waiting: their positions move along.
       for (const link of this.waiting) link.from = update.changes.mapPos(link.from, 1);
 
       // 1) The text has changed: only what the user types counts, not what a program changes.
-      if (update.docChanged) {
-        for (const tr of update.transactions) {
-          if (!tr.isUserEvent("input")) continue;
-          this.handleLinkCompletion(update);
-        }
+      if (update.docChanged && update.transactions.some(tr => tr.isUserEvent("input"))) {
+        this.handleLinkCompletion(update);
       }
 
       // 2) The cursor has moved and may have left a link.
@@ -93,7 +102,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      *
      *  @param update - What has changed in the editor.
      *
-     *  @issues none (initial implementation)
+     *  @issues initial implementation, #32
      */
     private handleLinkCompletion(update: ViewUpdate): void {
       const state = update.state;
@@ -112,10 +121,8 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
 
       if (tail !== "]]") return;
 
-      const link = this.extractCompletedWikilink(
-        state.doc.toString(),
-        cursorPos
-      );
+      // From inside of the brackets: another link can start directly behind the cursor.
+      const link = this.findEnclosingWikilink(state.doc, cursorPos - 1);
       if (!link) return;
 
       this.processAlias(update, link);
@@ -129,7 +136,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      *
      *  @param update - What has changed in the editor.
      *
-     *  @issues none (initial implementation)
+     *  @issues initial implementation, #32
      */
     private handleCaretExit(update: ViewUpdate): void {
       const prevSel = update.startState.selection.main;
@@ -138,15 +145,14 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       // Text is selected: there is no single cursor.
       if (!prevSel.empty || !nextSel.empty) return;
 
-      const prevPos = prevSel.from;
+      // The text can have changed as well: both positions refer to the new text.
+      const prevPos = update.changes.mapPos(prevSel.from);
       const nextPos = nextSel.from;
 
       if (prevPos === nextPos) return;
 
-      const doc = update.state.doc.toString();
-
       // The link that the cursor was in.
-      const link = this.findEnclosingWikilink(doc, prevPos);
+      const link = this.findEnclosingWikilink(update.state.doc, prevPos);
       if (!link) return;
 
       // The caret is still inside the same link.
@@ -186,20 +192,20 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
     /**
      *  Replaces the prefix of the link at the given position with its emoji.
      *
-     *  Changes nothing if the link does not exist anymore, or if its alias has no
-     *  prefix (anymore).
+     *  Changes nothing if the link does not exist anymore, if its alias has no prefix
+     *  (anymore), or if it is no link but a part of code or math.
      *
      *  @param view - The editor.
      *  @param from - The position at which the link starts.
      *
-     *  @issues #3
+     *  @issues #3, #32
      */
     private replacePrefix(view: EditorView, from: number): void {
-      const link = this.findEnclosingWikilink(view.state.doc.toString(), from);
+      const link = this.findEnclosingWikilink(view.state.doc, from);
       if (!link) return;
 
       const alias = this.extractAlias(view.state, link.text, link.from);
-      if (!alias) return;
+      if (!alias || this.isCode(view.state, alias.from)) return;
 
       /*
        *  Without a selection of its own, the update keeps the cursor at its place in
@@ -216,31 +222,26 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
     }
 
     /**
-     *  Returns the link that ends at the cursor. The caller has checked that "]]" is in
-     *  front of the cursor.
+     *  Returns whether a position is in code or in a math block.
      *
-     *  The search goes backwards to the nearest "[[". The link therefore never contains
-     *  another "[[": of nested links, the inner one is returned.
+     *  @param state - The state of the editor.
+     *  @param pos - The position in the text.
      *
-     *  @param doc - The text of the note.
-     *  @param cursorPos - The position of the cursor.
+     *  @returns `true` for code and math; `false` for other text, and as long as the
+     *           parser has not reached the position.
      *
-     *  @returns The range and the text of the link, or `null` if there is no "[[".
-     *
-     *  @issues initial implementation, #1
+     *  @issues #32
      */
-    private extractCompletedWikilink(
-      doc: string,
-      cursorPos: number
-    ): { from: number; to: number; text: string } | null {
-      const open = doc.lastIndexOf("[[", cursorPos - 1);
-      if (open === -1) return null;
-
-      return { from: open, to: cursorPos, text: doc.slice(open, cursorPos) };
+    private isCode(state: EditorState, pos: number): boolean {
+      const parts = syntaxTree(state).resolveInner(pos, 1).name.split("_");
+      return CODE.some(name => parts.includes(name));
     }
 
     /**
      *  Returns the link around a position. Its beginning and its end belong to it.
+     *
+     *  Only the line of the position is searched, backwards to the nearest "[[" and from
+     *  there to the first "]]". Of nested links, the inner one is returned.
      *
      *  @param doc - The text of the note.
      *  @param pos - The position in the text.
@@ -248,25 +249,27 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      *  @returns The range and the text of the link, or `null` if the position is in no
      *           link.
      *
-     *  @issues none (initial implementation)
+     *  @issues initial implementation, #32
      */
     private findEnclosingWikilink(
-      doc: string,
+      doc: Text,
       pos: number
     ): { from: number; to: number; text: string } | null {
-      const open = doc.lastIndexOf("[[", pos);
+      const line = doc.lineAt(pos);
+
+      const open = line.text.lastIndexOf("[[", pos - line.from);
       if (open === -1) return null;
 
-      const close = doc.indexOf("]]", open);
+      const close = line.text.indexOf("]]", open);
       if (close === -1) return null;
 
-      const to = close + 2;
+      const from = line.from + open;
+      const to   = line.from + close + 2;
 
-      if (pos < open || pos > to) return null;
+      if (pos > to) return null;
 
-      return { from: open, to, text: doc.slice(open, to) };
+      return { from, to, text: line.text.slice(open, close + 2) };
     }
-
     /**
      *  Returns what has to be replaced in the alias of a link.
      *

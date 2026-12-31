@@ -58,6 +58,10 @@ All notable changes to this project will be documented in this file.
 - The cursor stays behind a link that has just been completed, and keeps its place
   in the text when it leaves a link (#3)
 - Typing on right after a link was completed no longer damages its alias (#3)
+- The prefix is replaced only in a link. Code, math blocks and text that extends over
+  several lines stay as they are (#32)
+- All link types without a prefix are styled in Live Preview, not only the last one.
+  Settings of version 1.1.1 can contain them (#33)
 - A selected suggestion always links to the selected note, also if several notes have
   the same name. The link follows the option "New link format" of Obsidian (#4)
 - Links in open notes are no longer marked twice after the plugin was disabled and
