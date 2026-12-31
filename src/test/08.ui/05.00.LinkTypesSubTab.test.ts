@@ -179,5 +179,18 @@ describe("Running 08.ui/05.00.LinkTypesSubTab.test.ts", () => {
       expect(shown).toEqual([[document, 0]]);
       expect(page.containerEl.querySelectorAll("tbody tr")).toHaveLength(2);
     });
+
+    test("offers the link types and the suggestion list as tabs", () => {
+      const { settings } = context();
+      const page = new SmartLinkSettingTab(invalid<App>({}), invalid({ app: {}, manifest: { name: "Smart Link Decorator" }, settings, saveSettings: async () => undefined }), () => undefined);
+
+      openPage(page);
+      const tabs = Array.from(page.containerEl.querySelectorAll<HTMLElement>(".plugin-settings-subtab-nav-tab"));
+      expect(tabs.map(tab => tab.textContent)).toEqual(["Link types", "Suggestion list"]);
+
+      defined(tabs[1], "the second tab").click();
+      expect(page.containerEl.querySelectorAll("select")).toHaveLength(1);
+      expect(page.containerEl.querySelectorAll("table")).toHaveLength(0);
+    });
   });
 });

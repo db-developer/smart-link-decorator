@@ -151,39 +151,6 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   }
 
   /**
-   * Checks whether the given query string is contained in any alias
-   * defined in the file's cached metadata.
-   *
-   * The first character of the query string is treated as a prefix indicator
-   * and is removed before comparison.
-   *
-   * Aliases are read from frontmatter and may be defined either as a single
-   * string or as an array of strings.
-   *
-   * The comparison is performed case-insensitively and matches if the query
-   * occurs anywhere within an alias.
-   *
-   * Aliases are suggested from the second character behind the prefix on, on
-   * purpose: {@link findMatchingAlias} removes one more character, so nothing
-   * is left to compare for a single one. {@link getSuggestions} compares the
-   * complete query afterwards.
-   *
-   * @param cache - The cached metadata of the file.
-   * @param str - The query string from the suggestion context.
-   * @returns `true` if any alias contains the query string, otherwise `false`.
-   */
-  private aliasContains(cache: CachedMetadata, str: string): boolean {
-    if (!str || str.length < 2) {
-      return false;
-    }
-
-    // Remove the prefix character (first character of the query)
-    const query = str.slice(1).toLowerCase();
-
-    return this.hasMatchingAlias(cache, query);
-  }
-
-  /**
    * Checks whether the given file name starts with the provided query string.
    *
    * The first character of the query string is treated as a prefix indicator
@@ -245,7 +212,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   /**
    * Finds the first alias of a file that matches the given query string.
    *
-   * The comparison is performed as a case-insensitive "starts with" match.
+   * The comparison ignores case; the query can occur anywhere within an alias.
    * The query is expected to include the trigger prefix as its first character,
    * which will be removed before matching against aliases.
    *
@@ -253,7 +220,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * is returned.
    *
    * @param cache - The CachedMetadata of the file whose aliases should be inspected.
-   * @param query - The raw query string from the EditorSuggestContext.
+   * @param query - The query string without the trigger, with at least one character
+   *                behind the prefix.
    * @returns The matching alias string, or null if no alias matches the query.
    */
   private findMatchingAlias(cache: CachedMetadata, query: string): string | null {
@@ -262,26 +230,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
 
     // Remove the trigger prefix (e.g. "@") from the query
     const needle = query.slice(1).toLowerCase();
-    if (!needle) return null;
 
     return this.getAliasListFirstMatch(aliases, needle);
-  }
-
-  /**
-   * Determines whether the given query string matches any alias in the file's
-   * cached metadata.
-   *
-   * This method delegates the actual search to {@link findMatchingAlias} and
-   * converts its result into a boolean value. It returns `true` if a matching
-   * alias is found, or `false` if no match exists.
-   *
-   * @param cache - The cached metadata of the file to inspect for aliases.
-   * @param query - The raw query string from the EditorSuggestContext, including
-   *                the trigger prefix.
-   * @returns `true` if at least one alias matches the query; otherwise `false`.
-   */
-  private hasMatchingAlias(cache: CachedMetadata, query: string): boolean {
-    return this.findMatchingAlias(cache, query) ? true : false;
   }
 
   /**
@@ -347,7 +297,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *    (e.g. required tags or flags).
    * 2. Textual matching against the user's query, either by:
    *    - matching the beginning of the file's basename, or
-   *    - matching one of the file's aliases.
+   *    - matching one of the file's aliases. Aliases are left out until the query
+   *      has as many characters behind the prefix as the settings require.
    *
    * For each matching file, the method enriches the result with contextual
    * metadata describing *how* the match occurred (filename vs. alias), which
@@ -360,6 +311,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *                  the current query string and editor state.
    * @returns An array of SmartLinkSuggestion objects to be displayed in the
    *          suggestion list.
+   *
+   * @issues #20
    */
   public getSuggestions(context: EditorSuggestContext): SmartLinkSuggestion[] {
     const mapping = this.getMappingFromContext(context);
@@ -376,6 +329,9 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const query = context.query.startsWith(SmartLinkSuggester.TRIGGER_START) ?
                     context.query.slice(1) : context.query;
 
+    // The first character of the query is the prefix
+    const withAliases = query.length > this.plugin.settings.aliasMinLength;
+
     for (const file of this.app.vault.getMarkdownFiles()) {
       const cache = this.app.metadataCache.getFileCache(file);
       if (!cache) continue;
@@ -386,10 +342,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
       // Skip files that do not satisfy tag/flag constraints
       if (!hasTag && !hasFlag) continue;
 
-      const fileMatch  = this.fileStartsWith(file, query);
-      const aliasMatch = this.aliasContains(cache, query);
-
-      if (fileMatch) {
+      if (this.fileStartsWith(file, query)) {
         suggestions.push({
           file,
           displayName: file.basename,
@@ -398,10 +351,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
         continue;
       }
 
-      if (aliasMatch) {
-        const alias = this.findMatchingAlias(cache, query);
-        if (!alias) continue;
-
+      const alias = withAliases ? this.findMatchingAlias(cache, query) : null;
+      if (alias) {
         suggestions.push({
           file,
           displayName: alias,

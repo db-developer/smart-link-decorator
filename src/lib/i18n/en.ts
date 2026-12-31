@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #20 Add a setting for the number of characters before aliases are suggested
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -33,6 +34,14 @@ export const en = {
   "types.column.name":           "Link type",
   "types.column.display":        "Display",
   "types.example":               "Example",
+  "tab.suggestions":             "Suggestion list",
+  "suggestions.aliases.name":    "Suggest aliases from",
+  "suggestions.aliases.desc":    "So many characters have to follow the prefix before aliases are suggested as well. Names of notes are always found from the first character on.",
+  "suggestions.aliases.1":       "1 character",
+  "suggestions.aliases.2":       "2 characters",
+  "suggestions.aliases.3":       "3 characters",
+  "suggestions.aliases.4":       "4 characters",
+  "suggestions.aliases.5":       "5 characters",
   "color.default":               "Default",
   "color.color-red":             "color: red",
   "color.color-orange":          "color: orange",

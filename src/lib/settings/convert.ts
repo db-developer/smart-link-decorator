@@ -1,14 +1,15 @@
 /**
  *  src/lib/settings/convert.ts: ts-notes-smart-link-decorator
  *
- *  Reads the link types of saved settings: those of today, those of version 1.1.1,
- *  and those that were changed by hand.
+ *  Reads saved settings: those of today, those of version 1.1.1, and those that
+ *  were changed by hand.
  *
  *  @module ts-notes-smart-link-decorator/settings/convert
  *
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #20 Add a setting for the number of characters before aliases are suggested
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -18,12 +19,15 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+import      { ALIASMINLENGTHS,
+              DEFAULTALIASMINLENGTH } from "./SmartLinkSettings";
+import type { AliasMinLength        } from "./SmartLinkSettings";
 import      { FULLOPACITY,
               isOpacity,
               parseColor,
-              toColor       } from "./color";
-import type { Color         } from "./color";
-import type { PrefixMapping } from "../types/PrefixMapping";
+              toColor               } from "./color";
+import type { Color                 } from "./color";
+import type { PrefixMapping         } from "../types/PrefixMapping";
 
 /**
  *  Tells whether the value has fields that can be read.
@@ -106,4 +110,18 @@ function toMapping(saved: Record<string, unknown>): PrefixMapping {
  */
 export function toMappings(saved: unknown): PrefixMapping[] {
   return Array.isArray(saved) ? saved.filter(isRecord).map(toMapping) : [];
+}
+
+/**
+ *  Reads the number of characters after which aliases are suggested. Version 1.1.1
+ *  did not save it.
+ *
+ *  @param saved - The saved number, of any type.
+ *
+ *  @returns The number, or the default if it is none of those that can be selected.
+ *
+ *  @issues #20
+ */
+export function toAliasMinLength(saved: unknown): AliasMinLength {
+  return ALIASMINLENGTHS.find(length => length === saved) ?? DEFAULTALIASMINLENGTH;
 }

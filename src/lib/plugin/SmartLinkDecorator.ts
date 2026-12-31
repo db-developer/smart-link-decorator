@@ -13,7 +13,8 @@ import { MarkdownPostProcessorPlugin        } from "../dom/MarkdownPostProcessor
 import { InternalLinkPostProcessorPlugin    } from "../dom/InternalLinkPostProcessorPlugin";
 import { I18N,
          I18NService                        } from "../i18n";
-import { toMappings                         } from "../settings/convert";
+import { toAliasMinLength,
+         toMappings                         } from "../settings/convert";
 import { createDefaultSettings,
          SmartLinkSettings                  } from "../settings/SmartLinkSettings";
 import { SmartLinkSuggester                 } from "../suggester/SmartLinkSuggester";
@@ -189,13 +190,14 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
    *
    * @returns A promise that is fulfilled when the settings are loaded.
    *
-   * @issues #7
+   * @issues #7, #20
    */
   override async loadSettings(): Promise<void> {
     await super.loadSettings();
 
     this.mappings.splice(0, Infinity, ...toMappings(this.settings.mappings));
-    this.settings.mappings = this.mappings;
+    this.settings.mappings       = this.mappings;
+    this.settings.aliasMinLength = toAliasMinLength(this.settings.aliasMinLength);
   }
 
   /**

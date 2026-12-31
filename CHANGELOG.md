@@ -24,8 +24,9 @@ All notable changes to this project will be documented in this file.
 
 - The documentation has a contributing guide: how to propose and submit a change (#15)
 - The files of a release carry an artifact attestation (#9)
-- README: describes how the suggestion list compares names and aliases, and that
-  aliases are suggested from the second character on (#20)
+- Settings page: the new tab "Suggestion list" sets the number of characters after
+  which aliases are suggested, from 1 to 5. The default is 2, as before (#20)
+- README: describes how the suggestion list compares names and aliases (#20)
 - Settings page: an example link shows how the links of a link type look (#7)
 - Settings page: the colors of the theme can be selected, and text color and
   background have an opacity (#7)
@@ -64,6 +65,8 @@ All notable changes to this project will be documented in this file.
 - The styles of the links disappear when the plugin is disabled (#8)
 - A link type whose name contains quotes or other special characters no longer
   breaks the styles of the other link types (#8)
+- README: the introduction describes what the plugin does. It no longer promises
+  metadata or the status of the linked note, which the plugin has never shown (#20)
 - README: the tag of a link type is written without `@` and the prefix (#17)
 - ROADMAP: names the two cases in which the plugin changes a note (#17)
 
