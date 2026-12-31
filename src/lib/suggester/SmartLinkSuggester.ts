@@ -27,7 +27,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   private static readonly TRIGGER_START = "@";
 
   // Matches alphanumeric characters and common trigger-related symbols: _, -, >
-  private static readonly TRIGGER_QUERY_REGEX = /^[\w\-\_>]+/;
+  private static readonly TRIGGER_QUERY_REGEX = /^[\w\-_>]+/;
 
   /**
    * Creates a new SmartLinkSuggester instance.
@@ -108,9 +108,10 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const match = beforeCursor.match(/(^|\s)(@+)([^\s]*)$/);
     if (!match) return null;
 
-    const triggerStart = match.index! + match[1].length;
-    const atSequence   = match[2];           // "@@@"
-    const queryPart    = match[3];           // "foo@bar"
+    // a match has an index and all three groups, an empty one at least
+    const triggerStart = match.index! + match[1]!.length;
+    const atSequence   = match[2]!;          // "@@@"
+    const queryPart    = match[3]!;          // "foo@bar"
 
     // Prefix = first char AFTER the first '@'
     const prefix = (atSequence + queryPart).charAt(1);
@@ -138,9 +139,10 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     // strip leading '#' from inline tags!
     const inlineTags = cache.tags?.map(t => t.tag.replace(/^#/, "")) ?? [];
     // frontmatter tags don't use a leading '#'
-    const fmTags     = cache.frontmatter?.tags;
+    const fmTags: unknown   = cache.frontmatter?.tags;
     // make some tag smoothie...
-    const tags       = [ ...inlineTags, ...(Array.isArray(fmTags) ? fmTags : fmTags ? [fmTags] : [])];
+    const fmList: unknown[] = Array.isArray(fmTags) ? fmTags : fmTags ? [fmTags] : [];
+    const tags              = [ ...inlineTags, ...fmList ];
 
     return tags.includes(original) || tags.includes(normalized);
   }
@@ -252,11 +254,11 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * @returns The first alias that contains the query string, or null if no match
    *          is found.
    */
-  private getAliasListFirstMatch(aliases: any, query: string): string | null {
+  private getAliasListFirstMatch(aliases: unknown, query: string): string | null {
     if (!aliases) return null;
 
     // Normalize aliases into an array of strings
-    const aliasList = Array.isArray(aliases) ? aliases : [aliases];
+    const aliasList: unknown[] = Array.isArray(aliases) ? aliases : [aliases];
 
     for (const alias of aliasList) {
       if (typeof alias === "string" && alias.toLowerCase().includes(query)) {
@@ -281,7 +283,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * @returns The matching alias string, or null if no alias matches the query.
    */
   private findMatchingAlias(cache: CachedMetadata, query: string): string | null {
-    const aliases = cache.frontmatter?.aliases;
+    const aliases: unknown = cache.frontmatter?.aliases;
     if (!aliases) return null;
 
     // Remove the trigger prefix (e.g. "@") from the query
@@ -486,9 +488,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * action.
    *
    * @param suggestion - The SmartLinkSuggestion object selected by the user.
-   * @param evt - The mouse or keyboard event that triggered the selection.
    */
-  selectSuggestion(suggestion: SmartLinkSuggestion, evt: MouseEvent | KeyboardEvent): void {
+  selectSuggestion(suggestion: SmartLinkSuggestion): void {
     const context = this.context;
     if (!context) return;
 

@@ -1,6 +1,5 @@
-import { MarkdownPostProcessorContext } from "obsidian";
-import { MarkdownPostProcessorPlugin  } from "./MarkdownPostProcessorPlugin";
-import { SmartLinkSettings            } from "../settings/SmartLinkSettings";
+import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
+import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
 
 /**
  * Factory-based export of the InternalLinkPostProcessorPlugin.
@@ -33,9 +32,9 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
   class {
     private _settings!: SmartLinkSettings;
 
-    // Setter for plugin settings, converting from unknown to SmartLinkSettings
-    public set settings(settings: unknown) {
-      this._settings = settings as SmartLinkSettings;
+    // Setter for plugin settings
+    public set settings(settings: SmartLinkSettings) {
+      this._settings = settings;
     }
 
     // Getter for plugin settings
@@ -101,6 +100,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
       const TYPE: string = "data-sld-type";
       const span = node.span;
       const mapping = this.settings.mappings[node.index];
+      if (!mapping) return node;
 
       const value = span.getAttribute(TYPE);
       // Set or update the attribute only if it differs from the current linkType
@@ -149,7 +149,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
      * - wraps links in <span> if needed
      * - sets/updates data-sld-type attribute
      */
-    public onPostProcess(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+    public onPostProcess(el: HTMLElement): void {
       const emojis: string[] = this.getKnownPrefixes();
       const links: { el: HTMLAnchorElement; index: number }[] = this.filterLinks(
         Array.from(this.getAllInternalLinks(el)),

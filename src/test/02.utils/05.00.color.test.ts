@@ -1,5 +1,4 @@
 import * as ColorUtils from "../../lib/utils/color";
-import { HexComponents } from "../../lib/types/HexComponents";
 import { clampByte,
          byteToHex,
          filterInvalidCharacters,

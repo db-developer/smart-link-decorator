@@ -15,6 +15,13 @@ import { SmartLinkSettingTab             } from "../settings/SmartLinkSettingTab
 import { SmartLinkSuggester              } from "../suggester/SmartLinkSuggester";
 import { getDynamicCSS                   } from "../utils/css";
 
+declare module "obsidian" {
+  interface Editor {
+    // Internal property of Obsidian: the CodeMirror 6 view behind the editor.
+    cm?: EditorView;
+  }
+}
+
 /**
  * Smart Link Decorator Plugin for Obsidian.
  *
@@ -29,7 +36,7 @@ import { getDynamicCSS                   } from "../utils/css";
  *   to facet changes.
  *
  * Key responsibilities:
- * 1. Persist and manage plugin settings (_settings).
+ * 1. Persist and manage plugin settings (settings).
  * 2. Inject dynamic CSS rules derived from the mappings.
  * 3. Ensure all open and future Markdown editors observe the latest settings.
  * 4. Clean up resources on plugin unload (e.g., disconnecting MutationObservers).
@@ -48,7 +55,7 @@ export class SmartLinkDecorator extends Plugin {
   // Holds the current plugin settings.
   // Initialized with a copy of the default settings and updated when the user
   // changes configuration options.
-  private _settings: SmartLinkSettings = { ...DEFAULT_SETTINGS };
+  override settings: SmartLinkSettings = { ...DEFAULT_SETTINGS };
 
   // Maps individual CodeMirror EditorView instances to their corresponding
   // configuration compartments.
@@ -67,36 +74,13 @@ export class SmartLinkDecorator extends Plugin {
   private settingsCompartment = new Compartment();
 
   /**
-   * Getter for plugin settings
-   */
-  public get settings(): SmartLinkSettings {
-    return this._settings;
-  }
-
-  /**
-   * Updates the plugin settings and triggers persistence and propagation.
-   *
-   * Assigning to this setter replaces the entire settings object and
-   * immediately persists the new state. It also propagates all relevant
-   * changes (editor reconfiguration, dynamic CSS updates) via `saveSettings()`.
-   *
-   * Note:
-   * - This setter is intentionally side-effectful.
-   * - Callers should treat setting assignment as a commit operation.
-   */
-  public set settings(settings: SmartLinkSettings) {
-    this._settings = settings;
-    this.saveSettings();
-  }
-
-  /**
    * Plugin entry point.
    *
    * This method is called by Obsidian when the plugin is loaded.
    * It initializes persistent settings, registers editor extensions,
    * injects dynamic styling, and sets up observers for newly created views.
    */
-  async onload() {
+  override async onload() {
     const pluginName = "Smart Link Decorator";
     try {
       console.log("⚠️ " + pluginName + " starting up...");
@@ -104,9 +88,9 @@ export class SmartLinkDecorator extends Plugin {
       // Load persisted plugin settings asynchronously and merge them
       // with the default settings. Defaults act as a safety net for
       // newly introduced options.
-      const loaded = await this.loadData();
+      const loaded: unknown = await this.loadData();
       if ( loaded ) {
-          this._settings = { ...DEFAULT_SETTINGS, ...loaded, loaded: true };
+          this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded, { loaded: true });
       }
 
       // Register the plugin's settings tab in Obsidian's settings UI.
@@ -126,7 +110,7 @@ export class SmartLinkDecorator extends Plugin {
         // Next: Execute the post-processing on the current Markdown element
         // `el` is the root HTMLElement of the Markdown block
         // `ctx` is the Obsidian post-processing context for this block
-        MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, this._settings).postProcess(el, ctx);
+        MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, this.settings).postProcess(el, ctx);
       });
 
       // Register CodeMirror 6 extensions.
@@ -168,7 +152,7 @@ export class SmartLinkDecorator extends Plugin {
    * or plugin reload). Only resources with external lifecycles need to be
    * explicitly released.
    */
-  onunload() {
+  override onunload() {
     /**
      * No further cleanup is required:
      *
@@ -178,7 +162,7 @@ export class SmartLinkDecorator extends Plugin {
      * - settingsCompartment is a CodeMirror configuration primitive
      *   without external resources.
      *
-     * - _settings is plain data.
+     * - settings is plain data.
      *
      * - suggester cannot be null and will be re-assigned in next onload
      *   (if required)
@@ -190,11 +174,12 @@ export class SmartLinkDecorator extends Plugin {
    *
    * This method merges the stored settings with the default settings to ensure
    * that newly introduced options always have valid fallback values.
-   * Assigning to the `settings` property triggers persistence and propagation
-   * via the settings setter.
+   * The merged settings are saved and propagated.
    */
   async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const loaded: unknown = await this.loadData();
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded ?? {});
+    await this.saveSettings();
   }
 
   /**
@@ -258,7 +243,7 @@ export class SmartLinkDecorator extends Plugin {
    */
   public injectDynamicCSS() {
       const styleId = "sld-dynamic-styles";
-      let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+      let styleEl = document.getElementById(styleId);
 
       if (!styleEl) {
           styleEl = document.createElement("style");
@@ -389,9 +374,8 @@ export class SmartLinkDecorator extends Plugin {
    * Obsidian MarkdownView.
    *
    * Obsidian does not officially expose a typed CM6 EditorView. Access therefore
-   * relies on an untyped `editor` container and an internal property (`cm`).
-   * Both accesses use `any` because the Obsidian API does not provide stable
-   * type information for these fields.
+   * relies on an internal property (`cm`), which is declared at the top of
+   * this file.
    *
    * @param mdv The MarkdownView instance or null.
    * @returns The EditorView instance if available; otherwise null.
@@ -402,6 +386,6 @@ export class SmartLinkDecorator extends Plugin {
    *   in the Obsidian core may break this access pattern.
    */
   private getMarkdownViewsEditorView(mdv: MarkdownView | null): EditorView | null {
-    return (mdv?.editor as any)?.cm as EditorView | null;
+    return mdv?.editor?.cm ?? null;
   }
 }

@@ -3,6 +3,7 @@ import      { I18N_KEYS } from "../../lib/i18n/keys";
 import      { FALLBACK_LANGUAGE,
               RESOURCES } from "../../lib/i18n/res";
 import type { I18NKey   } from "../../lib/i18n/types";
+import      { defined   } from "../helpers";
 
 describe("Running 01.i18n/12.00.i18n.test.ts", () => {
   describe("Testing i18n()", () => {
@@ -33,12 +34,12 @@ describe("Running 01.i18n/12.00.i18n.test.ts", () => {
     });
 
     test("i18n uses language from localStorage when available", () => {
-      const lang = Object.keys(RESOURCES)[0];
+      const lang = defined(Object.keys(RESOURCES)[0], "the first language");
       const key = I18N_KEYS.SETTINGS_HEADER;
 
       window.localStorage.setItem("language", lang);
 
-      expect(i18n(key)).toBe(RESOURCES[lang][key]);
+      expect(i18n(key)).toBe(defined(RESOURCES[lang], lang)[key]);
     });
 
     test("i18n falls back if language in localStorage is unknown", () => {

@@ -17,7 +17,7 @@ import type { I18NResource } from "./I18NResource";
  * const translatedString = resource["settings.title"];
  * ```
  */
-export const RESOURCES: Record<string, I18NResource> = {
+export const RESOURCES: Record<string, I18NResource> & Record<typeof FALLBACK_LANGUAGE, I18NResource> = {
   en,
   de,
 };

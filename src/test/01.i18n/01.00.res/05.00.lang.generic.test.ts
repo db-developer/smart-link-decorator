@@ -26,14 +26,15 @@ describe("Running 01.i18n/01.00.res/05.00.lang.generic.test.ts", () => {
       });
 
       test(`all ${langCode} values are non-empty strings`, () => {
-        Object.entries(resource).forEach(([key, value]) => {
+        Object.values(resource).forEach(value => {
           expect(typeof value).toBe("string");
           expect(value.trim().length).toBeGreaterThan(0);
         });
       });
 
       test(`${langCode} does not contain unknown extra keys`, () => {
-        const extraKeys = Object.keys(resource).filter(k => !Object.values(I18N_KEYS).includes(k as any));
+        const known: string[] = Object.values(I18N_KEYS);
+        const extraKeys = Object.keys(resource).filter(k => !known.includes(k));
         expect(extraKeys).toHaveLength(0);
       });
 

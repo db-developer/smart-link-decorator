@@ -227,8 +227,7 @@ export function parseRgbFunction(input: string): string | null {
     const m = input.match(/rgba?\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)/);
     if (!m) return null;
 
-    const [r, g, b] = m.slice(1, 4).map(Number);
-    return `#${byteToHex(r)}${byteToHex(g)}${byteToHex(b)}`;
+    return "#" + m.slice(1, 4).map(value => byteToHex(Number(value))).join("");
 }
 
 /**
@@ -259,7 +258,7 @@ export function parseRgbFunction(input: string): string | null {
  */
 export function parseHex(input: string): string | null {
     if (!input.startsWith("#")) return null;
-    const { r, g, b, a } = extractHexComponents(input);
+    const { r, g, b } = extractHexComponents(input);
     return "#" + r + g + b;
 }
 

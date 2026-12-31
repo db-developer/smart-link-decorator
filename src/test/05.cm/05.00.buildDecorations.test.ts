@@ -5,6 +5,7 @@ import { markdown,
          markdownLanguage     } from "@codemirror/lang-markdown";
 import { buildLinkDecorations } from "../../lib/cm/buildDecorations";
 import { SLD_SettingsFacet    } from "../../lib/cm/SettingsFacet";
+import { invalid              } from "../helpers";
 
 
 const docText = `
@@ -39,7 +40,7 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
 
       const view = new EditorView({ state });
 
-      const decoSet: DecorationSet = buildLinkDecorations(view);
+      const decoSet: DecorationSet = buildLinkDecorations(view, state.facet(SLD_SettingsFacet));
 
       expect(typeof decoSet).toBe("object");
 
@@ -50,8 +51,9 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
       console.log( "=============>", iter.value );
 
       while (iter.value) {
-        const attr = iter.value.spec.attributes?.["data-sld-type"];
-        console.log( "=============>", iter.value.spec.attributes );
+        const spec = invalid<{ attributes?: Record<string, string> }>(iter.value.spec);
+        const attr = spec.attributes?.["data-sld-type"];
+        console.log( "=============>", spec.attributes );
         if (attr) types.push(attr);
         iter.next(); // Cursor zum nächsten Range bewegen
       }
@@ -68,7 +70,7 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
 
       const view = new EditorView({ state });
 
-      const decoSet = buildLinkDecorations(view);
+      const decoSet = buildLinkDecorations(view, state.facet(SLD_SettingsFacet));
 
       expect(decoSet.size).toBe(0);
     });
@@ -85,7 +87,7 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
       });
       const view = new EditorView({ state });
 
-      const decoSet = buildLinkDecorations(view);
+      const decoSet = buildLinkDecorations(view, state.facet(SLD_SettingsFacet));
 
       const ranges: [number, number][] = [];
       const iter = decoSet.iter();

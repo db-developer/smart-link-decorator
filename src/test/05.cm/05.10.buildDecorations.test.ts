@@ -1,4 +1,7 @@
-import { matchesInternalLink } from "../../lib/cm/buildDecorations";
+import type { TreeCursor          } from "@lezer/common";
+import      { matchesInternalLink } from "../../lib/cm/buildDecorations";
+import      { defined,
+              invalid             } from "../helpers";
 
 const START  = "formatting-link_formatting-link-start";   // [[
 const PREFIX = "hmd-internal-link_link-has-alias";        // prefix
@@ -34,17 +37,17 @@ describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
           cursor() {
             return cursor; // simplified clone
           },
-          type: nodes[index].type,
+          type: defined(nodes[index], "a node").type,
         },
         nextSibling() {
           index++;
           if (index >= nodes.length) return false;
-          this.node.type = nodes[index].type;
+          this.node.type = defined(nodes[index], "a node").type;
           return true;
         },
       };
 
-      const result = matchesInternalLink(cursor as any);
+      const result = matchesInternalLink(invalid<TreeCursor>(cursor));
       expect(result).not.toBeNull();
       expect(result).toHaveProperty("node");
     });
@@ -57,16 +60,16 @@ describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
 
       let index = 0;
       const cursor = {
-        node: { cursor() { return cursor; }, type: nodes[index].type },
+        node: { cursor() { return cursor; }, type: defined(nodes[index], "a node").type },
         nextSibling() {
           index++;
           if (index >= nodes.length) return false;
-          this.node.type = nodes[index].type;
+          this.node.type = defined(nodes[index], "a node").type;
           return true;
         },
       };
 
-      const result = matchesInternalLink(cursor as any);
+      const result = matchesInternalLink(invalid<TreeCursor>(cursor));
       expect(result).toBeNull();
     });
   });

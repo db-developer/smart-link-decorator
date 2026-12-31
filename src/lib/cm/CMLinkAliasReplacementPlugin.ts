@@ -1,5 +1,4 @@
-import { EditorView,
-         ViewPlugin,
+import { ViewPlugin,
          ViewUpdate        } from "@codemirror/view";
 import { SLD_SettingsFacet } from "./SettingsFacet";
 
@@ -25,10 +24,6 @@ import { SLD_SettingsFacet } from "./SettingsFacet";
  */
 export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
   class {
-    constructor(view: EditorView) {
-      // const mappings = view.state.facet(SLD_SettingsFacet);
-    }
-
     /**
      * Main update hook of the ViewPlugin.
      *

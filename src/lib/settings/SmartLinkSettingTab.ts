@@ -97,7 +97,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
    * - All interactions here should be non-blocking and synchronous
    *   except when explicitly awaiting save operations.
    */
-  display(): void {
+  override display(): void {
     const { containerEl } = this;
     containerEl.empty();
 
@@ -134,9 +134,9 @@ export class SmartLinkSettingTab extends PluginSettingTab {
         .then(tc => {
           tc.inputEl.maxLength = 1;
           setTooltip(tc.inputEl, i18n(I18N_KEYS.SETTINGS_CONTROL_TOOLTIP_PREFIX));
-          tc.inputEl.addEventListener("blur", async e => {
-            mapping.prefix = (e.target as HTMLInputElement).value.slice(0, 1);
-            await this.save();
+          tc.inputEl.addEventListener("blur", () => {
+            mapping.prefix = tc.inputEl.value.slice(0, 1);
+            void this.save();
           });
         });
 
@@ -147,9 +147,9 @@ export class SmartLinkSettingTab extends PluginSettingTab {
         .then(tc => {
           tc.inputEl.maxLength = 2;
           setTooltip(tc.inputEl, i18n(I18N_KEYS.SETTINGS_CONTROL_TOOLTIP_EMOJI));
-          tc.inputEl.addEventListener("blur", async e => {
-            mapping.emoji = (e.target as HTMLInputElement).value.slice(0, 2);
-            await this.save();
+          tc.inputEl.addEventListener("blur", () => {
+            mapping.emoji = tc.inputEl.value.slice(0, 2);
+            void this.save();
           });
         });
 
@@ -159,9 +159,9 @@ export class SmartLinkSettingTab extends PluginSettingTab {
         .setValue(mapping.linkType ?? "")
         .then(tc => {
           setTooltip(tc.inputEl, i18n(I18N_KEYS.SETTINGS_CONTROL_TOOLTIP_LINKTYPE));
-          tc.inputEl.addEventListener("blur", async e => {
-            mapping.linkType = (e.target as HTMLInputElement).value;
-            await this.save();
+          tc.inputEl.addEventListener("blur", () => {
+            mapping.linkType = tc.inputEl.value;
+            void this.save();
           });
         });
 

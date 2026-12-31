@@ -1,4 +1,8 @@
-import { findWikiLinks } from "../../lib/cm/buildDecorations";
+import type { EditorView          } from "@codemirror/view";
+import type { TreeCursor          } from "@lezer/common";
+import      { findWikiLinks,
+              matchesInternalLink } from "../../lib/cm/buildDecorations";
+import      { invalid             } from "../helpers";
 
 // Mock für matchesInternalLink
 vi.mock("./matchesInternalLink", () => ({
@@ -15,7 +19,7 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
   // Mock für EditorView
   const mockView = {
     state: {
-      sliceDoc: vi.fn((from: number, to: number) => "[[link|Alias]]"),
+      sliceDoc: vi.fn(() => "[[link|Alias]]"),
     },
   };
 
@@ -48,7 +52,7 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
       cursor.firstChild = vi.fn().mockReturnValue(false);
       cursor.nextSibling = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
 
-      findWikiLinks(mockView as any, cursor as any, callback);
+      findWikiLinks(invalid<EditorView>(mockView), invalid<TreeCursor>(cursor), callback);
 
       expect(callback).toHaveBeenCalledWith(0, 10, "link", "Alias");
     });
@@ -57,7 +61,7 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
       const callback = vi.fn();
       const cursor = new MockTreeCursor("other-node", 0, 10);
 
-      findWikiLinks(mockView as any, cursor as any, callback);
+      findWikiLinks(invalid<EditorView>(mockView), invalid<TreeCursor>(cursor), callback);
 
       expect(callback).not.toHaveBeenCalled();
     });
@@ -65,9 +69,9 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
     test.skip("should not call callback if matchesInternalLink returns false", () => {
       const callback = vi.fn();
       const cursor = new MockTreeCursor("formatting-link_formatting-link-start", 0, 10);
-      vi.mocked(matchesInternalLink).mockReturnValue(false);
+      vi.mocked(matchesInternalLink).mockReturnValue(null);
 
-      findWikiLinks(mockView as any, cursor as any, callback);
+      findWikiLinks(invalid<EditorView>(mockView), invalid<TreeCursor>(cursor), callback);
 
       expect(callback).not.toHaveBeenCalled();
     });
