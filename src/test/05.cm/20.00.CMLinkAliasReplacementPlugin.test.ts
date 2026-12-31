@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #3 The cursor lands before the last bracket after a link is completed
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -138,6 +139,95 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
       moveCursor(view, 14, 16);
 
       expect(moveCursor(view, 22)).toBe(doc);
+    });
+  });
+
+  describe("Testing the place of the cursor", () => {
+    const EMOJIS = [["one unit", "★"], ["two units", "🧑"], ["several units", "👨‍👩‍👧"]] as const;
+
+    /**
+     * Returns the text of the note with the mark "‖" at the cursor.
+     */
+    function withCursor(view: EditorView): string {
+      const text = textOf(view);
+      const { head } = view.state.selection.main;
+      return `${text.slice(0, head)}‖${text.slice(head)}`;
+    }
+
+    describe.each(EMOJIS)("with an emoji of %s", (_name, emoji) => {
+      const mappings = [mapping("@", emoji, "person")];
+
+      test.each([
+        ["at the end of a line", ""],
+        ["in the middle of a text", " there"]
+      ])("stays behind a link that is completed %s", (_place, after) => {
+        const before = "See [[Anna|@Anna]";
+        const view   = createView(before + after, before.length, mappings);
+        type(view, "]");
+
+        expect(withCursor(view)).toBe(`See [[Anna|${emoji}Anna]]‖${after}`);
+      });
+
+      test("keeps its place if it leaves the link to the right", () => {
+        const view = createView("See [[Anna|@Anna]] there", 14, mappings);
+        moveCursor(view, 21);
+
+        expect(withCursor(view)).toBe(`See [[Anna|${emoji}Anna]] th‖ere`);
+      });
+
+      test("keeps its place if it leaves the link to the left", () => {
+        const view = createView("See [[Anna|@Anna]] there", 14, mappings);
+        moveCursor(view, 2);
+
+        expect(withCursor(view)).toBe(`Se‖e [[Anna|${emoji}Anna]] there`);
+      });
+    });
+
+    test("text typed behind the link before the prefix is replaced stays complete", () => {
+      const view = createView("See [[Anna|@Anna]");
+      for (const text of ["]", ",", " "]) view.dispatch({ ...view.state.replaceSelection(text), userEvent: "input.type" });
+
+      expect(withCursor(view)).toBe("See [[Anna|🧑Anna]], ‖");
+    });
+  });
+
+  describe("Testing changes of the note before the prefix is replaced", () => {
+    /**
+     * Completes the link, changes the note at once and returns its text afterwards.
+     */
+    function completeAndChange(from: number, to: number, insert: string): string {
+      const view = createView("See [[Anna|@Anna]");
+      view.dispatch({ ...view.state.replaceSelection("]"), userEvent: "input.type" });
+      view.dispatch({ changes: { from, to, insert } });
+      return textOf(view);
+    }
+
+    test.each([
+      ["text in front of the link", 0, 3, "Look at", "Look at [[Anna|🧑Anna]]"],
+      ["text directly in front of the link", 4, 4, "also ", "See also [[Anna|🧑Anna]]"],
+      ["the name of the note", 6, 10, "Annabel", "See [[Annabel|🧑Anna]]"],
+      ["the prefix, which is removed", 11, 12, "", "See [[Anna|Anna]]"],
+      ["the prefix of another link type", 11, 12, ">", "See [[Anna|📌Anna]]"],
+      ["the whole link, which is removed", 4, 18, "", "See "]
+    ])("changes %s", (_name, from, to, insert, expected) => {
+      expect(completeAndChange(from, to, insert)).toBe(expected);
+    });
+
+    test("replaces the prefix once if one update consists of several inputs", () => {
+      const view   = createView("See [[Anna|@Anna");
+      const first  = view.state.update({ ...view.state.replaceSelection("]"), userEvent: "input.type" });
+      const second = first.state.update({ ...first.state.replaceSelection("]"), userEvent: "input.type" });
+      view.dispatch([first, second]);
+
+      expect(textOf(view)).toBe("See [[Anna|🧑Anna]]");
+    });
+
+    test("changes nothing if the editor has been closed", () => {
+      const view = createView("See [[Anna|@Anna]");
+      view.dispatch({ ...view.state.replaceSelection("]"), userEvent: "input.type" });
+      view.destroy();
+
+      expect(textOf(view)).toBe("See [[Anna|@Anna]]");
     });
   });
 

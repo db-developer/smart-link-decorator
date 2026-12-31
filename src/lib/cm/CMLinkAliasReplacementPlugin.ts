@@ -1,4 +1,6 @@
-import { ViewPlugin,
+import { EditorState       } from "@codemirror/state";
+import { EditorView,
+         ViewPlugin,
          ViewUpdate        } from "@codemirror/view";
 import { SLD_SettingsFacet } from "./SettingsFacet";
 import { startsWithMark    } from "../utils/match";
@@ -8,7 +10,8 @@ import { startsWithMark    } from "../utils/match";
  * replace alias prefixes inside completed wikilinks with their
  * corresponding emoji (or other replacement strings).
  *
- * The plugin itself is stateless with regard to configuration:
+ * The plugin remembers only the links that wait for their replacement. It is
+ * stateless with regard to configuration:
  * all settings are retrieved dynamically from `SLD_SettingsFacet`,
  * ensuring immediate reaction to configuration changes without
  * recreating the plugin.
@@ -25,6 +28,16 @@ import { startsWithMark    } from "../utils/match";
  */
 export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
   class {
+    // The links whose prefix is replaced as soon as the current update is complete.
+    private readonly waiting = new Set<{ from: number }>();
+
+    /**
+     * Forgets the waiting links when the editor is closed or shows another note.
+     */
+    destroy(): void {
+      this.waiting.clear();
+    }
+
     /**
      * Main update hook of the ViewPlugin.
      *
@@ -42,6 +55,9 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * CodeMirror's non-reentrant update constraints.
      */
     update(update: ViewUpdate): void {
+      // The note changes while links are waiting: their positions move along.
+      for (const link of this.waiting) link.from = update.changes.mapPos(link.from, 1);
+
       // 1) React to user-driven document changes
       // We are only interested in text changes caused by explicit user input.
       // Non-user transactions (e.g. programmatic changes) are ignored.
@@ -144,45 +160,54 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
     }
 
     /**
-     * Performs alias resolution and schedules the corresponding text replacement.
-     *
-     * Given a completed or exited wikilink, this method:
-     * - Extracts alias information from the link text, with the emoji that
-     *   belongs to the prefix
-     * - Applies the replacement to the document
+     * Schedules the replacement of the prefix of a completed or exited wikilink.
      *
      * Document mutations are deliberately deferred via `setTimeout` in order
      * to avoid reentrant updates. CodeMirror does not allow dispatching a new
      * update while another update cycle is still in progress.
      *
-     * If the alias has no prefix to replace, the method exits without
-     * modifying the document.
+     * The user can go on typing in the meantime. Therefore only the position of
+     * the link is remembered, and {@link replacePrefix} reads the link again.
      */
     private processAlias(
       update: ViewUpdate,
       link: { from: number; to: number; text: string }
     ): void {
-      // Attempt to extract alias metadata (position and prefix length)
-      // from the wikilink text.
-      const aliasInfo = this.extractAlias(update, link.text, link.from);
-      if (!aliasInfo) return;
+      // Nothing to replace, so there is nothing to wait for either.
+      if (!this.extractAlias(update.state, link.text, link.from)) return;
 
-      // CodeMirror forbids dispatching a new update while an update is
-      // already being processed. Deferring the dispatch ensures that
-      // the current update cycle has fully completed.
-      const view = update.view;
+      const view    = update.view;
+      const waiting = { from: link.from };
+
+      this.waiting.add(waiting);
       setTimeout(() => {
-        view.dispatch({
-          changes: {
-            from: aliasInfo.from,
-            to: aliasInfo.from + aliasInfo.prefixLength,
-            insert: aliasInfo.emoji,
-          },
-          // Preserve the current selection after the text replacement.
-          selection: update.state.selection,
-          userEvent: "input",
-        });
+        if (this.waiting.delete(waiting)) this.replacePrefix(view, waiting.from);
       }, 0);
+    }
+
+    /**
+     * Replaces the prefix of the wikilink at the given position with its emoji.
+     *
+     * Changes nothing if the link does not exist anymore, or if its alias has no
+     * prefix (anymore).
+     */
+    private replacePrefix(view: EditorView, from: number): void {
+      const link = this.findEnclosingWikilink(view.state.doc.toString(), from);
+      if (!link) return;
+
+      const alias = this.extractAlias(view.state, link.text, link.from);
+      if (!alias) return;
+
+      // Without a selection of its own, the update keeps the cursor at its place
+      // in the text: CodeMirror moves it by the length of the emoji.
+      view.dispatch({
+        changes: {
+          from: alias.from,
+          to: alias.from + alias.prefixLength,
+          insert: alias.emoji,
+        },
+        userEvent: "input",
+      });
     }
 
     /**
@@ -267,7 +292,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * - No mapping matches the alias prefix
      */
     private extractAlias(
-      update: ViewUpdate,
+      state: EditorState,
       linkText: string,
       linkFrom: number
     ): { from: number; prefixLength: number; emoji: string } | null {
@@ -283,7 +308,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       if (!alias) return null;
 
       // Retrieve the current prefix mappings from the facet
-      const mappings = update.state.facet(SLD_SettingsFacet);
+      const mappings = state.facet(SLD_SettingsFacet);
 
       // The prefix has been replaced already. Some emojis start with a character
       // that can be a prefix, too: without this check, the alias would be changed
