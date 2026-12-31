@@ -1,6 +1,6 @@
 # Smart Link Decorator
 
-[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md)
+[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)
 
 The **Smart Link Decorator** plugin makes internal Obsidian links that use aliases more intelligent by automatically enriching them with relevant additional information.
 
@@ -79,10 +79,19 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 
 ![The suggestion list with notes of one link type](docs/images/suggester.png)
 
+## Documentation & Resources
+
+- [Changelog](CHANGELOG.md): version history and release notes
+- [Roadmap](docs/roadmap.md): goal, planned releases, known limits and ideas
+- [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a
+  change
+- [AI report](AI.md): about AI-assisted development in this repository
+- [License](LICENSE): full license text
+
 ## Contributing
 
 Contributions are welcome! Please read the
 [contributing guidelines](CONTRIBUTING.md) or open an issue on
 [GitHub](https://github.com/db-developer/smart-link-decorator/issues).
 
-[\[TOP\]](#smart-link-decorator) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md)
+[\[TOP\]](#smart-link-decorator) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)

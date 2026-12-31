@@ -1,6 +1,6 @@
 # Changelog
 
-[\[BOTTOM\]](#100---2025-12-23) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md) • [\[README\]](README.md)
+[\[BOTTOM\]](#100---2025-12-23) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md) • [\[README\]](README.md)
 
 All notable changes to this project will be documented in this file.
 
@@ -73,6 +73,6 @@ All notable changes to this project will be documented in this file.
 - Type-specific visual styling, including font color, background color, and underline options.
 - Automatic generation of link-type–specific CSS identifiers.
 
-[\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md) • [\[README\]](README.md)
+[\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md) • [\[README\]](README.md)
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
