@@ -313,6 +313,33 @@ it, and a test checks it.
 **Consequences:** The number is fixed so far. A setting for it is planned in the
 [roadmap](roadmap.md#120-aliases-in-the-suggestion-list).
 
+### The styles of the link types are a constructed style sheet
+
+**Context:** The colors of a link type come from the settings, so their CSS
+cannot be part of `styles.css`. Obsidian advises plugins against creating
+`<style>` elements, although it copies them to its pop-out windows.
+
+**Decision:** The plugin attaches one constructed style sheet to the document of
+every window (`document.adoptedStyleSheets`). Rules that do not depend on the
+settings are in `styles.css`.
+
+**Reason:** A constructed style sheet can be updated and removed without touching
+the content of the page.
+
+**Consequences:** Such a sheet belongs to the document of one window, and Obsidian
+does not copy it. The plugin therefore attaches one to every window that opens.
+
+### Values of the settings are checked before they become CSS
+
+**Context:** The name and the colors of a link type become part of the CSS. The
+name is free text, and the file with the settings can be edited by hand.
+
+**Decision:** The name is escaped. A color is used only if it is a hash value, an
+`rgb()` or `rgba()` value or a single word such as `yellow`.
+
+**Consequences:** No value can break the rules of other link types. A color in
+another notation, e.g. `hsl()`, is ignored; the settings page does not write any.
+
 ### The contributing guide is in the root folder
 
 **Context:** The template of the projects puts the contributing guide into
