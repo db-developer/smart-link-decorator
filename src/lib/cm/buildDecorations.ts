@@ -14,6 +14,7 @@
  *  - #14 Remove unused code and translate the German comments
  *  - #28 Add file headers and doc comments to all source files
  *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
+ *  - #43 Links in tables are not styled in source mode
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -47,8 +48,9 @@ type MarkDecorationSpec = Parameters<typeof Decoration.mark>[0];
  *    alias   hmd-internal-link_link-alias
  *    ]]      formatting-link_formatting-link-end
  *
- *  An alias with certain characters, e.g. "[" or "*", is split into several nodes. All of
- *  them have the parts of the alias in their name. A further "|" has the name of the first.
+ *  A target or an alias with certain characters, e.g. "*" or the "\" in front of the "|" in
+ *  a table, is split into several nodes. All of them have the parts of the target or the
+ *  alias in their name. A further "|" has the name of the first.
  */
 
 // The brackets of a link.
@@ -161,6 +163,26 @@ function isAliasPart(fragments: string[]): boolean {
 }
 
 /**
+ *  Moves a cursor behind the nodes of the target or the alias of a link.
+ *
+ *  @param cursor - A cursor at the first of these nodes; it is moved.
+ *  @param isPart - Decides from the parts of its name whether a node still belongs to
+ *    them.
+ *
+ *  @returns `true` if the cursor is at the first node behind them, `false` if there is no
+ *           such node.
+ *
+ *  @issues #43
+ */
+function moveBehind(cursor: TreeCursor, isPart: (fragments: string[]) => boolean): boolean {
+  do {
+    if (!cursor.nextSibling()) return false;
+  } while (isPart(getFragments(cursor)));
+
+  return true;
+}
+
+/**
  *  Continues with `next` if the current node is the expected one.
  *
  *  @param cursor - A cursor at the node to check.
@@ -187,8 +209,8 @@ export function onMatchContinue(
 /**
  *  Returns the end of the link that starts at the current node.
  *
- *  A link consists of nodes that follow each other: "[[", the target, "|", one or more
- *  nodes of the alias and "]]". A link without an alias is not found.
+ *  A link consists of nodes that follow each other: "[[", one or more nodes of the target,
+ *  "|", one or more nodes of the alias and "]]". A link without an alias is not found.
  *
  *  @param cursor - A cursor at the node to check; it is not moved.
  *
@@ -201,7 +223,7 @@ export function onMatchContinue(
  *  if (end) console.log(`a link from ${cursor.from} to ${end.to}`);
  *  ```
  *
- *  @issues initial implementation, #41
+ *  @issues initial implementation, #41, #43
  */
 export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
   // A cursor of its own: the cursor of the caller stays where it is.
@@ -210,16 +232,12 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
   return onMatchContinue(probe, (fragments) => {return isFLinkStart(fragments);}, (cursor)=> {
     if (!cursor.nextSibling()) return null;
     else return onMatchContinue( cursor, (fragments) => {return isInternalLinkWithAlias(fragments);}, (cursor)=> {
-      if (!cursor.nextSibling()) return null;
+      if (!moveBehind(cursor, isInternalLinkWithAlias)) return null;
       else return onMatchContinue( cursor, (fragments) => {return isInternalLinksPipe(fragments);}, (cursor)=> {
         if (!cursor.nextSibling()) return null;
         else return onMatchContinue( cursor, (fragments) => {return isInternalLinksAlias(fragments);}, (cursor)=> {
-          // The first node behind the alias, which can consist of several nodes.
-          do {
-            if (!cursor.nextSibling()) return null;
-          } while (isAliasPart(getFragments(cursor)));
-
-          return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
+          if (!moveBehind(cursor, isAliasPart)) return null;
+          else return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
             // The end of the link.
             return cursor.node.cursor();
           });

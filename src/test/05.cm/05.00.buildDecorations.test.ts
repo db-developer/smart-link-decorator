@@ -10,6 +10,7 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
  *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
+ *  - #43 Links in tables are not styled in source mode
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -74,7 +75,9 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
       "[[Test|📌 a] b]]",
       "[[Test|📌 Foo|bar]]",
       "[[Test| 📌 Foo]]",
-      "[[Test|\u200B📌 Foo]]"
+      "[[Test|\u200B📌 Foo]]",
+      "[[Test\\|📌 Foo]]",
+      "[[Test\\|📌 Foo [bar] baz]]"
     ])("marks the whole link %j", link => {
       expect(rangesOf(buildLinkDecorations(createView(`a ${link} b`), mappings)))
         .toEqual([{ from: 2, to: 2 + link.length, attributes: { "data-sld-type": "internal" } }]);

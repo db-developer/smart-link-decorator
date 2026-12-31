@@ -11,6 +11,7 @@
  *  - #12 Update the devDependencies and remove unused ones
  *  - #28 Add file headers and doc comments to all source files
  *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
+ *  - #43 Links in tables are not styled in source mode
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -68,6 +69,13 @@ describe( "Running 05.cm/05.14.buildDecorations.test.ts", () => {
       expect(findIn("[[a|b [c] d]] [[e|f|g]]")).toEqual([
         [0, 13, "a", "b [c] d"],
         [14, 23, "e", "f|g"]
+      ]);
+    });
+
+    test("should call callback for the links of a table", () => {
+      expect(findIn("| [[a\\|b]] | [[c\\|d]] |")).toEqual([
+        [2, 10, "a", "b"],
+        [13, 21, "c", "d"]
       ]);
     });
 
