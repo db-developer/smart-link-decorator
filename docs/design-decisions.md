@@ -301,7 +301,7 @@ an alias matches, which looks like a defect.
 **Decision:** This is intended: by default, aliases are suggested from the second
 character on. A setting changes the number, for all link types. It is selected from
 a list of 1 to 5, not typed. The
-[README](../README.md#dynamic-link-type-based-suggestion-lists) describes it.
+[README](../README.md#suggestion-list) describes it.
 
 **Reason:** An alias matches in any part, a name only at its beginning. A single
 character therefore finds many aliases that nobody is looking for. A list leaves no
