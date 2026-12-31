@@ -9,6 +9,7 @@
  *  - #3 The cursor lands before the last bracket after a link is completed
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
+ *  - #32 The prefix is replaced in code and across lines
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -20,10 +21,12 @@
  */
 import      { EditorSelection,
               EditorState                  } from "@codemirror/state";
+import type { Extension                    } from "@codemirror/state";
 import      { EditorView                   } from "@codemirror/view";
 import      { CMLinkAliasReplacementPlugin } from "../../lib/cm/CMLinkAliasReplacementPlugin";
 import      { SLD_SettingsFacet            } from "../../lib/cm/SettingsFacet";
 import type { PrefixMapping                } from "../../lib/types/PrefixMapping";
+import      { wikilinks                    } from "../__mocks__/wikilinks";
 import      { mapping                      } from "../helpers";
 
 // The last link type has no emoji.
@@ -35,13 +38,14 @@ const MAPPINGS = [mapping("@", "🧑", "person"), mapping(">", "📌", "location
  *  @param doc - The text of the note.
  *  @param cursor - The position of the cursor, by default the end.
  *  @param mappings - The link types.
+ *  @param language - The parser of the note, by default none.
  *
  *  @returns The editor.
  *
- *  @issues #2
+ *  @issues #2, #32
  */
-function createView(doc: string, cursor = doc.length, mappings = MAPPINGS): EditorView {
-  const extensions = [CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(mappings)];
+function createView(doc: string, cursor = doc.length, mappings = MAPPINGS, language: Extension = []): EditorView {
+  const extensions = [language, CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(mappings)];
   return new EditorView({ state: EditorState.create({ doc, extensions, selection: { anchor: cursor } }) });
 }
 
@@ -170,6 +174,69 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
       moveCursor(view, 14, 16);
 
       expect(moveCursor(view, 22)).toBe(doc);
+    });
+  });
+
+  describe("Testing the borders of a link", () => {
+    test("replaces the prefix of a link that is completed directly in front of another one", () => {
+      expect(type(createView("[[Anna|@Anna][[Berlin|>Berlin]]", 13), "]")).toBe("[[Anna|🧑Anna]][[Berlin|>Berlin]]");
+    });
+
+    test.each([
+      ["without an alias", "[[Anna]] there]"],
+      ["with a separator behind it", "[[Anna]] |@there]"],
+      ["with a prefix", "[[Anna|@Anna]] there]"]
+    ])("changes nothing if brackets are typed behind a link %s", (_name, before) => {
+      expect(type(createView(before), "]")).toBe(before + "]");
+    });
+
+    test("changes nothing if the link starts in another line", () => {
+      expect(type(createView("[[Anna\n\ntext |@there]"), "]")).toBe("[[Anna\n\ntext |@there]]");
+    });
+
+    test("changes nothing if the cursor leaves a link that ends in another line", () => {
+      const doc = "See [[Anna|@Anna\nthere]] now";
+      expect(moveCursor(createView(doc, 14), 0)).toBe(doc);
+    });
+
+    test("replaces the prefix in a line that is not the first one", () => {
+      expect(type(createView("one\n\nSee [[Anna|@Anna]"), "]")).toBe("one\n\nSee [[Anna|🧑Anna]]");
+      expect(moveCursor(createView("one\n\nSee [[Anna|@Anna]] there", 19), 0)).toBe("one\n\nSee [[Anna|🧑Anna]] there");
+    });
+
+    test("allows a note to become shorter than the last position of the cursor", () => {
+      const view = createView("one\ntwo [[Anna|@Anna]] there");
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: "new" }, selection: { anchor: 0 } });
+
+      expect(textOf(view)).toBe("new");
+    });
+
+    test("finds the link that the cursor has left if the text in front of it changes at once", () => {
+      const view = createView("one two [[Anna|@Anna]] there", 18);
+      view.dispatch({ changes: { from: 0, to: 8 }, selection: { anchor: 18 } });
+
+      expect(textOf(view)).toBe("[[Anna|🧑Anna]] there");
+    });
+  });
+
+  describe("Testing code and math", () => {
+    test.each([
+      ["inline code", "See `[[Anna|@Anna]`", 18],
+      ["a code block", "```\n[[ x =~ a|@b ]\n```", 18],
+      ["a math block", "$$\n[[a|@b]\n$$", 10]
+    ])("changes nothing if brackets are completed in %s", (_name, doc, cursor) => {
+      const view = createView(doc, cursor, MAPPINGS, wikilinks);
+      expect(type(view, "]")).toBe(`${doc.slice(0, cursor)}]${doc.slice(cursor)}`);
+    });
+
+    test("changes nothing if the cursor leaves brackets in inline code", () => {
+      const doc = "See `[[Anna|@Anna]]` there";
+      expect(moveCursor(createView(doc, 14, MAPPINGS, wikilinks), 0)).toBe(doc);
+    });
+
+    test("replaces the prefix of a link next to code", () => {
+      const view = createView("`a` [[Anna|@Anna] `b`", 17, MAPPINGS, wikilinks);
+      expect(type(view, "]")).toBe("`a` [[Anna|🧑Anna]] `b`");
     });
   });
 

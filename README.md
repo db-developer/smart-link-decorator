@@ -133,7 +133,7 @@ Good to know:
 
 Type the prefix at the beginning of the alias, e.g. `[[Anna|@Anna]]`. As soon as you
 go on typing behind the link or move the cursor out of it, the plugin replaces the
-prefix with the emoji: `[[Anna|🧑Anna]]`.
+prefix with the emoji: `[[Anna|🧑Anna]]`. Code and math blocks stay as they are.
 
 This also works for links that exist already: add the prefix or the emoji to the
 beginning of the alias.
