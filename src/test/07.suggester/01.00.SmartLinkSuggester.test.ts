@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #4 A suggestion can link to another note with the same name
+ *  - #20 Add a setting for the number of characters before aliases are suggested
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -27,9 +28,7 @@ import type { SmartLinkSuggestion } from "../../lib/suggester/SmartLinkSuggestio
 import      { invalid,
               mapping             } from "../helpers";
 
-const PLUGIN = invalid<SmartLinkDecorator>({
-  settings: { mappings: [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")] }
-});
+const MAPPINGS = [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")];
 
 // Name of a note and what Obsidian knows about it.
 type Notes = Record<string, { tags?: string[]; frontmatter?: Record<string, unknown> } | null>;
@@ -37,9 +36,10 @@ type Notes = Record<string, { tags?: string[]; frontmatter?: Record<string, unkn
 /**
  * Returns a suggester for a vault with the given notes. The paths are all notes that
  * a link can lead to: like in Obsidian, the text of a link is the name of the note if
- * it is unique, and its path otherwise.
+ * it is unique, and its path otherwise. Aliases are suggested from the given number of
+ * characters on.
  */
-function createSuggester(notes: Notes = {}, paths: string[] = []): SmartLinkSuggester {
+function createSuggester(notes: Notes = {}, paths: string[] = [], aliasMinLength = 2): SmartLinkSuggester {
   const app = {
     vault: { getMarkdownFiles: () => Object.keys(notes).map(name => createFile(name)) },
     metadataCache: {
@@ -54,7 +54,7 @@ function createSuggester(notes: Notes = {}, paths: string[] = []): SmartLinkSugg
       }
     }
   };
-  return new SmartLinkSuggester(invalid<App>(app), PLUGIN);
+  return new SmartLinkSuggester(invalid<App>(app), invalid<SmartLinkDecorator>({ settings: { mappings: MAPPINGS, aliasMinLength } }));
 }
 
 /**
@@ -67,8 +67,8 @@ function createFile(basename: string, folder = "notes"): TFile {
 /**
  * Returns the names that are suggested for a query, with the kind of the match.
  */
-function suggest(notes: Notes, query: unknown): string[] {
-  return createSuggester(notes).getSuggestions(invalid<EditorSuggestContext>({ query }))
+function suggest(notes: Notes, query: unknown, aliasMinLength?: number): string[] {
+  return createSuggester(notes, [], aliasMinLength).getSuggestions(invalid<EditorSuggestContext>({ query }))
            .map(({ displayName, matchType }) => `${matchType}: ${displayName}`);
 }
 
@@ -152,6 +152,29 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
       expect(suggest(names, "@@")).toEqual(["filename: Anna", "filename: Carl"]);
       expect(suggest(names, "@@A")).toEqual(["filename: Anna"]);
       expect(suggest(names, "@@An")).toEqual(["filename: Anna", "alias: Anton"]);
+    });
+
+    test.each([
+      [1, "@@",    []],
+      [1, "@@A",   ["alias: Anton"]],
+      [1, "@@An",  ["alias: Anton"]],
+      [2, "@@A",   []],
+      [2, "@@An",  ["alias: Anton"]],
+      [2, "@@Ant", ["alias: Anton"]],
+      [3, "@@An",  []],
+      [3, "@@Ant", ["alias: Anton"]],
+      [3, "@@Anto", ["alias: Anton"]]
+    ])("with %i as the setting, '%s' suggests the aliases %j", (aliasMinLength, query, expected) => {
+      const names = { Carl: person("Anton") };
+      expect(suggest(names, query, aliasMinLength).filter(name => name.startsWith("alias"))).toEqual(expected);
+    });
+
+    test.each([1, 2, 5])("finds names from the first character on, also with %i as the setting", aliasMinLength => {
+      expect(suggest({ Anna: person(), Berta: person() }, "@@A", aliasMinLength)).toEqual(["filename: Anna"]);
+    });
+
+    test("suggests a note once, by its name, if an alias matches as well", () => {
+      expect(suggest({ Anna: person(["Annabel", "Hanna"]) }, "@@A", 1)).toEqual(["filename: Anna"]);
     });
 
     test("compares every character of the query with an alias, also the first one", () => {

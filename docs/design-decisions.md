@@ -300,18 +300,22 @@ suggestion list. Everything else is display.
 note if the plugin is disabled. A change of the emoji in the settings does not
 change links that already exist.
 
-### Aliases are suggested from the second character on
+### By default, aliases are suggested from the second character on
 
 **Context:** The suggestion list finds note names from the first character
 behind the prefix on. For a single character, it leaves out notes of which only
 an alias matches, which looks like a defect.
 
-**Decision:** This is intended: aliases are suggested from the second character
-on. The [README](../README.md#dynamic-link-type-based-suggestion-lists) describes
-it, and a test checks it.
+**Decision:** This is intended: by default, aliases are suggested from the second
+character on. A setting changes the number, for all link types. It is selected from
+a list of 1 to 5, not typed. The
+[README](../README.md#dynamic-link-type-based-suggestion-lists) describes it.
 
-**Consequences:** The number is fixed so far. A setting for it is planned in the
-[roadmap](roadmap.md#120-aliases-in-the-suggestion-list).
+**Reason:** An alias matches in any part, a name only at its beginning. A single
+character therefore finds many aliases that nobody is looking for. A list leaves no
+room for values that are not valid, and more than five characters are of no use.
+
+**Consequences:** A saved number that is not in the list counts as the default.
 
 ### The styles of the link types are a constructed style sheet
 

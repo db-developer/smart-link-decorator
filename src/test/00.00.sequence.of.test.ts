@@ -42,4 +42,5 @@ import "./06.dom/01.00.InternalLinkPostProcessorPlugin.test";
 import "./07.suggester/01.00.SmartLinkSuggester.test";
 import "./08.ui/01.00.LinkTypeModal.test";
 import "./08.ui/05.00.LinkTypesSubTab.test";
+import "./08.ui/10.00.SuggestionsSubTab.test";
 import "./10.plugin/01.00.SmartLinkDecorator.test";

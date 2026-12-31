@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #20 Add a setting for the number of characters before aliases are suggested
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -36,6 +37,14 @@ export const de: I18NResource<TextKeys> = {
   "types.column.name":           "Linktyp",
   "types.column.display":        "Anzeige",
   "types.example":               "Beispiel",
+  "tab.suggestions":             "Vorschlagsliste",
+  "suggestions.aliases.name":    "Aliase vorschlagen ab",
+  "suggestions.aliases.desc":    "So viele Zeichen müssen hinter dem Präfix stehen, bevor auch Aliase vorgeschlagen werden. Namen von Notizen werden immer ab dem ersten Zeichen gefunden.",
+  "suggestions.aliases.1":       "1 Zeichen",
+  "suggestions.aliases.2":       "2 Zeichen",
+  "suggestions.aliases.3":       "3 Zeichen",
+  "suggestions.aliases.4":       "4 Zeichen",
+  "suggestions.aliases.5":       "5 Zeichen",
   "color.default":               "Standard",
   "color.color-red":             "Farbe: Rot",
   "color.color-orange":          "Farbe: Orange",

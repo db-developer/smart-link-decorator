@@ -18,7 +18,8 @@
  */
 import { createDefaultSettings,
          createMapping } from "../../lib/settings/SmartLinkSettings";
-import { toMappings    } from "../../lib/settings/convert";
+import { toAliasMinLength,
+         toMappings    } from "../../lib/settings/convert";
 
 describe("Running 03.settings/01.00.SmartLinkSettings.test.ts", () => {
   describe("Testing function createMapping", () => {
@@ -37,9 +38,14 @@ describe("Running 03.settings/01.00.SmartLinkSettings.test.ts", () => {
         .toEqual([["@", "🧑", "person"], [">", "📌", "location"]]);
     });
 
+    test("suggests aliases from the second character on", () => {
+      expect(createDefaultSettings().aliasMinLength).toBe(2);
+    });
+
     test("has settings that need no conversion", () => {
-      const { mappings } = createDefaultSettings();
+      const { mappings, aliasMinLength } = createDefaultSettings();
       expect(toMappings(mappings)).toEqual(mappings);
+      expect(toAliasMinLength(aliasMinLength)).toBe(aliasMinLength);
     });
 
     test("returns new objects with every call", () => {

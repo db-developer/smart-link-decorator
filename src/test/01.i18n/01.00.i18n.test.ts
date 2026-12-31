@@ -16,9 +16,10 @@
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { I18N,
-         RESOURCES   } from "../../lib/i18n";
-import { COLORNAMES  } from "../../lib/settings/color";
-import { setLanguage } from "../__mocks__/obsidian";
+         RESOURCES       } from "../../lib/i18n";
+import { ALIASMINLENGTHS } from "../../lib/settings/SmartLinkSettings";
+import { COLORNAMES      } from "../../lib/settings/color";
+import { setLanguage     } from "../__mocks__/obsidian";
 
 describe("Running 01.i18n/01.00.i18n.test.ts", () => {
   describe("Testing the languages", () => {
@@ -32,6 +33,10 @@ describe("Running 01.i18n/01.00.i18n.test.ts", () => {
       const names = COLORNAMES.map(name => texts[`color.${name}`]);
       expect(names.every(name => /^\S+: \S+$/.test(name))).toBe(true);
       expect(new Set(names).size).toBe(COLORNAMES.length);
+    });
+
+    test.each(Object.entries(RESOURCES))("names every number of characters in '%s'", (_language, texts) => {
+      expect(ALIASMINLENGTHS.map(length => Number.parseInt(texts[`suggestions.aliases.${length}`] ?? "", 10))).toEqual([1, 2, 3, 4, 5]);
     });
 
     test("has the same keys in both languages", () => {

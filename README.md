@@ -2,14 +2,13 @@
 
 [\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)
 
-The **Smart Link Decorator** plugin makes internal Obsidian links that use aliases more intelligent by automatically enriching them with relevant additional information.
+With the **Smart Link Decorator** plugin, you see at a glance what an internal link leads to: links with an alias show the emoji and the colors of their link type, e.g. a person or a location.
 
-- Smart Link Decorator extends internal Obsidian links with automatically generated supplementary information.
-- Internal links are dynamically enriched, for example with metadata, status, or contextual information from the linked note.
-- The visual presentation is configurable without modifying the actual link text.
-- Links become more informative through enhanced visual styling, without duplicating content or requiring manual maintenance.
-- The plugin improves orientation and readability in complex note networks.
-- In addition, the plugin provides type-dependent selection lists that support the context-aware creation of internal links.
+- You define the link types: prefix, emoji, name, colors and underline.
+- While you write, the plugin replaces the prefix at the beginning of an alias with the emoji of the link type. The emoji becomes part of the alias in your note.
+- Links are displayed in the style of their link type, in Live Preview and in the reading view. The style comes from the settings and is not written into your notes.
+- While you type, a suggestion list offers the notes of a link type and inserts the link that you select.
+- Notes with many links become easier to read.
 
 | Before | After |
 | --- | --- |
@@ -19,7 +18,7 @@ The **Smart Link Decorator** plugin makes internal Obsidian links that use alias
 
 ![The settings page: a table with prefix, name and an example link of every link type](docs/images/settings.png)
 
-The settings page shows a table of the **link types**. A link type defines how internal links with an alias are recognized and how they are displayed. Every row shows an example link in its real styling.
+The tab **Link types** of the settings page shows a table of the link types. A link type defines how internal links with an alias are recognized and how they are displayed. Every row shows an example link in its real styling.
 
 - The pencil opens the dialog for a link type, the button below the table adds a new one, and the trash can removes a link type at once.
 - Closing the dialog saves the link type, **Esc** discards the changes. On mobile devices, the button **Discard** at the end of the dialog discards them.
@@ -47,13 +46,18 @@ Each color is selected from the colors of the theme or with the color picker, an
 **Underline**  
 Underlines the links of this link type.
 
+The tab **Suggestion list** has one setting, which applies to all link types:
+
+**Suggest aliases from**  
+The number of characters that have to follow the prefix before the [suggestion list](#dynamic-link-type-based-suggestion-lists) offers aliases as well, from 1 to 5. The default is 2.
+
 ### Dynamic, Link-Type-Based Suggestion Lists
 
 While editing a note, Smart Link Decorator enhances the creation of internal links by providing link-type–aware suggestion lists directly in the editor.
 
 When typing `@<prefix><characters>`, the editor automatically opens a suggestion list that is filtered to notes matching the link type defined by `@<prefix>`. This makes it possible to create internal links quickly while ensuring that only contextually relevant notes are suggested.
 
-The characters behind the prefix are compared with the beginning of the note names and, **from the second character on**, with any part of the aliases. Aliases are left out for a single character on purpose. If *Anna* and *Carl* are notes of the link type with the prefix `@`, and *Carl* has the alias *Anton*:
+The characters behind the prefix are compared with the beginning of the note names and, **from the second character on**, with any part of the aliases. The setting **Suggest aliases from** changes this number; a single character often matches many aliases. With the default, and if *Anna* and *Carl* are notes of the link type with the prefix `@`, and *Carl* has the alias *Anton*:
 
 | Typed | Suggested |
 | --- | --- |

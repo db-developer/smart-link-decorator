@@ -18,7 +18,8 @@
  */
 import { createDefaultSettings,
          createMapping } from "../../lib/settings/SmartLinkSettings";
-import { toMappings    } from "../../lib/settings/convert";
+import { toAliasMinLength,
+         toMappings    } from "../../lib/settings/convert";
 
 // What version 1.1.1 saves for a new vault.
 const OLDDEFAULTS = [
@@ -64,6 +65,16 @@ describe("Running 03.settings/15.00.convert.test.ts", () => {
 
     test.each([null, undefined, 7, "a", {}])("returns no link types for %j", value => {
       expect(toMappings(value)).toEqual([]);
+    });
+  });
+
+  describe("Testing function toAliasMinLength", () => {
+    test.each([1, 2, 3, 4, 5])("keeps %i", value => {
+      expect(toAliasMinLength(value)).toBe(value);
+    });
+
+    test.each([null, undefined, 0, -1, 6, 1.5, NaN, Infinity, "3", "a", "", true, {}, [3]])("returns the default for %j", value => {
+      expect(toAliasMinLength(value)).toBe(2);
     });
   });
 });

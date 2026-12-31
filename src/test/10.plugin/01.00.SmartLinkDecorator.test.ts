@@ -129,10 +129,10 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
 
     test("uses the saved settings", async () => {
       const mappings   = [mapping("#", "🏷️", "topic")];
-      const { plugin } = createPlugin([], { mappings });
+      const { plugin } = createPlugin([], { mappings, aliasMinLength: 3 });
       await plugin.onload();
 
-      expect(plugin.settings).toEqual({ mappings });
+      expect(plugin.settings).toEqual({ mappings, aliasMinLength: 3 });
     });
 
     test("decorates links in the reading view with the current settings", async () => {
@@ -251,6 +251,13 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
       await plugin.loadSettings();
 
       expect(plugin.settings.mappings).toEqual([{ prefix: "#", emoji: "🏷️", linkType: "topic", color: "#ff0000", colorOpacity: 100, background: "#0000ff", backgroundOpacity: 15, underline: true }]);
+    });
+
+    test.each([[{ mappings: [] }], [{ mappings: [], aliasMinLength: 0 }], [{ mappings: [], aliasMinLength: null }]])("suggests aliases from the second character on with the saved settings %j", async data => {
+      const { plugin } = createPlugin([], data);
+      await plugin.loadSettings();
+
+      expect(plugin.settings.aliasMinLength).toBe(2);
     });
 
     test("saves nothing when it loads the settings", async () => {

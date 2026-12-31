@@ -331,6 +331,11 @@ export class Setting {
     return this;
   }
 
+  addDropdown(callback: (component: DropdownComponent) => void): this {
+    callback(new DropdownComponent(this.settingEl));
+    return this;
+  }
+
   addColorPicker(callback: (component: ColorComponent) => void): this {
     callback(new ColorComponent(this.settingEl));
     return this;
