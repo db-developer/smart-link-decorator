@@ -1,5 +1,15 @@
 import { findWikiLinks } from "../../lib/cm/buildDecorations";
 
+// Mock für matchesInternalLink
+vi.mock("./matchesInternalLink", () => ({
+  default: vi.fn().mockReturnValue(true),
+}));
+
+// Mock für parseWikiLink
+vi.mock("./parseWikiLink", () => ({
+  default: vi.fn().mockReturnValue(["link", "Alias"]),
+}));
+
 describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
 
   // Mock für EditorView
@@ -22,16 +32,6 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
       this.node.to = to;
     }
   }
-
- // Mock für matchesInternalLink
-  vi.mock("./matchesInternalLink", () => ({
-    default: vi.fn().mockReturnValue(true),
-  }));
-
-  // Mock für parseWikiLink
-  vi.mock("./parseWikiLink", () => ({
-    default: vi.fn().mockReturnValue(["link", "Alias"]),
-  }));
 
   describe("Testing function findWikiLinks", () => {
 

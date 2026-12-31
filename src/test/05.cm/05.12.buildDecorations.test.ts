@@ -1,35 +1,35 @@
 import { RangeSetBuilder  } from "@codemirror/state";
 import { decorate         } from "../../lib/cm/buildDecorations";
 
+// Mock RangeSetBuilder and Decoration
+vi.mock("@codemirror/state", () => {
+  class MockRangeSetBuilder {
+    add = vi.fn().mockReturnThis();
+  }
+  const mockFacet = {
+    define: vi.fn(),
+  };
+  return {
+    RangeSetBuilder: MockRangeSetBuilder,
+    Facet: mockFacet
+  };
+});
+
+vi.mock("@codemirror/view", () => {
+  const mockDecoration = {
+    mark: vi.fn((spec) => spec),
+  };
+  const mockViewPlugin = {
+    fromClass: vi.fn(),
+  };
+  return {
+    Decoration: mockDecoration,
+    ViewPlugin: mockViewPlugin,
+  };
+});
+
 describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
 
-  // Mock RangeSetBuilder and Decoration
-  vi.mock("@codemirror/state", () => {
-    class MockRangeSetBuilder {
-      add = vi.fn().mockReturnThis();
-    }
-    const mockFacet = {
-      define: vi.fn(),
-    };
-    return {
-      RangeSetBuilder: MockRangeSetBuilder,
-      Facet: mockFacet
-    };
-  });
-
-  vi.mock("@codemirror/view", () => {
-    const mockDecoration = {
-      mark: vi.fn((spec) => spec),
-    };
-    const mockViewPlugin = {
-      fromClass: vi.fn(),
-    };
-    return {
-      Decoration: mockDecoration,
-      ViewPlugin: mockViewPlugin,
-    };    
-  });
-  
   describe("Testing function decorate", () => {
 
     test("decorate is defined and is a function", () => {
