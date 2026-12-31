@@ -1,41 +1,21 @@
-import type { EditorView          } from "@codemirror/view";
-import type { TreeCursor          } from "@lezer/common";
-import      { findWikiLinks,
-              matchesInternalLink } from "../../lib/cm/buildDecorations";
-import      { invalid             } from "../helpers";
+import { syntaxTree    } from "@codemirror/language";
+import { EditorState   } from "@codemirror/state";
+import { EditorView    } from "@codemirror/view";
+import { findWikiLinks } from "../../lib/cm/buildDecorations";
+import { wikilinks     } from "../__mocks__/wikilinks";
 
-// Mock für matchesInternalLink
-vi.mock("./matchesInternalLink", () => ({
-  default: vi.fn().mockReturnValue(true),
-}));
+/**
+ * Returns the arguments of all calls of the callback for the given text.
+ */
+function findIn(doc: string): unknown[][] {
+  const view     = new EditorView({ state: EditorState.create({ doc, extensions: [wikilinks] }) });
+  const callback = vi.fn();
 
-// Mock für parseWikiLink
-vi.mock("./parseWikiLink", () => ({
-  default: vi.fn().mockReturnValue(["link", "Alias"]),
-}));
+  findWikiLinks(view, syntaxTree(view.state).cursor(), callback);
+  return callback.mock.calls;
+}
 
-describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
-
-  // Mock für EditorView
-  const mockView = {
-    state: {
-      sliceDoc: vi.fn(() => "[[link|Alias]]"),
-    },
-  };
-
-  // Mock für TreeCursor
-  class MockTreeCursor {
-    node = { type: { name: "" }, from: 0, to: 0, cursor: () => this };
-    firstChild = vi.fn().mockReturnValue(false);
-    nextSibling = vi.fn().mockReturnValue(false);
-    parent = vi.fn();
-
-    constructor(nodeType: string, from: number, to: number) {
-      this.node.type.name = nodeType;
-      this.node.from = from;
-      this.node.to = to;
-    }
-  }
+describe( "Running 05.cm/05.14.buildDecorations.test.ts", () => {
 
   describe("Testing function findWikiLinks", () => {
 
@@ -44,36 +24,25 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
       expect(typeof findWikiLinks).toBe("function");
     });
 
-    test.skip("should call callback for a valid wiki link", () => {
-      const callback = vi.fn();
-      const cursor = new MockTreeCursor("formatting-link_formatting-link-start", 0, 10);
-
-      // Mock für firstChild/nextSibling anpassen, um Traversierung zu simulieren
-      cursor.firstChild = vi.fn().mockReturnValue(false);
-      cursor.nextSibling = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
-
-      findWikiLinks(invalid<EditorView>(mockView), invalid<TreeCursor>(cursor), callback);
-
-      expect(callback).toHaveBeenCalledWith(0, 10, "link", "Alias");
+    test("should call callback for a valid wiki link", () => {
+      expect(findIn("[[link|Alias]]")).toEqual([[0, 14, "link", "Alias"]]);
     });
 
-    test("should not call callback if no START node is found", () => {
-      const callback = vi.fn();
-      const cursor = new MockTreeCursor("other-node", 0, 10);
-
-      findWikiLinks(invalid<EditorView>(mockView), invalid<TreeCursor>(cursor), callback);
-
-      expect(callback).not.toHaveBeenCalled();
+    test("should call callback for every link of a text, in their order", () => {
+      expect(findIn("a [[b|c]]\n[[d|e]][[f|g]]")).toEqual([
+        [2, 9, "b", "c"],
+        [10, 17, "d", "e"],
+        [17, 24, "f", "g"]
+      ]);
     });
 
-    test.skip("should not call callback if matchesInternalLink returns false", () => {
-      const callback = vi.fn();
-      const cursor = new MockTreeCursor("formatting-link_formatting-link-start", 0, 10);
-      vi.mocked(matchesInternalLink).mockReturnValue(null);
-
-      findWikiLinks(invalid<EditorView>(mockView), invalid<TreeCursor>(cursor), callback);
-
-      expect(callback).not.toHaveBeenCalled();
+    test.each([
+      ["a text without a link", "just text"],
+      ["a link without an alias", "[[link]]"],
+      ["a link that is not closed", "[[link|Alias"],
+      ["an empty text", ""]
+    ])("should not call callback for %s", (_name, doc) => {
+      expect(findIn(doc)).toEqual([]);
     });
   });
 });

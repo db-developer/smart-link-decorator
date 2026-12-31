@@ -1,0 +1,73 @@
+/**
+ *  src/test/05.cm/10.00.CMLinkDecoratorPlugin.test.ts: ts-notes-smart-link-decorator
+ *
+ *  Links in the editor get the link type of their alias and keep it up to date.
+ *
+ *//*
+ *  Issues:
+ *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+import { Compartment,
+         EditorState           } from "@codemirror/state";
+import { EditorView            } from "@codemirror/view";
+import { CMLinkDecoratorPlugin } from "../../lib/cm/CMLinkDecoratorPlugin";
+import { SLD_SettingsFacet     } from "../../lib/cm/SettingsFacet";
+import { wikilinks             } from "../__mocks__/wikilinks";
+import { defined,
+         mapping               } from "../helpers";
+
+const settings = new Compartment();
+
+/**
+ * Returns an editor whose links of the type "person" start with 🧑.
+ */
+function createView(doc: string): EditorView {
+  const extensions = [wikilinks, CMLinkDecoratorPlugin, settings.of(SLD_SettingsFacet.of([mapping("@", "🧑", "person")]))];
+  return new EditorView({ state: EditorState.create({ doc, extensions }) });
+}
+
+/**
+ * Returns text and link type of all decorated links the editor shows.
+ */
+function shownLinks(view: EditorView): [string | null, string | null][] {
+  return Array.from(view.contentDOM.querySelectorAll("[data-sld-type]"))
+           .map(el => [el.textContent, el.getAttribute("data-sld-type")]);
+}
+
+describe("Running 05.cm/10.00.CMLinkDecoratorPlugin.test.ts", () => {
+  describe("Testing CMLinkDecoratorPlugin", () => {
+    test("decorates the links of a note that is opened", () => {
+      expect(shownLinks(createView("See [[Anna|🧑Anna]] and [[Berlin|📌Berlin]]."))).toEqual([["[[Anna|🧑Anna]]", "person"]]);
+    });
+
+    test("decorates a link that is added", () => {
+      const view = createView("See ");
+      view.dispatch({ changes: { from: 4, insert: "[[Anna|🧑Anna]]" } });
+
+      expect(shownLinks(view)).toEqual([["[[Anna|🧑Anna]]", "person"]]);
+    });
+
+    test("uses new settings at once", () => {
+      const view = createView("See [[Anna|🧑Anna]] and [[Berlin|📌Berlin]].");
+      view.dispatch({ effects: settings.reconfigure(SLD_SettingsFacet.of([mapping(">", "📌", "location")])) });
+
+      expect(shownLinks(view)).toEqual([["[[Berlin|📌Berlin]]", "location"]]);
+    });
+
+    test("keeps the decorations if only the cursor moves", () => {
+      const view   = createView("See [[Anna|🧑Anna]].");
+      const before = defined(view.plugin(CMLinkDecoratorPlugin), "the plugin").decorations;
+      view.dispatch({ selection: { anchor: 2 } });
+
+      expect(defined(view.plugin(CMLinkDecoratorPlugin), "the plugin").decorations).toBe(before);
+    });
+  });
+});

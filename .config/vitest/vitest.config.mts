@@ -1,20 +1,32 @@
-import   path           from "path";
+import   path           from "node:path";
 import { defineConfig } from "vitest/config";
+
+const projectRoot = path.resolve(import.meta.dirname, "../..");
 
 export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-
-    // root of the project, two levels above .config/vitest
-    root: path.resolve(import.meta.dirname, "../.."),
+    root: projectRoot,
     sequence: {
-      shuffle: false,     // no random order
-      concurrent: false,  // run tests one after another, not in parallel
+      // no random order
+      shuffle: false,
+      // run tests one after another, not in parallel
+      concurrent: false,
     },
-
-    // only tests in src/test/
-    include: ["src/test/**/*.test.ts"],
-    coverage: { reportsDirectory: path.resolve(import.meta.dirname, "../../build/coverage") },
+    // the only discovered file; it imports all tests in staged order
+    include: ["src/test/00.00.sequence.of.test.ts"],
+    coverage: {
+      provider: "v8",
+      reportsDirectory: path.resolve(projectRoot, "build/coverage"),
+      // every file of the plugin, also those no test loads
+      include: ["src/lib/**/*.ts"]
+    },
+  },
+  resolve: {
+    alias: {
+      // "obsidian" exists only inside the app
+      obsidian: path.resolve(projectRoot, "src/test/__mocks__/obsidian.ts")
+    },
   },
 });

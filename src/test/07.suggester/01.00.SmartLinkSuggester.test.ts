@@ -1,0 +1,215 @@
+/**
+ *  src/test/07.suggester/01.00.SmartLinkSuggester.test.ts: ts-notes-smart-link-decorator
+ *
+ *  The suggester finds the notes of a link type and inserts the selected link.
+ *
+ *//*
+ *  Issues:
+ *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+import type { App,
+              CachedMetadata,
+              Editor,
+              EditorSuggestContext,
+              TFile               } from "obsidian";
+import type   SmartLinkDecorator    from "../../lib/main";
+import      { SmartLinkSuggester  } from "../../lib/suggester/SmartLinkSuggester";
+import type { SmartLinkSuggestion } from "../../lib/suggester/SmartLinkSuggestion";
+import      { invalid,
+              mapping             } from "../helpers";
+
+const PLUGIN = invalid<SmartLinkDecorator>({
+  settings: { mappings: [mapping("@", "🧑", "Person"), mapping(">", "📌", "location")], loaded: true }
+});
+
+// Name of a note and what Obsidian knows about it.
+type Notes = Record<string, { tags?: string[]; frontmatter?: Record<string, unknown> } | null>;
+
+/**
+ * Returns a suggester for a vault with the given notes.
+ */
+function createSuggester(notes: Notes = {}): SmartLinkSuggester {
+  const app = {
+    vault: { getMarkdownFiles: () => Object.keys(notes).map(createFile) },
+    metadataCache: {
+      getFileCache({ basename }: TFile): CachedMetadata | null {
+        const note = notes[basename];
+        return note ? invalid<CachedMetadata>({ ...note, tags: note.tags?.map(tag => ({ tag })) }) : null;
+      }
+    }
+  };
+  return new SmartLinkSuggester(invalid<App>(app), PLUGIN);
+}
+
+/**
+ * Returns the note with the given name.
+ */
+function createFile(basename: string): TFile {
+  return invalid<TFile>({ basename, path: `notes/${basename}.md` });
+}
+
+/**
+ * Returns the names that are suggested for a query, with the kind of the match.
+ */
+function suggest(notes: Notes, query: unknown): string[] {
+  return createSuggester(notes).getSuggestions(invalid<EditorSuggestContext>({ query }))
+           .map(({ displayName, matchType }) => `${matchType}: ${displayName}`);
+}
+
+/**
+ * Returns what the suggester detects in a line; the cursor is at the mark "|".
+ */
+function trigger(line: string) {
+  const ch = line.indexOf("|");
+  return createSuggester().onTrigger({ line: 3, ch }, invalid<Editor>({ getLine: () => line.replace("|", "") }));
+}
+
+describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
+  describe("Testing onTrigger", () => {
+    test("detects a prefix at the beginning of a line", () => {
+      expect(trigger("@@An|")).toEqual({ start: { line: 3, ch: 0 }, end: { line: 3, ch: 4 }, query: "@@An" });
+    });
+
+    test("detects a prefix after a space", () => {
+      expect(trigger("with @>Ber| and")).toEqual({ start: { line: 3, ch: 5 }, end: { line: 3, ch: 10 }, query: "@>Ber" });
+    });
+
+    test("detects a prefix without a name", () => {
+      expect(trigger("@>|")).toEqual({ start: { line: 3, ch: 0 }, end: { line: 3, ch: 2 }, query: "@>" });
+    });
+
+    test.each([
+      ["an empty line", "|"],
+      ["a line without the trigger", "text|"],
+      ["the trigger without a prefix", "@|"],
+      ["an unknown prefix", "@#An|"],
+      ["the trigger inside of a word", "me@>Ber|"],
+      ["a space after the name", "@>Ber |"],
+      ["a cursor in front of the trigger", "a| @>Ber"]
+    ])("detects nothing for %s", (_name, line) => {
+      expect(trigger(line)).toBeNull();
+    });
+  });
+
+  describe("Testing getSuggestions: which notes belong to a link type", () => {
+    test.each<[string, Notes[string]]>([
+      ["a tag in the text", { tags: ["#Person"] }],
+      ["a tag in lower case", { tags: ["#other", "#person"] }],
+      ["a list of tags in the properties", { frontmatter: { tags: ["other", "person"] } }],
+      ["a single tag in the properties", { frontmatter: { tags: "Person" } }],
+      ["the property isPerson", { frontmatter: { isPerson: true } }],
+      ["the property is[person]", { frontmatter: { "is[person]": true } }]
+    ])("suggests a note with %s", (_name, note) => {
+      expect(suggest({ Anna: note }, "@@An")).toEqual(["filename: Anna"]);
+    });
+
+    test.each<[string, Notes[string]]>([
+      ["without metadata", null],
+      ["without tags and properties", {}],
+      ["with another tag", { tags: ["#personal"], frontmatter: { tags: ["location"] } }],
+      ["with a property that is not true", { frontmatter: { isPerson: "true" } }],
+      ["with the property of another link type", { frontmatter: { isLocation: true } }]
+    ])("does not suggest a note %s", (_name, note) => {
+      expect(suggest({ Anna: note }, "@@An")).toEqual([]);
+    });
+  });
+
+  describe("Testing getSuggestions: which names match", () => {
+    const person = (aliases?: unknown) => ({ tags: ["#person"], frontmatter: { aliases } });
+    const notes  = { Berta: person(), Anna: person(), Andi: person(), Carl: person(["Boss", 7, "Anton"]), Dora: person("Joanna") };
+
+    test("suggests all notes of the link type for a prefix without a name", () => {
+      expect(suggest(notes, "@@")).toEqual(["filename: Andi", "filename: Anna", "filename: Carl", "filename: Dora", "filename: Berta"]);
+    });
+
+    test("suggests notes by the beginning of their name or a part of an alias, the best match first", () => {
+      expect(suggest(notes, "@@an")).toEqual(["filename: Andi", "filename: Anna", "alias: Anton", "alias: Joanna"]);
+    });
+
+    test("prefers the beginning of a name to a part of an alias of the same length", () => {
+      expect(suggest({ Nala: person(), Zoe: person("Anna") }, "@@na")).toEqual(["filename: Nala", "alias: Anna"]);
+    });
+
+    test("ignores case", () => {
+      expect(suggest(notes, "@@ANT")).toEqual(["alias: Anton"]);
+    });
+
+    test("prefers the name of a note to its aliases", () => {
+      expect(suggest({ Anna: person(["Annabel"]) }, "@@Anna")).toEqual(["filename: Anna"]);
+    });
+
+    test("accepts a query without the trigger", () => {
+      expect(suggest({ Berlin: { tags: ["#location"] } }, ">Ber")).toEqual(["filename: Berlin"]);
+    });
+
+    test.each([
+      ["a name nobody has", "@@xyz"],
+      ["an unknown prefix", "@#An"],
+      ["the trigger without a prefix", "@"],
+      ["an empty query", ""],
+      ["null", null],
+      ["undefined", undefined]
+    ])("suggests nothing for %s", (_name, query) => {
+      expect(suggest(notes, query)).toEqual([]);
+    });
+  });
+
+  describe("Testing renderSuggestion", () => {
+    /**
+     * Returns the rendered suggestion of the note "Anna".
+     */
+    function render(displayName: string, matchType: SmartLinkSuggestion["matchType"]): string {
+      const el = document.createElement("div");
+      createSuggester().renderSuggestion({ file: createFile("Anna"), displayName, matchType }, el);
+      return el.outerHTML;
+    }
+
+    test("shows the name and the path of a note", () => {
+      expect(render("Anna", "filename")).toBe(
+        '<div class="smartlink-suggestion"><div class="smartlink-suggestion-title">Anna</div>' +
+        '<small class="smartlink-suggestion-path">notes/Anna.md</small></div>'
+      );
+    });
+
+    test("marks an alias", () => {
+      expect(render("Annie", "alias")).toContain('<div class="smartlink-suggestion-title smartlink-suggestion-alias">Annie</div>');
+    });
+  });
+
+  describe("Testing selectSuggestion", () => {
+    const start = { line: 3, ch: 5 };
+    const end   = { line: 3, ch: 9 };
+
+    /**
+     * Selects an alias of the note "Anna" and returns the calls of `replaceRange`.
+     */
+    function select(query: string | null): unknown[][] {
+      const replaceRange = vi.fn();
+      const suggester    = createSuggester();
+
+      suggester.context = query === null ? null : invalid<EditorSuggestContext>({ query, start, end, editor: { replaceRange } });
+      suggester.selectSuggestion({ file: createFile("Anna"), displayName: "Annie", matchType: "alias" });
+      return replaceRange.mock.calls;
+    }
+
+    test("replaces the query by a link with the emoji and the selected name", () => {
+      expect(select("@@An")).toEqual([["[[Anna|🧑 Annie]]", start, end]]);
+    });
+
+    test("inserts nothing without a context", () => {
+      expect(select(null)).toEqual([]);
+    });
+
+    test("inserts nothing if the link type does not exist anymore", () => {
+      expect(select("@#An")).toEqual([]);
+    });
+  });
+});

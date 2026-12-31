@@ -9,11 +9,9 @@ const PIPE   = "hmd-internal-link_link-alias-pipe";       // |
 const ALIAS  = "hmd-internal-link_link-alias";            // alias
 const END    = "formatting-link_formatting-link-end";     // ]]
 
-// Mock matchesInternalLink & parseWikiLink falls nötig
-// Hier nehmen wir an, sie funktionieren korrekt mit realem Text
 describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
   /**
-   * Testing function buildInternalLinkDecorations
+   * Testing function matchesInternalLink
    */
   describe("Testing function matchesInternalLink", () => {
     test("matchesInternalLink is defined and is a function", () => {
@@ -71,6 +69,21 @@ describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
 
       const result = matchesInternalLink(invalid<TreeCursor>(cursor));
       expect(result).toBeNull();
+    });
+
+    test.each([1, 2, 3, 4])("returns null if the text ends after %i of the five nodes", count => {
+      const nodes  = [START, PREFIX, PIPE, ALIAS, END].slice(0, count);
+      const cursor = {
+        node: { cursor() { return cursor; }, type: { name: defined(nodes.shift(), "a node") } },
+        nextSibling() {
+          const name = nodes.shift();
+          if (name === undefined) return false;
+          this.node.type = { name };
+          return true;
+        },
+      };
+
+      expect(matchesInternalLink(invalid<TreeCursor>(cursor))).toBeNull();
     });
   });
 });

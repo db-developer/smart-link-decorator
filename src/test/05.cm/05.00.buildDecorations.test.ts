@@ -1,107 +1,53 @@
 import { EditorState          } from "@codemirror/state";
-import { EditorView,
-         DecorationSet        } from "@codemirror/view";
-import { markdown,
-         markdownLanguage     } from "@codemirror/lang-markdown";
+import { EditorView           } from "@codemirror/view";
 import { buildLinkDecorations } from "../../lib/cm/buildDecorations";
-import { SLD_SettingsFacet    } from "../../lib/cm/SettingsFacet";
-import { invalid              } from "../helpers";
+import { wikilinks            } from "../__mocks__/wikilinks";
+import { mapping,
+         rangesOf             } from "../helpers";
 
-
-const docText = `
+const TEXT = `
 This is some text with an internal link [[TestPrefix|📌 Foo]] inside.
-Another link [[#Tag|🔖 Bar]] here.
+Another link [[#Tag|🔖 Bar]] here, and [[Other|Baz]] without a link type.
 `;
 
-// Mock matchesInternalLink & parseWikiLink falls nötig
-// Hier nehmen wir an, sie funktionieren korrekt mit realem Text
+/**
+ * Returns an editor with the given text.
+ */
+function createView(doc: string): EditorView {
+  return new EditorView({ state: EditorState.create({ doc, extensions: [wikilinks] }) });
+}
+
 describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
-  /**
-   * Testing function buildInternalLinkDecorations
-   */
   describe("Testing function buildLinkDecorations", () => {
+    const mappings = [mapping("@", "📌", "internal"), mapping("#", "🔖", "tag")];
+
     test("buildLinkDecorations is defined and is a function", () => {
       expect(buildLinkDecorations).toBeDefined();
       expect(typeof buildLinkDecorations).toBe("function");
     });
 
-    test.skip("buildInternalLinkDecorations returns a DecorationSet with correct data-sld-type for internal links", () => {
-      // Erstelle einen minimalen EditorState mit Markdown
-      const state = EditorState.create({
-        doc: docText,
-        extensions: [
-          markdown({ base: markdownLanguage }),
-          SLD_SettingsFacet.of([
-            { prefix: "TestPrefix", emoji: "📌", linkType: "internal", color: "#ff0000", background: "rgb(255,255,255)", backgroundAlpha: 1, underline: true },
-            { prefix: "#Tag", emoji: "🔖", linkType: "tag", color: "#ff0000", background: "rgb(255,255,255)", backgroundAlpha: 1, underline: true }
-          ]),
-        ],
-      });
+    test("returns a DecorationSet with the correct data-sld-type for internal links", () => {
+      const types = rangesOf(buildLinkDecorations(createView(TEXT), mappings))
+                      .map(range => range.attributes["data-sld-type"]);
 
-      const view = new EditorView({ state });
-
-      const decoSet: DecorationSet = buildLinkDecorations(view, state.facet(SLD_SettingsFacet));
-
-      expect(typeof decoSet).toBe("object");
-
-      // Sammle alle data-sld-type Attribute aus den Decorations
-      const types: string[] = [];
-      const iter = decoSet.iter();
-
-      console.log( "=============>", iter.value );
-
-      while (iter.value) {
-        const spec = invalid<{ attributes?: Record<string, string> }>(iter.value.spec);
-        const attr = spec.attributes?.["data-sld-type"];
-        console.log( "=============>", spec.attributes );
-        if (attr) types.push(attr);
-        iter.next(); // Cursor zum nächsten Range bewegen
-      }
-      // Prüfen, dass beide linkTypes dekoriert wurden
-      expect(types).toContain("internal");
-      expect(types).toContain("tag");
+      expect(types).toEqual(["internal", "tag"]);
     });
 
-    test("buildInternalLinkDecorations returns empty DecorationSet if no internal links present", () => {
-      const state = EditorState.create({
-        doc: "Just some text without links.",
-        extensions: [markdown({ base: markdownLanguage }), SLD_SettingsFacet.of([])],
-      });
-
-      const view = new EditorView({ state });
-
-      const decoSet = buildLinkDecorations(view, state.facet(SLD_SettingsFacet));
-
-      expect(decoSet.size).toBe(0);
+    test("returns an empty DecorationSet if no internal links are present", () => {
+      expect(buildLinkDecorations(createView("Just some text without links."), mappings).size).toBe(0);
     });
 
-    test.skip("decorations cover correct ranges in document", () => {
-      const docText = "Link: [[Test|📌 Foo]] in text.";
-      const state = EditorState.create({
-        doc: docText,
-        extensions: [
-          markdown({ base: markdownLanguage }),
-          SLD_SettingsFacet.of([{ prefix: "Test", emoji: "📌", linkType: "internal", color: "#ff0000",
-                                  background: "rgb(255,255,255)", backgroundAlpha: 1, underline: true }]),
-        ],
-      });
-      const view = new EditorView({ state });
+    test("returns an empty DecorationSet if there are no link types", () => {
+      expect(buildLinkDecorations(createView(TEXT), []).size).toBe(0);
+    });
 
-      const decoSet = buildLinkDecorations(view, state.facet(SLD_SettingsFacet));
+    test("decorations cover correct ranges in document", () => {
+      const link = "[[Test|📌 Foo]]";
+      const doc  = `Link: ${link} in text.`;
+      const from = doc.indexOf(link);
 
-      const ranges: [number, number][] = [];
-      const iter = decoSet.iter();
-
-      while (iter.value) {
-        ranges.push([iter.from, iter.to]);
-        iter.next();
-      }
-
-      // Der Link [[Test|📌 Foo]] sollte genau die Position im Doc abdecken
-      const expectedStart = docText.indexOf("[[Test|📌 Foo]]");
-      const expectedEnd = expectedStart + "[[Test|📌 Foo]]".length;
-
-      expect(ranges).toContainEqual([expectedStart, expectedEnd]);
+      expect(rangesOf(buildLinkDecorations(createView(doc), mappings)))
+        .toEqual([{ from, to: from + link.length, attributes: { "data-sld-type": "internal" } }]);
     });
   });
 });
