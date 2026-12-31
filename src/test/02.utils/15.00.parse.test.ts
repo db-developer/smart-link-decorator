@@ -80,6 +80,19 @@ describe( "Running 02.utils/15.00.parse.test.ts", () => {
       expect(result).toEqual(["Teil-1_äöü", "Alias/ß+"]);
     });
 
+    test.each([
+      ["[[A|B|C]]", "B|C"],
+      ["[[A|B] C]]", "B] C"],
+      ["[[A|B [C] D]]", "B [C] D"],
+      ["[[A|B [C]]", "B [C"]
+    ])("keeps brackets and \"|\" in the alias of %j", (link, alias) => {
+      expect(parseWikiLink(link)).toEqual(["A", alias]);
+    });
+
+    test("does not match text behind the first closing brackets", () => {
+      expect(parseWikiLink("[[A|B]] C]]")).toEqual(["", ""]);
+    });
+
     test("does not match nested brackets inside parts", () => {
       const link = "[[A|B[[C]]]]";
       const result = parseWikiLink(link);

@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -15,8 +16,9 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { startsWithMark } from "../../lib/utils/match";
-import { invalid        } from "../helpers";
+import { startsWithMark,
+         toVisibleText } from "../../lib/utils/match";
+import { invalid       } from "../helpers";
 
 describe("Running 02.utils/20.00.match.test.ts", () => {
   describe("Testing function startsWithMark", () => {
@@ -44,6 +46,24 @@ describe("Running 02.utils/20.00.match.test.ts", () => {
 
     test.each([null, undefined])("the alias %j matches nothing", alias => {
       expect(startsWithMark(invalid<string>(alias), "@")).toBe(false);
+    });
+  });
+
+  describe("Testing function toVisibleText", () => {
+    test.each([
+      ["🧑 Anna", "🧑 Anna"],
+      ["  🧑 Anna ", "🧑 Anna"],
+      ["\u200B🧑 Anna", "🧑 Anna"],
+      [" \u200B 🧑\u200B Anna", "🧑 Anna"],
+      ["👨‍👩‍👧 Anna", "👨‍👩‍👧 Anna"],
+      [" \u200B", ""],
+      ["", ""]
+    ])("returns what can be seen of %j", (text, expected) => {
+      expect(toVisibleText(text)).toBe(expected);
+    });
+
+    test.each([null, undefined])("returns an empty string for %j", text => {
+      expect(toVisibleText(invalid<string>(text))).toBe("");
     });
   });
 });

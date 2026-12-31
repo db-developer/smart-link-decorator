@@ -11,6 +11,7 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #12 Update the devDependencies and remove unused ones
  *  - #28 Add file headers and doc comments to all source files
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -62,6 +63,15 @@ describe( "Running 05.cm/05.12.buildDecorations.test.ts", () => {
     test("should add a decoration if the alias starts with a matching emoji", () => {
       expect(decorateAlias([mapping("test", "😊", "type2")], { class: "test-class" }, "😊-alias"))
         .toEqual([{ from: 0, to: 10, attributes: { "class": "test-class", "data-sld-type": "type2" } }]);
+    });
+
+    test.each([" 😊-alias", "\u200B😊-alias"])("should ignore what cannot be seen in front of the emoji in %j", alias => {
+      expect(decorateAlias([mapping("test", "😊", "type1")], undefined, alias))
+        .toEqual([{ from: 0, to: 10, attributes: { "data-sld-type": "type1" } }]);
+    });
+
+    test("should not ignore a space in front of the prefix, which is not replaced then", () => {
+      expect(decorateAlias([mapping("test", "😊", "type1")], undefined, " test-alias")).toEqual([]);
     });
 
     test("should add a decoration without further attributes", () => {

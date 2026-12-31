@@ -11,6 +11,7 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
  *  - #32 The prefix is replaced in code and across lines
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -23,8 +24,11 @@
 import { StreamLanguage } from "@codemirror/language";
 import { tags           } from "@lezer/highlight";
 
-// A link with an alias, one group for each of its parts.
-const LINK = /^(\[\[)([^|\]]+)(\|)([^\]]+)(\]\])/;
+// A link with an alias, one group for each of its parts. It ends at the first "]]".
+const LINK = /^(\[\[)([^|\]]+)(\|)(.+?)(\]\])/;
+
+// The parts into which Obsidian splits an alias: brackets, "|" and the text between them.
+const ALIASPARTS = /\[\[?|\||[^[|]+/g;
 
 // The tokens of the parts; CodeMirror joins the words with "_" to the name of the node.
 const TOKENS = [
@@ -34,6 +38,13 @@ const TOKENS = [
   "hmd-internal-link link-alias",
   "formatting-link formatting-link-end"
 ];
+
+// The tokens of the parts of an alias that are not text.
+const ALIASTOKENS: Record<string, string> = {
+  "[":  "formatting formatting-link hmd-internal-link link link-alias",
+  "[[": "formatting formatting-link hmd-internal-link link link-alias",
+  "|":  "hmd-internal-link link-alias-pipe"
+};
 
 // Inline code with its marks.
 const INLINECODE = /^`[^`]+`/;
@@ -59,7 +70,7 @@ export const wikilinks = StreamLanguage.define<{ parts: Part[]; block: string | 
    *
    *  @returns The names of the part, or `null` for other text.
    *
-   *  @issues #11, #32
+   *  @issues #11, #32, #41
    */
   token(stream, state) {
     const block = stream.sol() ? BLOCKS[stream.string] : undefined;
@@ -72,7 +83,11 @@ export const wikilinks = StreamLanguage.define<{ parts: Part[]; block: string | 
 
     if (state.parts.length === 0) {
       const groups = LINK.exec(stream.string.slice(stream.pos))?.slice(1) ?? [];
-      state.parts  = groups.map((text, index) => ({ token: TOKENS[index] ?? "", length: text.length }));
+      state.parts  = groups.flatMap((text, index) => {
+        const token = TOKENS[index] ?? "";
+        const parts = index === 3 ? text.match(ALIASPARTS) ?? [] : [text];
+        return parts.map(part => ({ token: index === 3 ? ALIASTOKENS[part] ?? token : token, length: part.length }));
+      });
     }
 
     const part = state.parts.shift();
@@ -80,5 +95,5 @@ export const wikilinks = StreamLanguage.define<{ parts: Part[]; block: string | 
     return part?.token ?? null;
   },
   // CodeMirror drops tokens it has no tag for
-  tokenTable: Object.fromEntries([ ...TOKENS, ...Object.values(BLOCKS), "inline-code" ].flatMap(token => token.split(" ")).map(word => [ word, tags.link ]))
+  tokenTable: Object.fromEntries([ ...TOKENS, ...Object.values(ALIASTOKENS), ...Object.values(BLOCKS), "inline-code" ].flatMap(token => token.split(" ")).map(word => [ word, tags.link ]))
 });

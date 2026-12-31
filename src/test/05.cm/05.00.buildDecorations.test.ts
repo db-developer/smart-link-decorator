@@ -9,6 +9,7 @@
  *  - #10 Add ESLint and a type check
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -66,6 +67,21 @@ describe( "Running 05.cm/05.00.buildDecorations.test.ts", () => {
 
     test("returns an empty DecorationSet if there are no link types", () => {
       expect(buildLinkDecorations(createView(TEXT), []).size).toBe(0);
+    });
+
+    test.each([
+      "[[Test|📌 Foo [bar] baz]]",
+      "[[Test|📌 a] b]]",
+      "[[Test|📌 Foo|bar]]",
+      "[[Test| 📌 Foo]]",
+      "[[Test|\u200B📌 Foo]]"
+    ])("marks the whole link %j", link => {
+      expect(rangesOf(buildLinkDecorations(createView(`a ${link} b`), mappings)))
+        .toEqual([{ from: 2, to: 2 + link.length, attributes: { "data-sld-type": "internal" } }]);
+    });
+
+    test("does not mark a link around another link", () => {
+      expect(buildLinkDecorations(createView("[[Test|📌 Foo [[Bar]]]]"), mappings).size).toBe(0);
     });
 
     test("decorations cover correct ranges in document", () => {

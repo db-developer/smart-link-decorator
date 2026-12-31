@@ -66,6 +66,8 @@ All notable changes to this project will be documented in this file.
   own, e.g. `note` and `meeting-note` (#35)
 - Links in the same HTML element of a note, e.g. a `<span>`, are styled by their own
   link types, and links without a link type stay as they are (#37)
+- Links with brackets or a second `|` in the alias, and links with a space in front of the
+  emoji, are styled in the editor as in the reading view (#41)
 - The suggestion list inserts no space in front of the name if a link type has no emoji.
   Settings of version 1.1.1 can contain such a link type (#39)
 - A selected suggestion always links to the selected note, also if several notes have
