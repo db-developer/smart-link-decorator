@@ -34,7 +34,7 @@ type it: the plugin inserts it for you.
   one of the notes that belong to the link type.
 - **Emojis without searching:** type the prefix at the beginning of an alias, and
   the plugin replaces it with the emoji.
-- **Live Preview and reading view:** links look the same in both, also in tables,
+- **Live Preview and reading view:** links are styled in both, also in tables,
   callouts and headings.
 - **No styling in your notes:** the colors come from the settings. If you change
   them, all links of the link type change at once.
@@ -175,6 +175,9 @@ A link type opens in a window of its own:
 
 If you change the emoji of a link type, links that exist already keep the old
 emoji and lose their styling.
+
+In the reading view, a link to a note that does not exist keeps the text color that
+Obsidian gives to such links. In Live Preview, it has the text color of its link type.
 
 ### Settings of the suggestion list
 
