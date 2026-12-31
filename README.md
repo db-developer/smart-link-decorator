@@ -85,6 +85,6 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 
 Contributions are welcome! Please read the
 [contributing guidelines](CONTRIBUTING.md) or open an issue on
-[GitHub](https://github.com/db-developer/smart-link-decorator/issues).
+[GitHub](https://github.com/db-developer/ts-notes-smart-link-decorator/issues).
 
 [\[TOP\]](#smart-link-decorator) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)

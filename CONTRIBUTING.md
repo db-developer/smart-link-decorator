@@ -32,7 +32,7 @@ You also certify that:
 
 When contributing to this repository, please first discuss the change you
 wish to make in an
-[issue](https://github.com/db-developer/smart-link-decorator/issues)
+[issue](https://github.com/db-developer/ts-notes-smart-link-decorator/issues)
 before making a change.
 
 Issues with an assignee are reserved; do not open a pull request for
@@ -60,7 +60,7 @@ them.
 
 Do you feel these guidelines are missing essential information? Found a
 typo? Please file an issue on
-[GitHub](https://github.com/db-developer/smart-link-decorator/issues).
+[GitHub](https://github.com/db-developer/ts-notes-smart-link-decorator/issues).
 
 [\[TOP\]](#contributing-guidelines) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 

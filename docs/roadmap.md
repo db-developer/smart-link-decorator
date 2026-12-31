@@ -55,7 +55,7 @@ Patch releases are not planned: they follow when a bug is fixed.
 - **A setting for the number of characters before aliases are suggested.** So
   far, aliases are always suggested from the second character on. This stays
   the default
-  ([#20](https://github.com/db-developer/smart-link-decorator/issues/20)).
+  ([#20](https://github.com/db-developer/ts-notes-smart-link-decorator/issues/20)).
 
 ## Known limits
 
