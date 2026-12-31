@@ -1,8 +1,8 @@
 {
   "id": "smart-link-decorator",
   "name": "Smart Link Decorator",
-  "version": "1.1.1",
-  "minAppVersion": "1.6.0",
+  "version": "2.0.0",
+  "minAppVersion": "1.15.1",
   "description": "Categorize internal links with aliases into types and style them.",
   "author": "db-developer",
   "authorUrl": "https://github.com/db-developer",

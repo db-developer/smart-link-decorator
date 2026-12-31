@@ -1,6 +1,6 @@
 {
   "name": "smart-link-decorator",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "description": "Categorize internal links with aliases into types and style them.",
   "author": "db-developer",
   "license": "MIT",
