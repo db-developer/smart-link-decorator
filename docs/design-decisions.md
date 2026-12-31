@@ -212,7 +212,7 @@ npm package.
 
 **Reason:** The repository is an Obsidian vault, the common interface
 for people and coding agents (see
-[docs/obsidian.md](https://github.com/db-developer/grunt-call-rollup/blob/master/docs/obsidian.md#why-obsidian)). `.obsidian/` makes it
+[docs/obsidian.md](obsidian.md#why-obsidian)). `.obsidian/` makes it
 work the same for all contributors.
 
 ### Complete doc comments come at the cost of long modules
@@ -278,14 +278,6 @@ larger than the change itself; this is accepted.
 ## Addendum: decisions of this project
 
 <!-- addendum begin -->
-
-### No `.obsidian/` and `docs/obsidian.md` in this repository
-
-**Context:** The decisions for all projects mention the folder `.obsidian/`
-and the file `docs/obsidian.md`.
-
-**Decision:** This repository does not contain them. The link above leads to
-the file of `grunt-call-rollup`, where the same decision is described.
 
 ### The plugin changes a note in two cases only
 
