@@ -6,8 +6,9 @@
  *//*
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -24,6 +25,7 @@ import { COLORNAMES,
          toHexColor } from "../../lib/settings/color";
 import { invalid    } from "../helpers";
 
+// Values that are no color.
 const NOCOLORS = [null, undefined, 7, {}, "color-black", "red; color: blue", "#abc", "#12345", "#gggggg", "rgb(1, 2, 3)"];
 
 describe("Running 03.settings/05.00.color.test.ts", () => {

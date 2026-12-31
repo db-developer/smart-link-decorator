@@ -10,7 +10,7 @@
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -18,6 +18,7 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+
 // Splits a text into the characters the user sees.
 const SEGMENTER = new Intl.Segmenter();
 

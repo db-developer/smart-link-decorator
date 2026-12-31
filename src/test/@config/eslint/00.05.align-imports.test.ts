@@ -13,8 +13,9 @@
  *//*
  *  Issues:
  *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -32,7 +33,16 @@ import type { ImportSpec,
 import      { invalid     } from "../../helpers";
 
 /**
- *  Returns the spec of an import statement.
+ *  Returns the description of an import statement.
+ *
+ *  @param kind - The form of the import.
+ *  @param names - The imported names.
+ *  @param source - The module.
+ *  @param typeOnly - Whether it is `import type`.
+ *
+ *  @returns The description.
+ *
+ *  @issues #10
  */
 function spec(kind: ImportSpec["kind"], names: string[], source: string, typeOnly = false): ImportSpec {
   return { kind, names, source, typeOnly };
@@ -40,6 +50,12 @@ function spec(kind: ImportSpec["kind"], names: string[], source: string, typeOnl
 
 /**
  *  Joins lines with LF.
+ *
+ *  @param text - The lines.
+ *
+ *  @returns One text.
+ *
+ *  @issues #10
  */
 function lines(...text: string[]): string {
   return text.join("\n");

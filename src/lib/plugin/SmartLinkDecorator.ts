@@ -1,3 +1,29 @@
+/**
+ *  src/lib/plugin/SmartLinkDecorator.ts: ts-notes-smart-link-decorator
+ *
+ *  The class of the plugin: it registers all parts with Obsidian and keeps styles
+ *  and editors up to date with the settings.
+ *
+ *  @module ts-notes-smart-link-decorator/plugin/SmartLinkDecorator
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 The plugin leaves its styles behind when it is disabled
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #8 Attach the styles without style elements
+ *  - #10 Add ESLint and a type check
+ *  - #20 Add a setting for the number of characters before aliases are suggested
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { App,
          MarkdownView,
          PluginManifest                     } from "obsidian";
@@ -24,6 +50,11 @@ import { LOG,
          PLUGINNAME                         } from "../utils/log";
 
 declare module "obsidian" {
+  /**
+   *  The editor of Obsidian, with the property that its API does not declare.
+   *
+   *  @issues none (initial implementation)
+   */
   interface Editor {
     // Internal property of Obsidian: the CodeMirror 6 view behind the editor.
     cm?: EditorView;
@@ -31,33 +62,22 @@ declare module "obsidian" {
 }
 
 /**
- * Smart Link Decorator Plugin for Obsidian.
+ *  The plugin.
  *
- * This plugin enhances Markdown editors with dynamic link decorations
- * based on user-configurable prefix mappings. It integrates deeply
- * with CodeMirror 6, using:
+ *  It displays links with an alias in the style of their link type, replaces the prefix
+ *  of an alias with an emoji, and suggests the notes of a link type:
  *
- * - A dedicated `SLD_SettingsFacet` to store prefix mapping configurations.
- * - A `Compartment` to allow dynamic reconfiguration without rebuilding the
- *   entire editor state.
- * - A `CMLinkDecoratorPlugin` ViewPlugin to apply decorations and react
- *   to facet changes.
+ *  - The links in an editor are marked by extensions of CodeMirror. They are registered
+ *    with Obsidian only: it adds them to all open and future editors, and removes them
+ *    when the plugin is disabled.
+ *  - The links in rendered notes are marked by a post processor.
+ *  - Both only name the link type. The look comes from a style sheet in every window,
+ *    which is generated from the settings.
  *
- * Key responsibilities:
- * 1. Persist and manage plugin settings (settings).
- * 2. Style the links in all windows with CSS derived from the mappings.
- * 3. Ensure all open and future Markdown editors observe the latest settings.
- * 4. Clean up resources on plugin unload (e.g., removing the styles).
- *
- * Notes:
- * - The editor extensions are registered with Obsidian only. It adds them to all
- *   open and future editors, and removes them when the plugin is disabled.
- * - Lifecycle methods (onload/onunload) manage initialization and cleanup.
- * - Settings changes propagate via the settings compartment, triggering
- *   editor plugin updates deterministically.
+ *  @issues initial implementation, #5, #7, #8
  */
 export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<SmartLinkSettings> {
-  // Initialized during onload(); guaranteed to be available for the plugin lifetime.
+  // The suggestion list; it exists as soon as the plugin is loaded.
   private suggester!: SmartLinkSuggester;
 
   /*
@@ -66,10 +86,7 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
    */
   private readonly mappings: PrefixMapping[] = [];
 
-
-  // Compartment used to dynamically reconfigure CodeMirror extensions that
-  // depend on plugin settings (e.g. SLD_SettingsFacet) without rebuilding
-  // the entire editor configuration.
+  // The part of the editor configuration that is replaced when the link types change.
   private settingsCompartment = new Compartment();
 
   // The CSS of the link types, in the documents of all windows.
@@ -79,12 +96,12 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   private isUnloaded = false;
 
   /**
-   * Creates the plugin and sets the language of its texts.
+   *  Creates the plugin and sets the language of its texts.
    *
-   * @param app - The app of Obsidian.
-   * @param manifest - The manifest of the plugin.
+   *  @param app - The app of Obsidian.
+   *  @param manifest - The manifest of the plugin.
    *
-   * @issues #7
+   *  @issues #7
    */
   constructor(app: App, manifest: PluginManifest) {
     super(app, manifest);
@@ -92,22 +109,26 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Returns the settings for a vault without saved settings.
+   *  Returns the settings for a vault without saved settings.
    *
-   * @returns New default settings.
+   *  @returns New default settings.
    *
-   * @issues #7
+   *  @issues #7
    */
   getDefaultSettings(): SmartLinkSettings {
     return createDefaultSettings();
   }
 
   /**
-   * Plugin entry point.
+   *  Loads the settings and registers all parts of the plugin. Obsidian calls this when
+   *  the plugin is enabled.
    *
-   * This method is called by Obsidian when the plugin is loaded.
-   * It initializes persistent settings, registers editor extensions,
-   * and styles the links in all windows.
+   *  An error is shown as a notice and not passed on.
+   *
+   *  @returns A promise that is fulfilled when the plugin is loaded, also after an
+   *           error.
+   *
+   *  @issues initial implementation, #5, #7, #8
    */
   override async onload() {
     try {
@@ -116,28 +137,19 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
       // The settings page shows its examples with the styles of the link types.
       this.addSettingTab(new SmartLinkSettingTab(this.app, this, doc => { this.styleSheets.attach(doc); }));
 
-      // Initialize and register the editor suggester.
-      // registerEditorSuggest() binds the suggester to the editor lifecycle and
-      // ensures automatic cleanup when the plugin is unloaded.
+      // Obsidian removes the suggestion list when the plugin is disabled.
       this.suggester = new SmartLinkSuggester(this.app, this);
       this.registerEditorSuggest(this.suggester);
 
-      // Register a Markdown post-processor with Obsidian
-      // This will be called for each rendered Markdown block
+      // Obsidian calls this for every block of a note that it renders.
       this.registerMarkdownPostProcessor((el, ctx) => {
-        // Initialize the InternalLinkPostProcessorPlugin with the current plugin settings
-        // `init` creates an instance and injects the settings
-        // Next: Execute the post-processing on the current Markdown element
-        // `el` is the root HTMLElement of the Markdown block
-        // `ctx` is the Obsidian post-processing context for this block
         MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, this.settings).postProcess(el, ctx);
       });
 
-      // Register CodeMirror 6 extensions.
-      //
-      // - CMLinkDecoratorPlugin implements the editor behavior.
-      // - settingsCompartment wraps the settings facet to allow
-      //   dynamic reconfiguration when plugin settings change.
+      /*
+       *  The link types are in a compartment, so that they can be replaced in an editor
+       *  that is open.
+       */
       this.registerEditorExtension([
         CMLinkDecoratorPlugin,
         CMLinkAliasReplacementPlugin,
@@ -149,7 +161,6 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
       // Style the links in all windows with the current settings.
       this.initStyles();
 
-
       // Notes can be open already when the plugin is enabled.
       this.decorateRenderedLinks();
     }
@@ -159,38 +170,23 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Cleans up all resources allocated by the plugin.
+   *  Removes the styles from all windows. Obsidian calls this when the plugin is
+   *  disabled, and removes everything else that was registered.
    *
-   * This method is called when the plugin is unloaded (e.g. app shutdown
-   * or plugin reload). Only resources with external lifecycles need to be
-   * explicitly released.
+   *  @issues initial implementation, #5, #8
    */
   override onunload() {
     this.isUnloaded = true;
     this.styleSheets.detachAll();
-
-    /**
-     * No further cleanup is required:
-     *
-     * - Obsidian removes the registered editor extensions from all editors.
-     *
-     * - settingsCompartment is a CodeMirror configuration primitive
-     *   without external resources.
-     *
-     * - settings is plain data.
-     *
-     * - suggester cannot be null and will be re-assigned in next onload
-     *   (if required)
-     */
   }
 
   /**
-   * Loads the saved settings, or the default settings if there are none. Settings
-   * of version 1.1.1 are converted; the file changes only with the next save.
+   *  Loads the saved settings, or the default settings if there are none. Settings of
+   *  version 1.1.1 are converted; the file changes only with the next save.
    *
-   * @returns A promise that is fulfilled when the settings are loaded.
+   *  @returns A promise that is fulfilled when the settings are loaded.
    *
-   * @issues #7, #20
+   *  @issues #7, #20
    */
   override async loadSettings(): Promise<void> {
     await super.loadSettings();
@@ -201,11 +197,11 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Saves the settings and displays the links with them.
+   *  Saves the settings and displays the links with them.
    *
-   * @returns A promise that is rejected if the settings cannot be saved.
+   *  @returns A promise that is rejected if the settings cannot be saved.
    *
-   * @issues #7
+   *  @issues #7
    */
   override async saveSettings(): Promise<void> {
     await super.saveSettings();
@@ -213,12 +209,12 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Displays the links again after the settings were changed outside of this window,
-   * e.g. by a sync.
+   *  Displays the links again after the settings were changed outside of this window,
+   *  e.g. by a sync.
    *
-   * @returns A promise that is fulfilled when the new settings apply.
+   *  @returns A promise that is fulfilled when the new settings apply.
    *
-   * @issues #7
+   *  @issues #7
    */
   override async onExternalSettingsChange(): Promise<void> {
     await super.onExternalSettingsChange();
@@ -226,10 +222,10 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Applies the settings to the styles in all windows, to all open editors and to
-   * the links that Obsidian has rendered already.
+   *  Applies the settings to the styles in all windows, to all open editors and to the
+   *  links that Obsidian has rendered already.
    *
-   * @issues #7
+   *  @issues #7
    */
   private applySettings(): void {
     this.updateStyles();
@@ -238,21 +234,12 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Propagates updated plugin settings to all open Markdown editors.
+   *  Passes the current link types to all open editors. They decorate their links
+   *  again.
    *
-   * This method iterates over every active Markdown view and dispatches a
-   * CodeMirror transaction that reconfigures the settings compartment.
-   * Only the compartment containing `SLD_SettingsFacet` is reconfigured,
-   * leaving all other editor extensions and plugins untouched.
+   *  Every editor has a state of its own, so each of them gets the change.
    *
-   * The reconfiguration causes CodeMirror to:
-   * - rebuild the facet value using the new `mappings`
-   * - trigger `update()` calls in interested ViewPlugins
-   *
-   * Notes:
-   * - Each Markdown view owns its own EditorState and must be updated individually.
-   * - Optional chaining (`?.`) guards against views that do not currently expose
-   *   a CodeMirror EditorView.
+   *  @issues none (initial implementation)
    */
   updateAllEditors() {
     for (const view of this.getAllMarkdownViews()) {
@@ -265,13 +252,13 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Styles the links in all windows: those that are open already, and those that
-   * are opened later.
+   *  Styles the links in all windows: those that are open already, and those that are
+   *  opened later.
    *
-   * A style sheet belongs to the document of its window, so every pop-out window
-   * gets one of its own and loses it when it closes.
+   *  A style sheet belongs to the document of its window, so every pop-out window gets
+   *  one of its own and loses it when it closes.
    *
-   * @issues #8
+   *  @issues #8
    */
   private initStyles(): void {
     this.updateStyles();
@@ -284,10 +271,10 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Styles the links in all windows that are open, unless the plugin has been
-   * disabled in the meantime.
+   *  Styles the links in all windows that are open, unless the plugin has been disabled
+   *  in the meantime.
    *
-   * @issues #8
+   *  @issues #8
    */
   private attachToOpenWindows(): void {
     if (this.isUnloaded) return;
@@ -296,21 +283,23 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Generates the CSS of the link types again, for all windows.
+   *  Generates the CSS of the link types again, for all windows.
    *
-   * @issues #8
+   *  @issues #8
    */
   private updateStyles(): void {
     this.styleSheets.update(generateLinkCss(this.settings.mappings));
   }
 
   /**
-   * Decorates the links that Obsidian has rendered already.
+   *  Decorates the links that Obsidian has rendered already.
    *
-   * Obsidian renders the tables and callouts of an open note only once, also in
-   * Live Preview, and does not ask the post processor for them again. Their links
-   * are decorated in place; the reading view is rendered again, because it keeps
-   * parts of a long note outside of the document.
+   *  Obsidian renders the tables and callouts of an open note only once, also in Live
+   *  Preview, and does not ask the post processor for them again. Their links are
+   *  decorated in place; the reading view is rendered again, because it keeps parts of
+   *  a long note outside of the document.
+   *
+   *  @issues none (see pull request #24)
    */
   private decorateRenderedLinks(): void {
     for (const view of this.getAllMarkdownViews()) {
@@ -320,11 +309,11 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Returns all currently open Markdown views.
+   *  Returns the views of all open notes. A note can be open in several tabs.
    *
-   * Obsidian may have multiple Markdown editors open at the same time
-   * (splits, panes, background tabs). Each view represents one editor
-   * instance with its own lifecycle.
+   *  @returns The views, also of tabs in the background that are loaded.
+   *
+   *  @issues none (initial implementation)
    */
   getAllMarkdownViews(): MarkdownView[] {
     return this.app.workspace.getLeavesOfType("markdown")
@@ -333,20 +322,16 @@ export class SmartLinkDecorator extends AbstractObsidianPluginWithSettings<Smart
   }
 
   /**
-   * Returns the underlying CodeMirror EditorView instance for the provided
-   * Obsidian MarkdownView.
+   *  Returns the CodeMirror editor of a note.
    *
-   * Obsidian does not officially expose a typed CM6 EditorView. Access therefore
-   * relies on an internal property (`cm`), which is declared at the top of
-   * this file.
+   *  The API of Obsidian does not offer it. It is read from an internal property that a
+   *  later version of Obsidian can remove.
    *
-   * @param mdv The MarkdownView instance or null.
-   * @returns The EditorView instance if available; otherwise null.
+   *  @param mdv - The view of the note, or `null`.
    *
-   * Notes:
-   * - The method returns null if `md` or `md.editor` is not defined.
-   * - This implementation depends on internal Obsidian structures. Any changes
-   *   in the Obsidian core may break this access pattern.
+   *  @returns The editor, or `null` if there is none.
+   *
+   *  @issues none (initial implementation)
    */
   private getMarkdownViewsEditorView(mdv: MarkdownView | null): EditorView | null {
     return mdv?.editor?.cm ?? null;

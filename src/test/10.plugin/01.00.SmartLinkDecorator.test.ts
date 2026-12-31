@@ -9,8 +9,9 @@
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -45,14 +46,22 @@ import      { createDocument,
 // A tab of the workspace.
 interface Leaf { view: unknown }
 
+// A note with a link of the type "person".
 const TEXT = "See [[Anna|🧑Anna]] there.";
 
 /**
- * Returns the plugin in a workspace with the given leaves.
+ *  Returns the plugin in a workspace with the given tabs.
  *
- * - `api`:   what the plugin has registered
- * - `emit`:  reports an event of the workspace
- * - `ready`: reports that Obsidian has started; the tabs exist from then on
+ *  - `api`: what the plugin has registered
+ *  - `emit`: reports an event of the workspace
+ *  - `ready`: reports that Obsidian has started; the tabs exist from then on
+ *
+ *  @param leaves - The tabs.
+ *  @param data - The saved settings; `null` if there are none.
+ *
+ *  @returns The plugin and the parts named above.
+ *
+ *  @issues #11
  */
 function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
   const handlers = new Map<string, (value: unknown) => void>();
@@ -79,7 +88,13 @@ function createPlugin(leaves: Leaf[] = [], data: unknown = null) {
 }
 
 /**
- * Returns a tab with an editor.
+ *  Returns a tab with an editor.
+ *
+ *  @param extensions - The extensions of the editor.
+ *
+ *  @returns The tab, its view and the editor.
+ *
+ *  @issues #11
  */
 function createLeaf(extensions: Extension = []) {
   const cm = new EditorView({ state: EditorState.create({ doc: TEXT, extensions: [wikilinks, extensions] }) });
@@ -87,14 +102,25 @@ function createLeaf(extensions: Extension = []) {
 }
 
 /**
- * Returns the link types an editor shows.
+ *  Returns the link types that an editor shows.
+ *
+ *  @param cm - The editor.
+ *
+ *  @returns The link types in the order of the links.
+ *
+ *  @issues #11
  */
 function shownTypes(cm: EditorView): (string | null)[] {
   return Array.from(cm.contentDOM.querySelectorAll("[data-sld-type]")).map(el => el.getAttribute("data-sld-type"));
 }
 
 /**
- * Replaces the link types in the settings, as the settings page does.
+ *  Replaces the link types in the settings, as the settings page does.
+ *
+ *  @param plugin - The plugin.
+ *  @param mappings - The new link types.
+ *
+ *  @issues #7
  */
 function setMappings(plugin: SmartLinkDecorator, ...mappings: PrefixMapping[]): void {
   plugin.settings.mappings.splice(0, Infinity, ...mappings);

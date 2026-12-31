@@ -1,15 +1,27 @@
+/*
+ *  styles.css: ts-notes-smart-link-decorator
+ *
+ *  Styles of the settings page and of the suggestion list. The styles of the links
+ *  are not defined here, they are generated from the settings.
+ *
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #7 Use the ts-obsidian packages for settings, translations and logging
+ *  - #8 Attach the styles without style elements
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/* an entry of the suggestion list that was found by an alias */
 .smartlink-suggestion-alias {
   font-style: italic;
-}
-
-.cm-hmd-internal-link.cm-link-alias.no-link-underline > a.cm-underline {
-  text-decoration: none;
-  color: inherit
-}
-
-.cm-hmd-internal-link.cm-link-alias.no-link-underline > a.cm-underline:hover {
-  text-decoration: none;
-  color: inherit
 }
 
 /* the settings page without the card that Obsidian draws under groups of settings */
@@ -69,6 +81,7 @@
   display: inline-flex;
 }
 
+/* the example link leads nowhere */
 .smartlink-example {
   pointer-events: none;
 }
@@ -78,8 +91,10 @@
   flex-wrap: wrap;
 }
 
-/* two columns: the field, and next to it a color picker or the value of a
- * slider. A field without a second control takes both columns. */
+/*
+ *  two columns: the field, and next to it a color picker or the value of a slider.
+ *  A field without a second control takes both columns.
+ */
 .smartlink-field .setting-item-control {
   --smartlink-main: 170px;
   --smartlink-side: 76px;
@@ -108,8 +123,10 @@
   grid-column: 1 / -1;
 }
 
-/* color and opacity are one group, without a line between them. Obsidian draws
- * it with a selector of four classes, so this one needs more. */
+/*
+ *  color and opacity are one group, without a line between them. Obsidian draws it
+ *  with a selector of four classes, so this one needs more.
+ */
 .modal .modal-content .setting-item.smartlink-field.smartlink-color {
   padding-bottom: 0;
 }
@@ -118,8 +135,10 @@
   border-top: none;
 }
 
-/* the color picker shows the opacity, too: the less, the more of the
- * checkerboard behind the color is visible */
+/*
+ *  the color picker shows the opacity, too: the less, the more of the checkerboard
+ *  behind the color is visible
+ */
 .smartlink-color input[type="color"]::-webkit-color-swatch-wrapper {
   overflow: hidden;
   padding: 0;

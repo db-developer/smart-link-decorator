@@ -7,8 +7,9 @@
  *  Issues:
  *  - #2 A link type without a prefix inserts its emoji again and again
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -23,10 +24,18 @@ import type { SmartLinkSettings               } from "../../lib/settings/SmartLi
 import      { invalid,
               mapping                         } from "../helpers";
 
+// Settings with the link types "person" and "location".
 const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")], aliasMinLength: 2 };
 
 /**
- * Processes a rendered block and returns it.
+ *  Processes a rendered block.
+ *
+ *  @param block - The block; it is changed.
+ *  @param settings - The settings of the plugin.
+ *
+ *  @returns The same block.
+ *
+ *  @issues #11
  */
 function process(block: HTMLElement, settings = SETTINGS): HTMLElement {
   MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, settings)
@@ -35,7 +44,13 @@ function process(block: HTMLElement, settings = SETTINGS): HTMLElement {
 }
 
 /**
- * Returns a rendered block with the given content.
+ *  Returns a rendered block.
+ *
+ *  @param html - The content of the block.
+ *
+ *  @returns The block.
+ *
+ *  @issues #11
  */
 function createBlock(html: string): HTMLElement {
   const block = document.createElement("div");

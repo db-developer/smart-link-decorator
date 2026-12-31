@@ -7,8 +7,9 @@
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -30,8 +31,18 @@ import      { notices,
 import      { defined,
               invalid                     } from "../helpers";
 
+// The context of the tab; it counts how often the settings were saved.
 type Context = PluginSettingsRenderContext<SmartLinkSettings> & { saves: number };
 
+/**
+ *  Returns a context with the default settings.
+ *
+ *  @param saveSettings - Saves the settings; by default, it always succeeds.
+ *
+ *  @returns The context.
+ *
+ *  @issues #7
+ */
 function context(saveSettings?: () => Promise<void>): Context {
   const result = {
     containerEl: document.createElement("div"), settings: createDefaultSettings(), saves: 0,
@@ -43,19 +54,78 @@ function context(saveSettings?: () => Promise<void>): Context {
 }
 
 /**
- *  Shows the tab and returns what it was given.
+ *  Shows the tab.
+ *
+ *  @param ctx - The context of the tab.
+ *
+ *  @returns The same context.
+ *
+ *  @issues #7
  */
 function render(ctx = context()): Context {
   new LinkTypesSubTab().render(ctx);
   return ctx;
 }
 
+/**
+ *  Waits until all promises are done.
+ *
+ *  @returns A promise that is fulfilled afterwards.
+ *
+ *  @issues #7
+ */
 const settled = (): Promise<void> => new Promise(resolve => { setTimeout(resolve, 0); });
+
+/**
+ *  Returns the rows of the table, without its head.
+ *
+ *  @param ctx - The context of the tab.
+ *
+ *  @returns The rows.
+ *
+ *  @issues #7
+ */
 const rows    = (ctx: Context): HTMLElement[] => Array.from(ctx.containerEl.querySelectorAll<HTMLElement>("tbody tr"));
+
+/**
+ *  Returns a button of a row.
+ *
+ *  @param row - The row.
+ *  @param name - The name of its icon.
+ *
+ *  @returns The button.
+ *
+ *  @issues #7
+ */
 const icon    = (row: HTMLElement | undefined, name: string): HTMLElement => defined(row?.querySelector<HTMLElement>(`[data-icon='${name}']`), name);
+
+/**
+ *  Returns the dialog that was opened last.
+ *
+ *  @returns The dialog.
+ *
+ *  @issues #7
+ */
 const dialog  = (): Modal => defined(invalid<{ last: Modal | null }>(Modal).last, "dialog");
+
+/**
+ *  Returns the names of all link types in the settings.
+ *
+ *  @param ctx - The context of the tab.
+ *
+ *  @returns The names in their order.
+ *
+ *  @issues #7
+ */
 const names   = (ctx: Context): string[] => ctx.settings.mappings.map(({ linkType }) => linkType);
 
+/**
+ *  Fills in the open dialog and saves it.
+ *
+ *  @param values - The texts, by the name of their field.
+ *
+ *  @issues #7
+ */
 function saveDialog(values: Record<string, string>): void {
   Object.entries(values).forEach(([name, value]) => {
     const input = defined(dialog().contentEl.querySelector<HTMLInputElement>(`[data-name='${name}'] input`), name);

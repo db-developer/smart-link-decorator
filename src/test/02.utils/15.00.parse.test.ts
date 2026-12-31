@@ -1,9 +1,25 @@
+/**
+ *  src/test/02.utils/15.00.parse.test.ts: ts-notes-smart-link-decorator
+ *
+ *  The text of a link is split into its target and its alias.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #10 Add ESLint and a type check
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { parseWikiLink } from "../../lib/utils/parse";
 
 describe( "Running 02.utils/15.00.parse.test.ts", () => {
-  /**
-   * Testing function parseWikiLink
-   */
   describe("Testing function parseWikiLink", () => {
     test("parseWikiLink is defined and is a function", () => {
       expect(parseWikiLink).toBeDefined();
@@ -52,10 +68,10 @@ describe( "Running 02.utils/15.00.parse.test.ts", () => {
       expect(result).toEqual(["", ""]);
     });
 
-    test("trims whitespace around prefix and alias", () => {
+    test("keeps whitespace around prefix and alias", () => {
       const link = "[[  A  |  B  ]]";
       const result = parseWikiLink(link);
-      expect(result).toEqual(["  A  ", "  B  "]); // optional: call .trim() in function if desired
+      expect(result).toEqual(["  A  ", "  B  "]);
     });
 
     test("handles special characters inside parts", () => {
@@ -67,7 +83,8 @@ describe( "Running 02.utils/15.00.parse.test.ts", () => {
     test("does not match nested brackets inside parts", () => {
       const link = "[[A|B[[C]]]]";
       const result = parseWikiLink(link);
-      expect(result).toEqual(["", ""]); // regex only supports [[prefix|alias]]
+      // Only [[target|alias]] is supported.
+      expect(result).toEqual(["", ""]);
     });
   });
 });

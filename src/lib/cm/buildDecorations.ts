@@ -1,3 +1,27 @@
+/**
+ *  src/lib/cm/buildDecorations.ts: ts-notes-smart-link-decorator
+ *
+ *  Finds the links with an alias in the syntax tree of the editor and marks them
+ *  with their link type.
+ *
+ *  @module ts-notes-smart-link-decorator/cm/buildDecorations
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #10 Add ESLint and a type check
+ *  - #14 Remove unused code and translate the German comments
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { RangeSetBuilder } from "@codemirror/state";
 import { Decoration,
          DecorationSet,
@@ -8,227 +32,161 @@ import { PrefixMapping   } from "../types/PrefixMapping";
 import { startsWithMark  } from "../utils/match";
 import { parseWikiLink   } from "../utils/parse";
 
-// Required by parameter `spec` of function decorate()
+// What `Decoration.mark` takes: the class and the attributes of a decoration.
 type MarkDecorationSpec = Parameters<typeof Decoration.mark>[0];
 
-// Node types of an internal link of Obsidian       => [[prefix|alias]]
-// START  = "formatting-link_formatting-link-start" => [[
-// PREFIX = "hmd-internal-link_link-has-alias"      =>  prefix
-// PIPE   = "hmd-internal-link_link-alias-pipe"     => |
-// ALIAS  = "hmd-internal-link_link-alias"          => alias
-// END    = "formatting-link_formatting-link-end"   => ]]
+/*
+ *  Obsidian splits a link with an alias, [[target|alias]], into five nodes. The name of
+ *  a node consists of two of the parts below, joined with "_":
+ *
+ *    [[      formatting-link_formatting-link-start
+ *    target  hmd-internal-link_link-has-alias
+ *    |       hmd-internal-link_link-alias-pipe
+ *    alias   hmd-internal-link_link-alias
+ *    ]]      formatting-link_formatting-link-end
+ */
 
+// The brackets of a link.
 const FLINK         = "formatting-link";
+// The opening brackets.
 const FLINKSTART    = "formatting-link-start";
+// The closing brackets.
 const FLINKEND      = "formatting-link-end";
+// Everything between the brackets.
 const ILINK         = "hmd-internal-link";
+// The target of a link that has an alias.
 const LINKHASALIAS  = "link-has-alias";
+// The "|" between target and alias.
 const LINKALIASPIPE = "link-alias-pipe";
+// The alias.
 const LINKALIAS     = "link-alias";
 
 /**
- * Extracts semantic fragments from the current `TreeCursor` node type.
+ *  Splits the name of the current node into its parts, e.g.
+ *  `formatting-link_formatting-link-start` into `formatting-link` and
+ *  `formatting-link-start`.
  *
- * The fragment list is derived by splitting the node type name at
- * underscore (`_`) characters. This is typically used to interpret
- * compound grammar node names such as:
+ *  @param cursor - A cursor at the node; it is not moved.
  *
- * `formatting-link_formatting-link-start`
+ *  @returns The parts of the name, in their order.
  *
- * which results in:
- *
- * `["formatting-link", "formatting-link-start"]`
- *
- * @param cursor - The `TreeCursor` positioned at the node whose type name
- *                 should be analyzed.
- * @returns An array of string fragments in declaration order.
- *
- * @remarks
- * - The cursor is not mutated by this function.
- * - No validation is performed; the result reflects the raw node type name.
+ *  @issues none (initial implementation)
  */
 export function getFragments(cursor: TreeCursor): string[] {
   return cursor.node.type.name.split("_");
 }
 
 /**
- * Determines whether a fragment list represents the start of a formatting link.
+ *  Returns whether a node is the "[[" of a link.
  *
- * The function checks for the simultaneous presence of the required
- * formatting-link identifiers within the provided fragment array.
- * Both constants must be present for the fragment set to be considered
- * a formatting-link start.
+ *  @param fragments - The parts of the name of a node, see {@link getFragments}.
  *
- * @param fragments - An array of semantic fragments derived from a node type
- *                    (typically produced by {@link getFragments}).
- * @returns `true` if the fragments indicate a formatting-link start,
- *          otherwise `false`.
+ *  @returns `true` for the opening brackets, otherwise `false`.
  *
- * @remarks
- * - The check is order-independent.
- * - The input array is not modified.
- * - Missing or partial fragment sets will always yield `false`.
+ *  @issues none (initial implementation)
  */
 export function isFLinkStart(fragments: string[]): boolean {
   return fragments.includes(FLINK) && fragments.includes(FLINKSTART);
 }
 
 /**
- * Determines whether a fragment list represents the end of a formatting link.
+ *  Returns whether a node is the "]]" of a link.
  *
- * The function evaluates the provided fragment array for the presence of
- * all required formatting-link end identifiers. Both constants must be
- * present for the fragments to be interpreted as a formatting-link end.
+ *  @param fragments - The parts of the name of a node, see {@link getFragments}.
  *
- * @param fragments - An array of semantic fragments derived from a node type
- *                    (typically produced by {@link getFragments}).
- * @returns `true` if the fragments indicate a formatting-link end,
- *          otherwise `false`.
+ *  @returns `true` for the closing brackets, otherwise `false`.
  *
- * @remarks
- * - The evaluation is order-independent.
- * - The input array remains unchanged.
- * - Incomplete or mismatched fragment sets will always return `false`.
+ *  @issues none (initial implementation)
  */
 export function isFLinkEnd(fragments: string[]): boolean {
   return fragments.includes(FLINK) && fragments.includes(FLINKEND);
 }
 
 /**
- * Determines whether a fragment list represents an internal link with an alias.
+ *  Returns whether a node is the target of a link that has an alias.
  *
- * The function checks whether the provided fragment array contains the
- * required identifiers for an internal link that defines an alias.
- * Both constants must be present for the fragments to match this condition.
+ *  @param fragments - The parts of the name of a node, see {@link getFragments}.
  *
- * @param fragments - An array of semantic fragments derived from a node type
- *                    (typically produced by {@link getFragments}).
- * @returns `true` if the fragments indicate an internal link with an alias,
- *          otherwise `false`.
+ *  @returns `true` for the target of such a link, otherwise `false`.
  *
- * @remarks
- * - The evaluation is order-independent.
- * - The input array is not modified.
- * - Fragment sets lacking either identifier will always return `false`.
+ *  @issues none (initial implementation)
  */
 export function isInternalLinkWithAlias(fragments: string[]): boolean {
   return fragments.includes(ILINK) && fragments.includes(LINKHASALIAS);
 }
 
 /**
- * Determines whether a fragment list represents an internal link using a pipe-based alias.
+ *  Returns whether a node is the "|" between the target and the alias of a link.
  *
- * The function evaluates the provided fragment array for the presence of
- * the required identifiers that denote an internal link whose alias is
- * separated using a pipe (`|`) syntax.
+ *  @param fragments - The parts of the name of a node, see {@link getFragments}.
  *
- * @param fragments - An array of semantic fragments derived from a node type
- *                    (typically produced by {@link getFragments}).
- * @returns `true` if the fragments indicate an internal link with a pipe-based alias,
- *          otherwise `false`.
+ *  @returns `true` for the "|" of a link, otherwise `false`.
  *
- * @remarks
- * - The evaluation is order-independent.
- * - The input array remains unchanged.
- * - Fragment sets missing either identifier will always return `false`.
+ *  @issues none (initial implementation)
  */
 export function isInternalLinksPipe(fragments: string[]): boolean {
   return fragments.includes(ILINK) && fragments.includes(LINKALIASPIPE);
 }
 
 /**
- * Determines whether a fragment list represents an internal link with an alias.
+ *  Returns whether a node is the alias of a link.
  *
- * The function checks the provided fragment array for the presence of
- * the identifiers that indicate an internal link defining an alias
- * (not necessarily pipe-separated).
+ *  @param fragments - The parts of the name of a node, see {@link getFragments}.
  *
- * @param fragments - An array of semantic fragments derived from a node type
- *                    (typically produced by {@link getFragments}).
- * @returns `true` if the fragments indicate an internal link with an alias,
- *          otherwise `false`.
+ *  @returns `true` for the alias of a link, otherwise `false`.
  *
- * @remarks
- * - The evaluation is order-independent.
- * - The input array is not modified.
- * - Fragment sets lacking either identifier will always return `false`.
+ *  @issues none (initial implementation)
  */
 export function isInternalLinksAlias(fragments: string[]): boolean {
   return fragments.includes(ILINK) && fragments.includes(LINKALIAS);
 }
 
 /**
- * Executes a continuation handler if the current cursor node matches a condition.
+ *  Continues with `next` if the current node is the expected one.
  *
- * This function extracts fragments from the current `TreeCursor` node using
- * {@link getFragments} and passes them to the provided `match` callback.
- * If `match` returns `true`, the function delegates further processing
- * to the `next` callback, passing the current cursor. Otherwise, it returns `null`.
+ *  @param cursor - A cursor at the node to check.
+ *  @param match - Decides from the parts of its name whether the node is the expected
+ *    one.
+ *  @param next - Gets the cursor if the node is the expected one.
  *
- * @param cursor - The `TreeCursor` positioned at the node to evaluate.
- * @param match - A predicate function that receives the node fragments and
- *                returns `true` if the continuation should proceed.
- * @param next - A callback function invoked when `match` returns `true`.
- *               It receives the current cursor and must return either
- *               a `TreeCursor` or `null`.
- * @returns The result of the `next` callback if `match` succeeds, otherwise `null`.
+ *  @returns The result of `next`, or `null` if the node is another one.
  *
- * @remarks
- * - The cursor is not mutated by this function.
- * - The function is commonly used for recursive or chained tree traversal.
- * - All non-matching paths immediately return `null`.
+ *  @issues none (initial implementation)
  */
 export function onMatchContinue(
   cursor: TreeCursor,
   match: (fragments: string[]) => boolean,
   next: (cursor: TreeCursor) => TreeCursor | null
 ): TreeCursor | null {
-  // Step 1: extract fragments
   const fragments = getFragments(cursor);
 
-  // Step 2: pass fragments to matcher
   if (!match(fragments)) return null;
 
-  // Step 4: delegate to recursive handler
   return next(cursor);
 }
 
 /**
- * Attempts to match a complete internal formatting link sequence starting from the current cursor.
+ *  Returns the end of the link that starts at the current node.
  *
- * This function performs a stepwise traversal of the syntax tree using a cloned `TreeCursor`
- * and evaluates each node against a predefined sequence of predicates:
- * 1. {@link isFLinkStart} – detects the start of a formatting link.
- * 2. {@link isInternalLinkWithAlias} – detects an internal link that defines an alias.
- * 3. {@link isInternalLinksPipe} – detects an internal link using a pipe-based alias.
- * 4. {@link isInternalLinksAlias} – detects an internal link with a standard alias.
- * 5. {@link isFLinkEnd} – detects the end of a formatting link.
+ *  A link consists of five nodes that follow each other: "[[", the target, "|", the
+ *  alias and "]]". A link without an alias is not found.
  *
- * The function uses {@link onMatchContinue} to perform controlled continuation
- * only when each predicate matches. If at any point a match fails or there is no
- * next sibling, the function returns `null`.
+ *  @param cursor - A cursor at the node to check; it is not moved.
  *
- * @param cursor - The `TreeCursor` positioned at the node where the matching attempt should begin.
- * @returns A cloned `TreeCursor` positioned at the end node of the matched internal link sequence
- *          if the full sequence matches; otherwise, `null`.
+ *  @returns A new cursor at the "]]" of the link, or `null` if no complete link with an
+ *           alias starts at the node.
  *
- * @remarks
- * - The input cursor is not mutated; all operations are performed on independent clones.
- * - Matching is strictly sequential and order-dependent.
- * - Each step only proceeds if the previous predicate succeeds and a next sibling exists.
- * - Useful for parsing structured markdown links with alias syntax in a syntax tree.
+ *  @example
+ *  ```ts
+ *  const end = matchesInternalLink(cursor);
+ *  if (end) console.log(`a link from ${cursor.from} to ${end.to}`);
+ *  ```
  *
- * @example
- * ```ts
- * const matchCursor = matchesInternalLink(cursor);
- * if (matchCursor) {
- *   // Successfully matched a full internal link sequence
- *   const endNode = matchCursor.node;
- * }
- * ```
+ *  @issues none (initial implementation)
  */
 export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
-  const probe = cursor.node.cursor(); // independent clone
+  // A cursor of its own: the cursor of the caller stays where it is.
+  const probe = cursor.node.cursor();
 
   return onMatchContinue(probe, (fragments) => {return isFLinkStart(fragments);}, (cursor)=> {
     if (!cursor.nextSibling()) return null;
@@ -239,7 +197,8 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
         else return onMatchContinue( cursor, (fragments) => {return isInternalLinksAlias(fragments);}, (cursor)=> {
           if (!cursor.nextSibling()) return null;
           else return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
-            return cursor.node.cursor(); // independent clone
+            // The end of the link.
+            return cursor.node.cursor();
           });
         });
       });
@@ -248,47 +207,20 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
 }
 
 /**
- * Adds a mark decoration to the given RangeSetBuilder if the provided alias
- * text matches any prefix rule defined in the given settings.
+ *  Marks a link with its link type, in the attribute `data-sld-type`.
  *
- * The function performs a simple prefix-based classification of internal links:
- * it compares the resolved alias text against each configured `PrefixMapping`
- * entry. If the alias begins with either the mapping's `prefix` or its `emoji`,
- * a decoration is created using the supplied `MarkDecorationSpec` and added to
- * the given range within the builder. An empty prefix or emoji matches nothing.
+ *  The first link type applies whose prefix or emoji stands at the beginning of the
+ *  alias. An empty prefix or emoji matches nothing. If no link type matches, nothing is
+ *  added.
  *
- * Notes:
- * - This function does not modify or inspect the document itself—only the
- *   alias text, which must already have been extracted by the caller.
- * - All decorations created share the same spec object; the function makes no
- *   assumptions about what attributes the spec contains.
- * - Multiple mappings may match the same alias; in that case, the builder will
- *   receive multiple decorations for the same range.
+ *  @param builder - Collects the decorations.
+ *  @param settings - The link types.
+ *  @param spec - Further properties of the decoration, e.g. a class.
+ *  @param alias - The alias of the link.
+ *  @param startFrom - The position at which the link starts.
+ *  @param endTo - The position behind the link.
  *
- * @param builder
- *   An instance of `RangeSetBuilder<Decoration>` that accumulates decorations
- *   before finalizing them into a `DecorationSet`.
- *
- * @param settings
- *   An array of `PrefixMapping` entries that define which prefixes (plain-text
- *   or emoji) should trigger decorations.
- *
- * @param spec
- *   A `MarkDecorationSpec` object that is passed directly into
- *   `Decoration.mark`. The caller controls the produced decoration’s CSS class,
- *   attributes, etc.
- *
- * @param alias
- *   The alias portion of a wiki link (e.g. `PartB` from `[[PartA|PartB]]`).
- *   Matching is performed exclusively against this value.
- *
- * @param startFrom
- *   The inclusive start position (in document coordinates) at which the
- *   decoration should be applied.
- *
- * @param endTo
- *   The exclusive end position (in document coordinates) defining the
- *   decoration’s extent.
+ *  @issues initial implementation, #2
  */
 export function decorate(builder: RangeSetBuilder<Decoration>, settings: PrefixMapping[], spec: MarkDecorationSpec, alias: string, startFrom: number, endTo: number) {
   for (const setting of settings) {
@@ -302,47 +234,36 @@ export function decorate(builder: RangeSetBuilder<Decoration>, settings: PrefixM
 }
 
 /**
- * Traverses the syntax tree to find all wiki links and invokes a callback for each match.
+ *  Reports every link with an alias, in the order of the text.
  *
- * This function recursively walks the tree starting from the provided `TreeCursor`,
- * identifying wiki links of the form `[[filename|alias]]` using {@link matchesInternalLink}.
- * For each complete wiki link found, it extracts the source text, parses the filename
- * and alias, and invokes the provided callback with this information.
+ *  @param view - The editor with the text.
+ *  @param cursor - A cursor at the node to start with. It is moved.
+ *  @param callback - Gets the start and the end of a link, its target and its alias.
  *
- * @param view - The `EditorView` containing the document.
- * @param cursor - A `TreeCursor` positioned at the root or starting node for traversal.
- * @param callback - A function invoked for each matched wiki link. Receives:
- *                   - `startFrom`: the start position of the link in the document.
- *                   - `endTo`: the end position of the link in the document.
- *                   - `fname`: the filename part of the link.
- *                   - `alias`: the alias part of the link.
+ *  @example
+ *  ```ts
+ *  findWikiLinks(view, syntaxTree(view.state).cursor(), (from, to, target, alias) => {
+ *    console.log(`${target} is called ${alias} at ${from}-${to}`);
+ *  });
+ *  ```
  *
- * @remarks
- * - Traversal is depth-first and recursive.
- * - Child nodes are recursively visited before moving to next siblings.
- * - The function relies on {@link matchesInternalLink} to detect complete wiki link structures.
- * - The document is not modified; only read access is performed.
- *
- * @example
- * ```ts
- * findWikiLinks(view, treeCursor, (from, to, fname, alias) => {
- *   console.log(`Found wiki link: ${fname} with alias: ${alias} at ${from}-${to}`);
- * });
- * ```
+ *  @issues none (initial implementation)
  */
 export function findWikiLinks(view: EditorView, cursor: TreeCursor,
   callback: (startFrom: number, endTo: number, fname: string, alias: string) => void
 ) {
   /**
-   * Internal recursive function to traverse the syntax tree.
-   * @param {TreeCursor} cursor - The current cursor position in the tree.
+   *  Visits the current node, the nodes inside of it and all nodes behind it.
+   *
+   *  @param cursor - A cursor at the first node; it is moved.
+   *
+   *  @issues none (initial implementation)
    */
   const traverse = (cursor: TreeCursor) => {
     do {
-      // Check if the current node points to a wiki link ("[[prefix|alias]]")
+      // Does a complete link start at this node?
       const matchCursor = matchesInternalLink(cursor);
 
-      // Verify the next siblings form a complete wiki link structure
       if (matchCursor) {
         const from = cursor.node.from;
         const to   = matchCursor.node.to;
@@ -352,7 +273,7 @@ export function findWikiLinks(view: EditorView, cursor: TreeCursor,
         callback(from, to, fname, alias);
       }
 
-      // Recursively traverse child nodes if they exist
+      // Links can be inside of other nodes, e.g. in a list.
       if (cursor.firstChild()) {
         traverse(cursor);
         cursor.parent();
@@ -360,26 +281,18 @@ export function findWikiLinks(view: EditorView, cursor: TreeCursor,
     } while (cursor.nextSibling());
   };
 
-  // Start the traversal from the provided cursor
   traverse(cursor);
 }
 
 /**
- * Builds editor decorations for all wiki links in the current document.
+ *  Returns the decorations of all links in an editor.
  *
- * This function traverses the syntax tree of the editor using `findWikiLinks`,
- * and applies decorations to each detected wiki link based on the provided settings.
+ *  @param view - The editor with the text.
+ *  @param settings - The link types.
  *
- * @param view - The `EditorView` containing the document and its state.
- * @param settings - An array of `PrefixMapping` objects defining how different
- *                   link prefixes should be decorated.
- * @returns A `DecorationSet` containing all the generated decorations.
+ *  @returns One decoration for every link that belongs to a link type.
  *
- * @remarks
- * - Uses a `RangeSetBuilder` to efficiently accumulate decorations.
- * - The cursor from the syntax tree is used to locate all wiki links.
- * - Delegates the actual decoration logic to the `decorate` function.
- * - The returned `DecorationSet` can be used directly in an EditorView plugin.
+ *  @issues initial implementation, #14
  */
 export function buildLinkDecorations(view: EditorView, settings: PrefixMapping[]): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();

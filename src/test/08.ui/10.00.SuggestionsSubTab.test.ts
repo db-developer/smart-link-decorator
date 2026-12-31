@@ -6,8 +6,9 @@
  *//*
  *  Issues:
  *  - #20 Add a setting for the number of characters before aliases are suggested
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -24,10 +25,18 @@ import      { setLanguage                 } from "../__mocks__/obsidian";
 import      { defined,
               invalid                     } from "../helpers";
 
+// What the tab gets to show the settings.
 type Context = PluginSettingsRenderContext<SmartLinkSettings>;
 
 /**
- *  Shows the tab for the given settings and returns its element.
+ *  Shows the tab.
+ *
+ *  @param settings - The settings of the plugin.
+ *  @param saveSettings - Saves the settings; by default, it always succeeds.
+ *
+ *  @returns The element of the tab.
+ *
+ *  @issues #20
  */
 function render(settings: SmartLinkSettings, saveSettings: () => Promise<void> = async () => undefined): HTMLElement {
   const containerEl = document.createElement("div");
@@ -35,9 +44,34 @@ function render(settings: SmartLinkSettings, saveSettings: () => Promise<void> =
   return containerEl;
 }
 
+/**
+ *  Returns the select box of the tab.
+ *
+ *  @param el - The element of the tab.
+ *
+ *  @returns The select box.
+ *
+ *  @issues #20
+ */
 const selectOf = (el: HTMLElement): HTMLSelectElement => defined(el.querySelector("select"), "the select box");
+
+/**
+ *  Waits until all promises are done.
+ *
+ *  @returns A promise that is fulfilled afterwards.
+ *
+ *  @issues #20
+ */
 const settled  = (): Promise<void> => new Promise(resolve => { setTimeout(resolve, 0); });
 
+/**
+ *  Selects an option like a user.
+ *
+ *  @param el - The element of the tab.
+ *  @param value - The value of the option.
+ *
+ *  @issues #20
+ */
 function choose(el: HTMLElement, value: string): void {
   selectOf(el).value = value;
   selectOf(el).dispatchEvent(new Event("change"));

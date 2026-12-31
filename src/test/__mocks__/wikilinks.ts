@@ -9,8 +9,9 @@
  *//*
  *  Issues:
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -36,9 +37,21 @@ const TOKENS = [
 // A part of a link that is still to be read.
 interface Part { token: string; length: number }
 
+// The language of a note, as an extension of the editor.
 export const wikilinks = StreamLanguage.define<{ parts: Part[] }>({
   startState: () => ({ parts: [] }),
   copyState:  state => ({ parts: [ ...state.parts ] }),
+
+  /**
+   *  Reads the next part of a link, or one character of other text.
+   *
+   *  @param stream - The current line, at the position to read.
+   *  @param state - The parts of the current link that are still to be read.
+   *
+   *  @returns The names of the part, or `null` for other text.
+   *
+   *  @issues #11
+   */
   token(stream, state) {
     if (state.parts.length === 0) {
       const groups = LINK.exec(stream.string.slice(stream.pos))?.slice(1) ?? [];

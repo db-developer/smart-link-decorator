@@ -7,8 +7,9 @@
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
+ *  - #28 Add file headers and doc comments to all source files
  *
- *  © 2026, db-developer.
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
  *
  *  Contributors: db-developer
@@ -23,7 +24,14 @@ import      { defined,
               mapping         } from "../helpers";
 
 /**
- *  Returns the CSS of the link type "person" with the given values.
+ *  Returns the CSS of one link type.
+ *
+ *  @param values - The values that differ from a neutral styling; invalid ones are
+ *    possible.
+ *
+ *  @returns The generated CSS.
+ *
+ *  @issues #8
  */
 function cssOf(values: Partial<Record<keyof PrefixMapping, unknown>>): string {
   return generateLinkCss([invalid<PrefixMapping>({ ...mapping("@", "🧑", "person"), ...values })]);

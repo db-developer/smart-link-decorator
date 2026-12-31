@@ -9,15 +9,34 @@
  *  folder for deploy as an absolute path, e.g.
  *  <vault>/.obsidian/plugins/smart-link-decorator.
  *
- *  © 2026, db-developer.
+ *//*
+ *  Issues:
+ *  - #13 Add a script that deploys the plugin to a vault
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 
+// Builds paths that are valid on every system.
 const path      = require( "node:path" );
 
+// The environment variable with the plugin folder for the task `deploy`.
 const DEPLOYVAR = "SMART_LINK_DECORATOR_DEPLOY_DIR";
 
+/**
+ *  Loads the configuration in `.config/grunt/` and registers the tasks.
+ *
+ *  @param {object} grunt The running Grunt.
+ *
+ *  @issues #13
+ */
 module.exports = function( grunt ) {
   const options = { DEPLOYDIR: process.env[ DEPLOYVAR ] || "" };
 

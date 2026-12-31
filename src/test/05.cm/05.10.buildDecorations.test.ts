@@ -1,18 +1,40 @@
+/**
+ *  src/test/05.cm/05.10.buildDecorations.test.ts: ts-notes-smart-link-decorator
+ *
+ *  A link with an alias is found by the five nodes it consists of.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #10 Add ESLint and a type check
+ *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #28 Add file headers and doc comments to all source files
+ *
+ *  © 2025 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import type { TreeCursor          } from "@lezer/common";
 import      { matchesInternalLink } from "../../lib/cm/buildDecorations";
 import      { defined,
               invalid             } from "../helpers";
 
-const START  = "formatting-link_formatting-link-start";   // [[
-const PREFIX = "hmd-internal-link_link-has-alias";        // prefix
-const PIPE   = "hmd-internal-link_link-alias-pipe";       // |
-const ALIAS  = "hmd-internal-link_link-alias";            // alias
-const END    = "formatting-link_formatting-link-end";     // ]]
+// The name of the node of "[[".
+const START  = "formatting-link_formatting-link-start";
+// The name of the node of the target.
+const PREFIX = "hmd-internal-link_link-has-alias";
+// The name of the node of "|".
+const PIPE   = "hmd-internal-link_link-alias-pipe";
+// The name of the node of the alias.
+const ALIAS  = "hmd-internal-link_link-alias";
+// The name of the node of "]]".
+const END    = "formatting-link_formatting-link-end";
 
 describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
-  /**
-   * Testing function matchesInternalLink
-   */
   describe("Testing function matchesInternalLink", () => {
     test("matchesInternalLink is defined and is a function", () => {
       expect(matchesInternalLink).toBeDefined();
@@ -33,7 +55,8 @@ describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
       const cursor = {
         node: {
           cursor() {
-            return cursor; // simplified clone
+            // Simplified: a real cursor returns a copy.
+            return cursor;
           },
           type: defined(nodes[index], "a node").type,
         },
