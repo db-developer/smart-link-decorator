@@ -78,6 +78,8 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 - [Design decisions](docs/design-decisions.md): why the plugin is built the
   way it is
 - [Roadmap](docs/roadmap.md): goal, planned releases, known limits and ideas
+- [Grunt tasks](docs/grunt.md): how to test, build and deploy the plugin from its
+  sources
 - [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a
   change
 - [AI report](AI.md): about AI-assisted development in this repository

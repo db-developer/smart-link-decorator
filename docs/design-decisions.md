@@ -80,7 +80,7 @@ for a reason.
 
 **Reason:** One process for all packages is easier to maintain than a
 simpler process per package. The process and its steps:
-[docs/grunt.md](https://github.com/db-developer/grunt-call-rollup/blob/master/docs/grunt.md#the-build-bundles-the-entry-module-with-rollup).
+[docs/grunt.md](grunt.md#the-build-bundles-the-entry-module-with-rollup).
 
 ### Grunt packages: tests fail on outdated dependencies
 
@@ -94,7 +94,7 @@ of CI and of the release workflow.
 **Reason:** A test run fails for every reason that makes a release
 questionable, outdated tools and libraries included. Details and how to
 resolve it:
-[docs/grunt.md](https://github.com/db-developer/grunt-call-rollup/blob/master/docs/grunt.md#tests-fail-on-outdated-dependencies).
+[docs/grunt.md](grunt.md#outdated-dependencies).
 
 ### Grunt packages: functions of a module call each other through `module.exports`
 
@@ -279,13 +279,13 @@ larger than the change itself; this is accepted.
 
 <!-- addendum begin -->
 
-### No `.obsidian/`, `docs/grunt.md` and `docs/obsidian.md` in this repository
+### No `.obsidian/` and `docs/obsidian.md` in this repository
 
 **Context:** The decisions for all projects mention the folder `.obsidian/`
-and the files `docs/grunt.md` and `docs/obsidian.md`.
+and the file `docs/obsidian.md`.
 
-**Decision:** This repository does not contain them. The links above lead to
-the files of `grunt-call-rollup`, where the same decisions are described.
+**Decision:** This repository does not contain them. The link above leads to
+the file of `grunt-call-rollup`, where the same decision is described.
 
 ### The plugin changes a note in two cases only
 
