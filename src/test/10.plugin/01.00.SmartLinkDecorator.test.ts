@@ -202,6 +202,35 @@ describe("Running 10.plugin/01.00.SmartLinkDecorator.test.ts", () => {
     });
   });
 
+  describe("Testing links that Obsidian has rendered already", () => {
+    // Obsidian renders tables and callouts of an open note only once, also in Live Preview.
+    const TABLE = '<table><tr><td><a class="internal-link">🧑Anna</a></td><td><a class="internal-link">Anna</a></td></tr></table>';
+    const types = (view: MarkdownView): (string | null)[] =>
+      Array.from(view.containerEl.querySelectorAll("a")).map(link => link.closest("[data-sld-type]")?.getAttribute("data-sld-type") ?? null);
+
+    test("decorates them when the plugin is enabled", async () => {
+      const leaf = createLeaf();
+      leaf.view.containerEl.innerHTML = TABLE;
+      await createPlugin([leaf]).plugin.onload();
+
+      expect(types(leaf.view)).toEqual(["person", null]);
+      expect(leaf.view.rerenders).toBe(1);
+    });
+
+    test("decorates them again when the settings change", async () => {
+      const leaf       = createLeaf();
+      const { plugin } = createPlugin([leaf]);
+      leaf.view.containerEl.innerHTML = TABLE;
+      await plugin.onload();
+
+      plugin.settings = { mappings: [mapping("@", "🧑", "friend")], loaded: true };
+      await plugin.saveSettings();
+
+      expect(types(leaf.view)).toEqual(["friend", null]);
+      expect(leaf.view.rerenders).toBe(2);
+    });
+  });
+
   describe("Testing saveSettings and loadSettings", () => {
     test("saves the settings and updates open editors", async () => {
       const leaves: ReturnType<typeof createLeaf>[] = [];

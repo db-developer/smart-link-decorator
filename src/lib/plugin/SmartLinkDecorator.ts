@@ -144,6 +144,9 @@ export class SmartLinkDecorator extends Plugin {
       // - The CSS of the link types is generated.
       this.initViewObservers();
 
+      // Notes can be open already when the plugin is enabled.
+      this.decorateRenderedLinks();
+
       console.log("✅ " + pluginName + " successfully started up. Plugin loaded.");
     }
     catch (error) {
@@ -195,12 +198,13 @@ export class SmartLinkDecorator extends Plugin {
   /**
    * Persists plugin settings and propagates all relevant changes.
    *
-   * This method performs three distinct steps:
+   * This method performs four distinct steps:
    * 1. Saves the current settings object to Obsidian's persistent storage.
    * 2. Updates the styles of the links in all windows.
    * 3. Updates all open Markdown editors by reconfiguring the CodeMirror
    *    settings compartment, ensuring that editor plugins receive the
    *    new facet values without rebuilding the entire editor configuration.
+   * 4. Decorates the links that Obsidian has rendered already.
    *
    * Note:
    * - Editor updates are handled explicitly via `updateAllEditors()`,
@@ -210,6 +214,7 @@ export class SmartLinkDecorator extends Plugin {
     await this.saveData(this.settings);
     this.updateStyles();
     this.updateAllEditors();
+    this.decorateRenderedLinks();
   }
 
   /**
@@ -277,6 +282,21 @@ export class SmartLinkDecorator extends Plugin {
    */
   private updateStyles(): void {
     this.styleSheets.update(generateLinkCss(this.settings.mappings));
+  }
+
+  /**
+   * Decorates the links that Obsidian has rendered already.
+   *
+   * Obsidian renders the tables and callouts of an open note only once, also in
+   * Live Preview, and does not ask the post processor for them again. Their links
+   * are decorated in place; the reading view is rendered again, because it keeps
+   * parts of a long note outside of the document.
+   */
+  private decorateRenderedLinks(): void {
+    for (const view of this.getAllMarkdownViews()) {
+      view.previewMode.rerender(true);
+      MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, this.settings).postProcess(view.containerEl);
+    }
   }
 
   /**

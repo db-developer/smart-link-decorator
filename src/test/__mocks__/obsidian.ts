@@ -55,6 +55,9 @@ export class EditorSuggest {
 
 export class MarkdownView {
   containerEl = document.createElement("div");
+  // How often the reading view was rendered again.
+  rerenders   = 0;
+  previewMode = { rerender: (): void => { this.rerenders++; } };
 
   constructor(public editor?: unknown) {}
 }

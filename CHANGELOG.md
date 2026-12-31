@@ -31,6 +31,8 @@ All notable changes to this project will be documented in this file.
 
 - Links are styled in Live Preview again. An update of Obsidian had changed the
   structure of links, so that the styles applied in the reading view only
+- Links in tables and callouts are styled in notes that are open already when the
+  plugin is enabled or its settings change
 - The styles of the links disappear when the plugin is disabled (#8)
 - A link type whose name contains quotes or other special characters no longer
   breaks the styles of the other link types (#8)

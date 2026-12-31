@@ -27,7 +27,7 @@ export abstract class MarkdownPostProcessorPlugin {
    * Public Template Method.
    * Orchestrates the post-processing step.
    */
-  public postProcess(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+  public postProcess(el: HTMLElement, ctx?: MarkdownPostProcessorContext): void {
     this.processor.settings = this._settings;
     this.processor.onPostProcess(el, ctx);
   }
