@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #2 A link type without a prefix inserts its emoji again and again
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *
  *  © 2026, db-developer.
@@ -15,12 +16,13 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { EditorSelection,
-         EditorState                  } from "@codemirror/state";
-import { EditorView                   } from "@codemirror/view";
-import { CMLinkAliasReplacementPlugin } from "../../lib/cm/CMLinkAliasReplacementPlugin";
-import { SLD_SettingsFacet            } from "../../lib/cm/SettingsFacet";
-import { mapping                      } from "../helpers";
+import      { EditorSelection,
+              EditorState                  } from "@codemirror/state";
+import      { EditorView                   } from "@codemirror/view";
+import      { CMLinkAliasReplacementPlugin } from "../../lib/cm/CMLinkAliasReplacementPlugin";
+import      { SLD_SettingsFacet            } from "../../lib/cm/SettingsFacet";
+import type { PrefixMapping                } from "../../lib/types/PrefixMapping";
+import      { mapping                      } from "../helpers";
 
 // The last link type has no emoji.
 const MAPPINGS = [mapping("@", "🧑", "person"), mapping(">", "📌", "location"), mapping("x", "x", "same"), mapping("!", "", "none")];
@@ -28,8 +30,8 @@ const MAPPINGS = [mapping("@", "🧑", "person"), mapping(">", "📌", "location
 /**
  * Returns an editor with the cursor at the given position, at the end by default.
  */
-function createView(doc: string, cursor = doc.length): EditorView {
-  const extensions = [CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(MAPPINGS)];
+function createView(doc: string, cursor = doc.length, mappings = MAPPINGS): EditorView {
+  const extensions = [CMLinkAliasReplacementPlugin, SLD_SettingsFacet.of(mappings)];
   return new EditorView({ state: EditorState.create({ doc, extensions, selection: { anchor: cursor } }) });
 }
 
@@ -136,6 +138,50 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
       moveCursor(view, 14, 16);
 
       expect(moveCursor(view, 22)).toBe(doc);
+    });
+  });
+
+  describe("Testing link types that are not complete", () => {
+    /**
+     * Enters and leaves the link at the beginning of the text three times.
+     */
+    function leaveThreeTimes(doc: string, mappings: PrefixMapping[]): string {
+      const view = createView(doc, 0, mappings);
+
+      for (let i = 0; i < 3; i++) {
+        moveCursor(view, 8);
+        moveCursor(view, view.state.doc.length);
+      }
+      return textOf(view);
+    }
+
+    test.each([
+      ["without a prefix", mapping("", "📌", "location")],
+      ["without an emoji", mapping("@", "", "location")],
+      ["without both", mapping("", "", "location")]
+    ])("a link type %s changes nothing", (_name, incomplete) => {
+      expect(leaveThreeTimes("[[Note|Bob]] there", [incomplete])).toBe("[[Note|Bob]] there");
+      expect(leaveThreeTimes("[[Note|@Bob]] there", [incomplete])).toBe("[[Note|@Bob]] there");
+    });
+
+    test.each([
+      ["without a prefix", mapping("", "📌", "location")],
+      ["without an emoji", mapping(">", "", "location")]
+    ])("a complete link type behind one %s still works", (_name, incomplete) => {
+      expect(leaveThreeTimes("[[Note|@Bob]] there", [incomplete, mapping("@", "🧑", "person")])).toBe("[[Note|🧑Bob]] there");
+    });
+  });
+
+  describe("Testing emojis that begin with a character that is a prefix", () => {
+    test.each([
+      ["of the same link type", [mapping("1", "1️⃣", "first")], "See [[Note|1Bob]]"],
+      ["of another link type", [mapping("1", "📌", "location"), mapping("@", "1️⃣", "first")], "See [[Note|@Bob]]"]
+    ])("the emoji is inserted once if the prefix is the one %s", (_name, mappings, doc) => {
+      const view = createView(doc, 12, mappings);
+
+      expect(moveCursor(view, 0)).toBe("See [[Note|1️⃣Bob]]");
+      moveCursor(view, 12);
+      expect(moveCursor(view, 0)).toBe("See [[Note|1️⃣Bob]]");
     });
   });
 });

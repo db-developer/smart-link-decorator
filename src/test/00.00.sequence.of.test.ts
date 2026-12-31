@@ -22,6 +22,7 @@ import "./00.initial/10.00.dom.test";
 import "./00.initial/20.00.manifest.test";
 import "./01.i18n/01.00.i18n.test";
 import "./02.utils/15.00.parse.test";
+import "./02.utils/20.00.match.test";
 import "./03.settings/01.00.SmartLinkSettings.test";
 import "./03.settings/05.00.color.test";
 import "./03.settings/10.00.character.test";

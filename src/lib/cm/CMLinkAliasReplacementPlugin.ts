@@ -1,6 +1,7 @@
 import { ViewPlugin,
          ViewUpdate        } from "@codemirror/view";
 import { SLD_SettingsFacet } from "./SettingsFacet";
+import { startsWithMark    } from "../utils/match";
 
 /**
  * CodeMirror 6 ViewPlugin that observes editor updates in order to
@@ -154,8 +155,8 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * to avoid reentrant updates. CodeMirror does not allow dispatching a new
      * update while another update cycle is still in progress.
      *
-     * If no valid alias is found, or if the replacement would be a no-op,
-     * the method exits without modifying the document.
+     * If the alias has no prefix to replace, the method exits without
+     * modifying the document.
      */
     private processAlias(
       update: ViewUpdate,
@@ -166,14 +167,6 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       const aliasInfo = this.extractAlias(update, link.text, link.from);
       if (!aliasInfo) return;
 
-      // A link type without an emoji replaces nothing.
-      const replacement = aliasInfo.emoji;
-      if (!replacement) return;
-
-      // Abort if the alias already matches the replacement to avoid
-      // unnecessary dispatches and potential feedback loops.
-      if (aliasInfo.alias === replacement) return;
-
       // CodeMirror forbids dispatching a new update while an update is
       // already being processed. Deferring the dispatch ensures that
       // the current update cycle has fully completed.
@@ -183,7 +176,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
           changes: {
             from: aliasInfo.from,
             to: aliasInfo.from + aliasInfo.prefixLength,
-            insert: replacement,
+            insert: aliasInfo.emoji,
           },
           // Preserve the current selection after the text replacement.
           selection: update.state.selection,
@@ -258,10 +251,11 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * 1) Locate the '|' character that separates the target page from the alias.
      * 2) Extract the alias text that follows the pipe and ends before "]]".
      * 3) Retrieve the current mappings from the SLD_SettingsFacet.
-     * 4) Find the mapping whose prefix matches the start of the alias.
+     * 4) Leave an alias alone that starts with an emoji of a mapping already.
+     * 5) Find the mapping whose prefix matches the start of the alias. A mapping
+     *    without a prefix or without an emoji is not complete and never matches.
      *
      * Returns an object containing:
-     * - alias: the extracted alias string
      * - from: the absolute document position where the alias starts
      * - prefixLength: the length of the matching prefix, used for replacement
      * - emoji: the emoji that replaces the prefix
@@ -269,13 +263,14 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * Returns null if:
      * - No '|' character is found
      * - The alias is empty
+     * - The alias starts with an emoji of a mapping
      * - No mapping matches the alias prefix
      */
     private extractAlias(
       update: ViewUpdate,
       linkText: string,
       linkFrom: number
-    ): { alias: string; from: number; prefixLength: number; emoji: string } | null {
+    ): { from: number; prefixLength: number; emoji: string } | null {
       // Find the pipe character separating the target from the alias
       const pipeIndex = linkText.indexOf("|");
       if (pipeIndex === -1) return null;
@@ -290,15 +285,17 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       // Retrieve the current prefix mappings from the facet
       const mappings = update.state.facet(SLD_SettingsFacet);
 
+      // The prefix has been replaced already. Some emojis start with a character
+      // that can be a prefix, too: without this check, the alias would be changed
+      // again whenever the cursor leaves the link.
+      if (mappings.some(m => startsWithMark(alias, m.emoji))) return null;
+
       // Find the mapping whose prefix matches the start of the alias
-      const mapping = mappings.find( m =>
-        alias.startsWith(m.prefix)
-      );
+      const mapping = mappings.find(m => m.emoji && startsWithMark(alias, m.prefix));
       if (!mapping) return null;
 
       // Return alias information including absolute start position and prefix length
       return {
-        alias,
         from: linkFrom + aliasStart,
         prefixLength: mapping.prefix.length,
         emoji: mapping.emoji

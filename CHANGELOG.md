@@ -49,6 +49,10 @@ All notable changes to this project will be documented in this file.
   structure of links, so that the styles applied in the reading view only
 - Links in tables and callouts are styled in notes that are open already when the
   plugin is enabled or its settings change
+- A link type without a prefix no longer changes notes. It inserted its emoji every
+  time the cursor left a link. An empty prefix or emoji matches no link anymore (#2)
+- An emoji that begins with a possible prefix, e.g. `1️⃣` with `1`, is inserted only
+  once (#2)
 - The styles of the links disappear when the plugin is disabled (#8)
 - A link type whose name contains quotes or other special characters no longer
   breaks the styles of the other link types (#8)

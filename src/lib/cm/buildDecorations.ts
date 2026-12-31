@@ -5,6 +5,7 @@ import { Decoration,
 import { syntaxTree      } from "@codemirror/language";
 import { TreeCursor      } from "@lezer/common";
 import { PrefixMapping   } from "../types/PrefixMapping";
+import { startsWithMark  } from "../utils/match";
 import { parseWikiLink   } from "../utils/parse";
 
 // Required by parameter `spec` of function decorate()
@@ -254,7 +255,7 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
  * it compares the resolved alias text against each configured `PrefixMapping`
  * entry. If the alias begins with either the mapping's `prefix` or its `emoji`,
  * a decoration is created using the supplied `MarkDecorationSpec` and added to
- * the given range within the builder.
+ * the given range within the builder. An empty prefix or emoji matches nothing.
  *
  * Notes:
  * - This function does not modify or inspect the document itself—only the
@@ -291,7 +292,7 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
  */
 export function decorate(builder: RangeSetBuilder<Decoration>, settings: PrefixMapping[], spec: MarkDecorationSpec, alias: string, startFrom: number, endTo: number) {
   for (const setting of settings) {
-    if (alias.startsWith(setting.prefix) || alias.startsWith(setting.emoji)) {
+    if (startsWithMark(alias, setting.prefix) || startsWithMark(alias, setting.emoji)) {
         const attributes = {"data-sld-type": setting.linkType};
         const newspec    = {...spec, attributes: { ...spec.attributes || {}, ...attributes }};
         const decoration = Decoration.mark( newspec );

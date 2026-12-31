@@ -1,5 +1,6 @@
 import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
 import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
+import { startsWithMark              } from "../utils/match";
 
 /**
  * Factory-based export of the InternalLinkPostProcessorPlugin.
@@ -79,7 +80,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
         if (!text) continue;
 
         // Check if text starts with a known emoji prefix
-        const idx = prefixes.findIndex(prefix => text.startsWith(prefix));
+        const idx = prefixes.findIndex(prefix => startsWithMark(text, prefix));
         if (idx === -1) continue;
 
         result.push({ el: link, index: idx });
