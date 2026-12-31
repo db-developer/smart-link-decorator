@@ -334,11 +334,26 @@ does not copy it. The plugin therefore attaches one to every window that opens.
 **Context:** The name and the colors of a link type become part of the CSS. The
 name is free text, and the file with the settings can be edited by hand.
 
-**Decision:** The name is escaped. A color is used only if it is a hash value, an
-`rgb()` or `rgba()` value or a single word such as `yellow`.
+**Decision:** The name is escaped. A color is used only if it is one of the
+offered colors of the theme or a hash value with six digits. Other hash values and
+`rgb()` or `rgba()` values, as version 1.1.1 has stored them, are converted when
+the settings are loaded.
 
 **Consequences:** No value can break the rules of other link types. A color in
-another notation, e.g. `hsl()`, is ignored; the settings page does not write any.
+another notation, e.g. `hsl()` or `yellow`, counts as the default; the settings
+page does not write any.
+
+### A prefix is a single character, but no emoji
+
+**Context:** The settings page accepts exactly one character as prefix and exactly
+one emoji. Most emojis are rejected as a prefix.
+
+**Decision:** The prefix is a single UTF-16 unit, because the suggestion list
+compares single units; most emojis consist of two or more. The emoji can consist
+of any number of units, as long as it is displayed as one character.
+
+**Consequences:** Spaces and the characters `[`, `]` and `|` are rejected as well:
+they end the trigger of the suggestion list or have a meaning in a link.
 
 ### The contributing guide is in the root folder
 

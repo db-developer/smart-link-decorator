@@ -26,9 +26,25 @@ All notable changes to this project will be documented in this file.
 - The files of a release carry an artifact attestation (#9)
 - README: describes how the suggestion list compares names and aliases, and that
   aliases are suggested from the second character on (#20)
+- Settings page: an example link shows how the links of a link type look (#7)
+- Settings page: the colors of the theme can be selected, and text color and
+  background have an opacity (#7)
+
+### Changed
+
+- The settings page shows the link types in a table and edits them in a dialog.
+  It checks a link type before it is saved: prefix, emoji and name are required,
+  and every prefix can be used only once (#7)
+- Colors are stored in a new form. Settings of version 1.1.1 are converted, but
+  older versions of the plugin cannot read the new colors correctly (#7)
+- Texts, settings and messages come from the packages `ts-obsidian-i18n`,
+  `ts-obsidian-plugin`, `ts-obsidian-ui-settings` and `ts-obsidian-log` (#7)
 
 ### Fixed
 
+- Settings that a sync has changed apply at once (#7)
+- An emoji that consists of several parts is no longer cut off in the settings (#7)
+- A failed start and failed saving of the settings are reported in a notice (#7)
 - Links are styled in Live Preview again. An update of Obsidian had changed the
   structure of links, so that the styles applied in the reading view only
 - Links in tables and callouts are styled in notes that are open already when the

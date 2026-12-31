@@ -29,8 +29,10 @@ The plugin does not:
 
 ## Current state
 
-- A list in the settings defines the link types: prefix, emoji, name, colors
-  and underline. The settings page is available in English and German.
+- A table in the settings defines the link types: prefix, emoji, name, colors
+  with their opacity, and underline. Every row shows an example link. A link type
+  is checked before it is saved. The settings page is available in English and
+  German.
 - Links with an alias are styled by their link type in Live Preview and in the
   reading view.
 - The suggestion list offers the notes of a link type while typing. Note names
@@ -67,14 +69,6 @@ Patch releases are not planned: they follow when a bug is fixed.
 
 Settings:
 
-- Check the link types and refuse invalid ones: a link type needs a name
-  without invalid characters, and a prefix belongs to one link type only.
-- Mark required and invalid fields, with a message at the field that says what
-  is wrong.
-- Explain every field with a description or a tooltip; so far, the colors and
-  the underline have none.
-- Make the colors easier to choose: a preview of the link, and the transparency
-  as a setting.
 - Sort and group the link types, and use the list with the keyboard.
 - Show the language in use on the settings page.
 - More styling options for each link type.
@@ -100,8 +94,6 @@ Code:
 
 - More tests
   ([#11](https://github.com/db-developer/smart-link-decorator/issues/11)).
-- Replace own helper functions with shared packages
-  ([#7](https://github.com/db-developer/smart-link-decorator/issues/7)).
 
 ## Feedback
 
