@@ -68,7 +68,7 @@ describe( "Running 02.utils/15.00.parse.test.ts", () => {
       expect(result).toEqual(["", ""]);
     });
 
-    test("trims whitespace around prefix and alias", () => {
+    test("keeps whitespace around prefix and alias", () => {
       const link = "[[  A  |  B  ]]";
       const result = parseWikiLink(link);
       expect(result).toEqual(["  A  ", "  B  "]);

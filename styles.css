@@ -24,17 +24,6 @@
   font-style: italic;
 }
 
-/* links in the editor without the underline of Obsidian */
-.cm-hmd-internal-link.cm-link-alias.no-link-underline > a.cm-underline {
-  text-decoration: none;
-  color: inherit
-}
-
-.cm-hmd-internal-link.cm-link-alias.no-link-underline > a.cm-underline:hover {
-  text-decoration: none;
-  color: inherit
-}
-
 /* the settings page without the card that Obsidian draws under groups of settings */
 .plugin-settings-subtabs-group {
   --setting-items-background: transparent;
