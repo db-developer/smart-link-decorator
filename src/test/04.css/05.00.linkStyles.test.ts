@@ -17,7 +17,8 @@
  */
 import      { generateLinkCss } from "../../lib/css/linkStyles";
 import type { PrefixMapping   } from "../../lib/types/PrefixMapping";
-import      { invalid,
+import      { defined,
+              invalid,
               mapping         } from "../helpers";
 
 /**
@@ -31,7 +32,7 @@ describe("Running 04.css/05.00.linkStyles.test.ts", () => {
   describe("Testing function generateLinkCss", () => {
     test("styles a link type in Live Preview and in the reading view, also under the mouse", () => {
       expect(cssOf({ color: "#ffb347", background: "rgba(255,165,0,0.15)", underline: false })).toBe(`
-.cm-s-obsidian span.cm-hmd-internal-link.cm-link-alias [data-sld-type*="person"] > a.cm-underline, span[data-sld-type*="person"] a.internal-link {
+.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias [data-sld-type*="person"] .cm-underline, span[data-sld-type*="person"] a.internal-link {
   color: #ffb347;
   background-color: rgba(255,165,0,0.15);
   border-radius: 11px;
@@ -39,11 +40,42 @@ describe("Running 04.css/05.00.linkStyles.test.ts", () => {
   padding: 2px 7px 4px 7px;
   text-decoration: none !important;
 }
-.cm-s-obsidian span.cm-hmd-internal-link.cm-link-alias [data-sld-type*="person"] > a.cm-underline:hover, span[data-sld-type*="person"] a.internal-link:hover {
+.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias [data-sld-type*="person"] .cm-underline:hover, span[data-sld-type*="person"] a.internal-link:hover {
   background-color: color-mix(in srgb, rgba(255,165,0,0.15) 70%, white);
   text-decoration: none !important;
 }
 `.trimStart());
+    });
+
+    describe("Testing the selectors with the structure Obsidian builds", () => {
+      const editor  = (link: string): string => `<div class="cm-s-obsidian"><div class="cm-line"><span class="cm-hmd-internal-link cm-link-alias cm-list-1">${link}</span></div></div>`;
+      const matches = (html: string, target: string): boolean[] => {
+        const root = document.createElement("div");
+        root.innerHTML = html;
+        const link = defined(root.querySelector(target), target);
+
+        // jsdom has no mouse, so the rule for a link under it is compared without its state
+        return cssOf({}).split("\n").filter(line => line.endsWith("{")).map(line => link.matches(line.replace(/ \{$/, "").replaceAll(":hover", "")));
+      };
+
+      test.each([
+        ["a link in Live Preview (1.15.1)", '<span data-sld-type="person"><span class="cm-underline">🧑Anna</span></span>'],
+        ["a link to a missing note in Live Preview (1.15.1)", '<span data-sld-type="person"><span class="is-unresolved"><span class="cm-underline">🧑Anna</span></span></span>'],
+        ["a link in Live Preview of older versions", '<span data-sld-type="person"><a class="cm-underline">🧑Anna</a></span>']
+      ])("styles %s", (_name, link) => {
+        expect(matches(editor(link), ".cm-underline")).toEqual([true, true]);
+      });
+
+      test("styles a link in the reading view", () => {
+        expect(matches('<p><span data-sld-type="person"><a class="internal-link">🧑Anna</a></span></p>', "a")).toEqual([true, true]);
+      });
+
+      test.each([
+        ["of another link type", editor('<span data-sld-type="location"><span class="cm-underline">📌Rom</span></span>')],
+        ["without a link type", editor('<span class="cm-underline">Anna</span>')]
+      ])("leaves a link %s as it is", (_name, html) => {
+        expect(matches(html, ".cm-underline")).toEqual([false, false]);
+      });
     });
 
     test("underlines the links of a link type", () => {

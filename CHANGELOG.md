@@ -29,6 +29,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Links are styled in Live Preview again. An update of Obsidian had changed the
+  structure of links, so that the styles applied in the reading view only
 - The styles of the links disappear when the plugin is disabled (#8)
 - A link type whose name contains quotes or other special characters no longer
   breaks the styles of the other link types (#8)

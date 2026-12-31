@@ -23,7 +23,9 @@ import      { cssColor,
 
 /**
  *  Returns the selector for the links of a link type, in Live Preview and in the
- *  reading view.
+ *  reading view. In Live Preview, it names no element and no direct parent: Obsidian
+ *  has changed the link from `<a>` to `<span>`, and puts another element around a link
+ *  to a missing note.
  *
  *  @param linkType - The name of the link type.
  *  @param state - What follows the link in the selector, e.g. `:hover`.
@@ -35,7 +37,7 @@ import      { cssColor,
 function selectorOf(linkType: string, state = ""): string {
   const type = `[data-sld-type*=${cssString(linkType)}]`;
 
-  return `.cm-s-obsidian span.cm-hmd-internal-link.cm-link-alias ${type} > a.cm-underline${state}, span${type} a.internal-link${state}`;
+  return `.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias ${type} .cm-underline${state}, span${type} a.internal-link${state}`;
 }
 
 /**
