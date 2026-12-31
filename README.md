@@ -1,6 +1,6 @@
-[BOTTOM](#dynamic-link-type-based-suggestion-lists) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE) [ROADMAP](ROADMAP.md)
-
 # Smart Link Decorator
+
+[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md)
 
 The **Smart Link Decorator** plugin makes internal Obsidian links that use aliases more intelligent by automatically enriching them with relevant additional information.
 
@@ -11,13 +11,13 @@ The **Smart Link Decorator** plugin makes internal Obsidian links that use alias
 - The plugin improves orientation and readability in complex note networks.
 - In addition, the plugin provides type-dependent selection lists that support the context-aware creation of internal links.
 
-| Before                                                | After                                                |
-|-------------------------------------------------------|------------------------------------------------------|
-| <img src="docs/images/readme.before.png" width="400"> | <img src="docs/images/readme.after.png" width="400"> |
+| Before | After |
+| --- | --- |
+| ![Links in a note without the plugin](docs/images/readme.before.png) | ![The same links, styled by their link type](docs/images/readme.after.png) |
 
 ## Settings
 
-<img src="docs/images/settings.png" width="400">
+![The settings: a table with one row for every link type](docs/images/settings.png)
 
 The settings consist of an extendable list of configurations used to define and control how internal Obsidian links with aliases are handled.
 
@@ -40,6 +40,7 @@ A unique identifier with the following purposes:
 - It is used to restrict internal link selection lists to notes that match this link type.
 
 A note matches a link type if **either**:
+
 - the identifier is present in the note’s frontmatter `tags`, or
 - the note has a frontmatter property named `is[LinkType]` set to `true`.
 
@@ -55,7 +56,7 @@ Specifies whether a text underline (`text-decoration`) is applied to internal Ob
 **Delete**  
 Removes this link type from the settings.
 
-### Dynamic, Link-Type–Based Suggestion Lists
+### Dynamic, Link-Type-Based Suggestion Lists
 
 While editing a note, Smart Link Decorator enhances the creation of internal links by providing link-type–aware suggestion lists directly in the editor.
 
@@ -63,11 +64,17 @@ When typing `@<prefix><characters>`, the editor automatically opens a suggestion
 
 A note appears in the suggestion list of one or more link types only, if it is explicitly associated with the corresponding link type in its frontmatter. This association can be defined in one of the following ways:
 
-- by adding the link type identifier (including the trigger character) to the note’s frontmatter `tags`, or
+- by adding the link type identifier to the note’s frontmatter `tags`, without `@` and the prefix, e.g. `person`, or
 - by defining a frontmatter property named `is[LinkType]` and setting it to `true`.
 
 Notes that do not meet these conditions are excluded from the suggestion list, keeping link creation focused and reducing noise in the editor.
 
-<img src="docs/images/suggester.png" width="400">
+![The suggestion list with notes of one link type](docs/images/suggester.png)
 
-[TOP](#smart-link-decorator) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE) [ROADMAP](ROADMAP.md)
+## Contributing
+
+Contributions are welcome! Please read the
+[contributing guidelines](CONTRIBUTING.md) or open an issue on
+[GitHub](https://github.com/db-developer/smart-link-decorator/issues).
+
+[\[TOP\]](#smart-link-decorator) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](ROADMAP.md)
