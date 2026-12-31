@@ -8,7 +8,7 @@ describe( "Running 02.utils/20.00.timeout.test.ts", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
-  
+
   /**
    * Testing function debounce
    */
@@ -66,5 +66,5 @@ describe( "Running 02.utils/20.00.timeout.test.ts", () => {
 
       expect(fn).toHaveBeenCalledTimes(2);
     });
-  });  
+  });
 });

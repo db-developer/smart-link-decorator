@@ -1,3 +1,7 @@
 {
-  "typescript.tsserver.project": ".config/tsconfig.json"
+  "typescript.tsserver.project": ".config/tsc/tsconfig.json",
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "editor.formatOnSave": false,
+  "eslint.useFlatConfig": true,
+  "eslint.options": { "overrideConfigFile": ".config/eslint/eslint.config.mjs" }
 }

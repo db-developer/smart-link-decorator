@@ -1,4 +1,4 @@
-import { I18N_KEYS } from "../../lib/i18n/keys"
+import { I18N_KEYS } from "../../lib/i18n/keys";
 
 describe( "Running 01.i18n/10.00.keys.test.ts", () => {
   describe("Testing I18N_KEYS", () => {

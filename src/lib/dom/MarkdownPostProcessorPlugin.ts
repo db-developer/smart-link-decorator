@@ -1,5 +1,6 @@
 import { MarkdownPostProcessorContext } from "obsidian";
-import { MarkdownPostProcessor        } from "./MarkdownPostProcessor"
+import { MarkdownPostProcessor        } from "./MarkdownPostProcessor";
+import { SmartLinkSettings            } from "../settings/SmartLinkSettings";
 
 /**
  * Abstract base class for MarkdownPostProcessor plugins.
@@ -7,7 +8,7 @@ import { MarkdownPostProcessor        } from "./MarkdownPostProcessor"
  */
 export abstract class MarkdownPostProcessorPlugin {
   // Private member for Obsidian Plugin settings
-  private _settings!: unknown;
+  private _settings!: SmartLinkSettings;
 
   // Private members for DOM element and context
   private _el!: HTMLElement;
@@ -29,7 +30,7 @@ export abstract class MarkdownPostProcessorPlugin {
   /**
    * Protected getter for obsidian settings
    */
-  protected get settings(): unknown {
+  protected get settings(): SmartLinkSettings {
     return this._settings;
   }
 
@@ -57,7 +58,7 @@ export abstract class MarkdownPostProcessorPlugin {
     };
   }
 
-  public static init(ProcessorPluginClass: new () => MarkdownPostProcessorPlugin, settings: unknown): MarkdownPostProcessorPlugin {
+  public static init(ProcessorPluginClass: new () => MarkdownPostProcessorPlugin, settings: SmartLinkSettings): MarkdownPostProcessorPlugin {
     const  instance = new ProcessorPluginClass();
            instance._settings = settings;
     return instance;

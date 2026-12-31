@@ -1,15 +1,16 @@
-import { MarkdownPostProcessorContext } from 'obsidian';
+import { MarkdownPostProcessorContext } from "obsidian";
+import { SmartLinkSettings            } from "../settings/SmartLinkSettings";
 
 /**
  * Interface for a MarkdownPostProcessor.
- * Specifies that implementors must provide a hook method 
+ * Specifies that implementors must provide a hook method
  * onPostProcess that is called during processing.
  */
 export interface MarkdownPostProcessor {
   /**
    * Obsidian plugin settings
    */
-  settings: unknown;
+  settings: SmartLinkSettings;
   /**
    * Hook method invoked by the Markdown rendering pipeline.
    *

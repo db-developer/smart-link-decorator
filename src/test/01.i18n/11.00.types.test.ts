@@ -1,5 +1,5 @@
-import { I18N_KEYS    } from "../../lib/i18n/keys";
-import type { I18NKey } from "../../lib/i18n/types";
+import      { I18N_KEYS } from "../../lib/i18n/keys";
+import type { I18NKey   } from "../../lib/i18n/types";
 
 describe("Running 01.i18n/11.00.types.test.ts", () => {
   describe("Testing I18NKey", () => {

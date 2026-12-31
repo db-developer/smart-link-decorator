@@ -19,7 +19,7 @@ describe("Running 01.i18n/05.01.resources.test.ts", () => {
   });
 
   test("RESOURCES values are of type I18NResource", () => {
-    Object.entries(RESOURCES).forEach(([lang, resource]) => {
+    Object.values(RESOURCES).forEach(resource => {
       // Typensicherheit
       expect(resource).toBeDefined();
       // Laufzeitprüfung

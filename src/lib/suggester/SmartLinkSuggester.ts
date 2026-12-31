@@ -1,34 +1,33 @@
-import { App,
-         CachedMetadata,
-         Editor,
-         EditorPosition,
-         EditorSuggest,
-         EditorSuggestContext,
-         EditorSuggestTriggerInfo,
-         TFile                     } from "obsidian";
-import { SmartLinkSuggestion       } from "./SmartLinkSuggestion"
-
-import type SmartLinkDecorator       from "../main";
-import type { PrefixMapping        } from "../types/PrefixMapping";
+import      { App,
+              CachedMetadata,
+              Editor,
+              EditorPosition,
+              EditorSuggest,
+              EditorSuggestContext,
+              EditorSuggestTriggerInfo,
+              TFile               } from "obsidian";
+import      { SmartLinkSuggestion } from "./SmartLinkSuggestion";
+import type   SmartLinkDecorator    from "../main";
+import type { PrefixMapping       } from "../types/PrefixMapping";
 
 /**
  * Provides editor-based suggestions for SmartLink triggers.
- * 
+ *
  * Extends Obsidian's EditorSuggest to offer a list of files based
  * on the prefix mappings defined in the plugin settings.
  */
 export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
-  // Reference to the main plugin instance, providing access to 
-  // settings, vault, and core plugin functionality needed by 
+  // Reference to the main plugin instance, providing access to
+  // settings, vault, and core plugin functionality needed by
   // the SmartLinkSuggester.
   private plugin: SmartLinkDecorator;
 
-  // Character that starts all triggers; used to detect the 
+  // Character that starts all triggers; used to detect the
   // beginning of a SmartLink trigger.
   private static readonly TRIGGER_START = "@";
 
   // Matches alphanumeric characters and common trigger-related symbols: _, -, >
-  private static readonly TRIGGER_QUERY_REGEX = /^[\w\-\_>]+/;
+  private static readonly TRIGGER_QUERY_REGEX = /^[\w\-_>]+/;
 
   /**
    * Creates a new SmartLinkSuggester instance.
@@ -109,9 +108,10 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const match = beforeCursor.match(/(^|\s)(@+)([^\s]*)$/);
     if (!match) return null;
 
-    const triggerStart = match.index! + match[1].length;
-    const atSequence   = match[2];           // "@@@"
-    const queryPart    = match[3];           // "foo@bar"
+    // a match has an index and all three groups, an empty one at least
+    const triggerStart = match.index! + match[1]!.length;
+    const atSequence   = match[2]!;          // "@@@"
+    const queryPart    = match[3]!;          // "foo@bar"
 
     // Prefix = first char AFTER the first '@'
     const prefix = (atSequence + queryPart).charAt(1);
@@ -139,10 +139,11 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     // strip leading '#' from inline tags!
     const inlineTags = cache.tags?.map(t => t.tag.replace(/^#/, "")) ?? [];
     // frontmatter tags don't use a leading '#'
-    const fmTags     = cache.frontmatter?.tags;
+    const fmTags: unknown   = cache.frontmatter?.tags;
     // make some tag smoothie...
-    const tags       = [ ...inlineTags, ...(Array.isArray(fmTags) ? fmTags : fmTags ? [fmTags] : [])];
-    
+    const fmList: unknown[] = Array.isArray(fmTags) ? fmTags : fmTags ? [fmTags] : [];
+    const tags              = [ ...inlineTags, ...fmList ];
+
     return tags.includes(original) || tags.includes(normalized);
   }
 
@@ -253,11 +254,11 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * @returns The first alias that contains the query string, or null if no match
    *          is found.
    */
-  private getAliasListFirstMatch(aliases: any, query: string): string | null {
+  private getAliasListFirstMatch(aliases: unknown, query: string): string | null {
     if (!aliases) return null;
 
     // Normalize aliases into an array of strings
-    const aliasList = Array.isArray(aliases) ? aliases : [aliases];
+    const aliasList: unknown[] = Array.isArray(aliases) ? aliases : [aliases];
 
     for (const alias of aliasList) {
       if (typeof alias === "string" && alias.toLowerCase().includes(query)) {
@@ -282,7 +283,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * @returns The matching alias string, or null if no alias matches the query.
    */
   private findMatchingAlias(cache: CachedMetadata, query: string): string | null {
-    const aliases = cache.frontmatter?.aliases;
+    const aliases: unknown = cache.frontmatter?.aliases;
     if (!aliases) return null;
 
     // Remove the trigger prefix (e.g. "@") from the query
@@ -304,7 +305,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * @param query - The raw query string from the EditorSuggestContext, including
    *                the trigger prefix.
    * @returns `true` if at least one alias matches the query; otherwise `false`.
-   */  
+   */
   private hasMatchingAlias(cache: CachedMetadata, query: string): boolean {
     return this.findMatchingAlias(cache, query) ? true : false;
   }
@@ -360,7 +361,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
 
       // Alphabetical tie-breaker
       return a.displayName.localeCompare(b.displayName);
-    });    
+    });
   }
 
   /**
@@ -400,7 +401,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const suggestions: SmartLinkSuggestion[] = [];
 
     // Remove the trigger character '@' (first character of the query)
-    const query = context.query.startsWith(SmartLinkSuggester.TRIGGER_START) ? 
+    const query = context.query.startsWith(SmartLinkSuggester.TRIGGER_START) ?
                     context.query.slice(1) : context.query;
 
     for (const file of this.app.vault.getMarkdownFiles()) {
@@ -454,7 +455,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *
    * @param suggestion - The SmartLinkSuggestion object to render.
    * @param el - The HTML element provided by Obsidian to append content to.
-   */  
+   */
   public renderSuggestion(suggestion: SmartLinkSuggestion, el: HTMLElement): void {
     el.addClass("smartlink-suggestion");
 
@@ -487,9 +488,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * action.
    *
    * @param suggestion - The SmartLinkSuggestion object selected by the user.
-   * @param evt - The mouse or keyboard event that triggered the selection.
    */
-  selectSuggestion(suggestion: SmartLinkSuggestion, evt: MouseEvent | KeyboardEvent): void {
+  selectSuggestion(suggestion: SmartLinkSuggestion): void {
     const context = this.context;
     if (!context) return;
 
@@ -516,7 +516,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     }
 
     return this.findMappingByPrefix(char) !== null;
-  }  
+  }
   /**
    * Finds a PrefixMapping in the plugin's settings that matches the given prefix.
    *
@@ -563,7 +563,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *
    * @param context - Editor suggest context at the cursor position.
    * @returns The matching PrefixMapping, or null if none is found.
-   */  
+   */
   private getMappingFromContext(context: EditorSuggestContext): PrefixMapping | null {
     const prefix = this.getQueryPrefix(context);
     if (!prefix) return null;

@@ -1,5 +1,4 @@
-import { EditorView,
-         ViewPlugin,
+import { ViewPlugin,
          ViewUpdate        } from "@codemirror/view";
 import { SLD_SettingsFacet } from "./SettingsFacet";
 
@@ -25,10 +24,6 @@ import { SLD_SettingsFacet } from "./SettingsFacet";
  */
 export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
   class {
-    constructor(view: EditorView) {
-      // const mappings = view.state.facet(SLD_SettingsFacet);
-    }
-
     /**
      * Main update hook of the ViewPlugin.
      *
@@ -226,7 +221,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       if (!text.endsWith("]]")) return null;
 
       // Reject nested or malformed wikilinks by disallowing additional
-      // opening delimiters inside the candidate link text.      
+      // opening delimiters inside the candidate link text.
       if (text.indexOf("[[", 2) !== -1) return null;
 
       // Return the absolute document range and the raw wikilink text.

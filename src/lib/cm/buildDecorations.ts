@@ -1,12 +1,11 @@
-import { RangeSetBuilder   } from "@codemirror/state";
-import {
-         Decoration,
+import { RangeSetBuilder } from "@codemirror/state";
+import { Decoration,
          DecorationSet,
-         EditorView        } from "@codemirror/view";
-import { syntaxTree        } from "@codemirror/language";
-import { TreeCursor        } from "@lezer/common";
-import { PrefixMapping     } from "../types/PrefixMapping";
-import { parseWikiLink     } from "../utils/parse";
+         EditorView      } from "@codemirror/view";
+import { syntaxTree      } from "@codemirror/language";
+import { TreeCursor      } from "@lezer/common";
+import { PrefixMapping   } from "../types/PrefixMapping";
+import { parseWikiLink   } from "../utils/parse";
 
 // Required by parameter `spec` of function decorate()
 type MarkDecorationSpec = Parameters<typeof Decoration.mark>[0];
@@ -184,7 +183,7 @@ export function onMatchContinue(
   next: (cursor: TreeCursor) => TreeCursor | null
 ): TreeCursor | null {
   // Step 1: extract fragments
-  const fragments = getFragments(cursor)
+  const fragments = getFragments(cursor);
 
   // Step 2: pass fragments to matcher
   if (!match(fragments)) return null;
@@ -229,16 +228,16 @@ export function onMatchContinue(
  */
 export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
   const probe = cursor.node.cursor(); // independent clone
-  
-  return onMatchContinue(probe, (fragments) => {return isFLinkStart(fragments)}, (cursor)=> {
+
+  return onMatchContinue(probe, (fragments) => {return isFLinkStart(fragments);}, (cursor)=> {
     if (!cursor.nextSibling()) return null;
-    else return onMatchContinue( cursor, (fragments) => {return isInternalLinkWithAlias(fragments)}, (cursor)=> {
+    else return onMatchContinue( cursor, (fragments) => {return isInternalLinkWithAlias(fragments);}, (cursor)=> {
       if (!cursor.nextSibling()) return null;
-      else return onMatchContinue( cursor, (fragments) => {return isInternalLinksPipe(fragments)}, (cursor)=> {
+      else return onMatchContinue( cursor, (fragments) => {return isInternalLinksPipe(fragments);}, (cursor)=> {
         if (!cursor.nextSibling()) return null;
-        else return onMatchContinue( cursor, (fragments) => {return isInternalLinksAlias(fragments)}, (cursor)=> {
+        else return onMatchContinue( cursor, (fragments) => {return isInternalLinksAlias(fragments);}, (cursor)=> {
           if (!cursor.nextSibling()) return null;
-          else return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments)}, (cursor)=> {
+          else return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
             return cursor.node.cursor(); // independant clone
           });
         });
@@ -293,8 +292,8 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
 export function decorate(builder: RangeSetBuilder<Decoration>, settings: PrefixMapping[], spec: MarkDecorationSpec, alias: string, startFrom: number, endTo: number) {
   for (const setting of settings) {
     if (alias.startsWith(setting.prefix) || alias.startsWith(setting.emoji)) {
-        const attributes = {"data-sld-type": setting.linkType}
-        const newspec    = {...spec, attributes: { ...spec.attributes || {}, ...attributes }}
+        const attributes = {"data-sld-type": setting.linkType};
+        const newspec    = {...spec, attributes: { ...spec.attributes || {}, ...attributes }};
         const decoration = Decoration.mark( newspec );
         return builder.add(startFrom, endTo, decoration);
     }
@@ -336,7 +335,7 @@ export function findWikiLinks(view: EditorView, cursor: TreeCursor,
   /**
    * Internal recursive function to traverse the syntax tree.
    * @param {TreeCursor} cursor - The current cursor position in the tree.
-   */  
+   */
   const traverse = (cursor: TreeCursor) => {
     do {
       // Check if the current node points to a wiki link ("[[prefix|alias]]")

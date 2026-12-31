@@ -16,7 +16,7 @@
  * @param delay - Time in milliseconds to wait after the last call
  * @returns A new function that applies the debouncing logic
  */
-export function debounce<T extends (...args: any[]) => void>(
+export function debounce<T extends (...args: unknown[]) => void>(
   fn: T,
   delay: number
 ) {

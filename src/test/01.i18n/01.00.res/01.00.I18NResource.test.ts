@@ -1,5 +1,4 @@
-import { I18N_KEYS         } from "../../../lib/i18n/keys";
-
+import      { I18N_KEYS    } from "../../../lib/i18n/keys";
 import type { I18NKey      } from "../../../lib/i18n/types";
 import type { I18NResource } from "../../../lib/i18n/res/I18NResource";
 
@@ -39,17 +38,17 @@ describe("Running 01.i18n/04.00.resource-types.test.ts", () => {
     });
 
     test("I18NResource does not allow additional keys", () => {
-      // @ts-expect-error – additional keys are not allowed
       const invalid: I18NResource = {
         [I18N_KEYS.SETTINGS_HEADER]: "Settings",
+        // @ts-expect-error: additional keys are not allowed
         foo: "bar",
       };
       void invalid;
     });
 
     test("I18NResource values must be strings", () => {
-      // @ts-expect-error – values must be strings
       const invalid: I18NResource = {
+        // @ts-expect-error: values must be strings
         [I18N_KEYS.SETTINGS_HEADER]: 123,
       };
       void invalid;

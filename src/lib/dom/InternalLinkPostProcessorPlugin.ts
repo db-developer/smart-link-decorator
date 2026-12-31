@@ -1,13 +1,12 @@
-import { MarkdownPostProcessorContext } from "obsidian";
-import { MarkdownPostProcessorPlugin  } from "./MarkdownPostProcessorPlugin";
-import { SmartLinkSettings            } from "../settings/SmartLinkSettings";
+import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
+import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
 
 /**
  * Factory-based export of the InternalLinkPostProcessorPlugin.
  *
  * This plugin is used by Obsidian as a MarkdownPostProcessor.
  * It encapsulates all logic for internal links that start with certain emoji prefixes.
- * 
+ *
  * How it works:
  * 1. `MarkdownPostProcessorPlugin.fromClass` creates an anonymous subclass of the
  *    abstract base plugin class `MarkdownPostProcessorPlugin`.
@@ -33,9 +32,9 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
   class {
     private _settings!: SmartLinkSettings;
 
-    // Setter for plugin settings, converting from unknown to SmartLinkSettings
-    public set settings(settings: unknown) {
-      this._settings = settings as SmartLinkSettings;
+    // Setter for plugin settings
+    public set settings(settings: SmartLinkSettings) {
+      this._settings = settings;
     }
 
     // Getter for plugin settings
@@ -101,6 +100,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
       const TYPE: string = "data-sld-type";
       const span = node.span;
       const mapping = this.settings.mappings[node.index];
+      if (!mapping) return node;
 
       const value = span.getAttribute(TYPE);
       // Set or update the attribute only if it differs from the current linkType
@@ -108,7 +108,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
         span.setAttribute(TYPE, mapping.linkType);
       }
       return node;
-    }    
+    }
 
     /**
      * Ensures that the link is wrapped in a <span>.
@@ -136,7 +136,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
 
         parentSpan = span;
       }
-      const item = { el: node.el, span: parentSpan as HTMLSpanElement, index: node.index };
+      const item = { el: node.el, span: parentSpan, index: node.index };
       // Set or update the data-sld-type attribute
       return this.setDataSldType(item);
     }
@@ -149,7 +149,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
      * - wraps links in <span> if needed
      * - sets/updates data-sld-type attribute
      */
-    public onPostProcess(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+    public onPostProcess(el: HTMLElement): void {
       const emojis: string[] = this.getKnownPrefixes();
       const links: { el: HTMLAnchorElement; index: number }[] = this.filterLinks(
         Array.from(this.getAllInternalLinks(el)),
