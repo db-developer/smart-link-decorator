@@ -1,0 +1,101 @@
+/**
+ *  src/test/06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts: ts-notes-smart-link-decorator
+ *
+ *  Links in the reading view get the link type of their emoji.
+ *
+ *//*
+ *  Issues:
+ *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+import type { MarkdownPostProcessorContext    } from "obsidian";
+import      { InternalLinkPostProcessorPlugin } from "../../lib/dom/InternalLinkPostProcessorPlugin";
+import      { MarkdownPostProcessorPlugin     } from "../../lib/dom/MarkdownPostProcessorPlugin";
+import type { SmartLinkSettings               } from "../../lib/settings/SmartLinkSettings";
+import      { invalid,
+              mapping                         } from "../helpers";
+
+const SETTINGS: SmartLinkSettings = { mappings: [mapping("@", "🧑", "person"), mapping(">", "📌", "location")], loaded: true };
+
+/**
+ * Processes a rendered block and returns it.
+ */
+function process(block: HTMLElement, settings = SETTINGS): HTMLElement {
+  MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, settings)
+    .postProcess(block, invalid<MarkdownPostProcessorContext>({}));
+  return block;
+}
+
+/**
+ * Returns a rendered block with the given content.
+ */
+function createBlock(html: string): HTMLElement {
+  const block = document.createElement("div");
+  block.innerHTML = html;
+  return block;
+}
+
+describe("Running 06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts", () => {
+  describe("Testing InternalLinkPostProcessorPlugin", () => {
+    test("wraps every link that starts with an emoji of the settings", () => {
+      const block = process(createBlock('<p>a <a class="internal-link">🧑Anna</a> b <a class="internal-link">📌 Berlin</a></p>'));
+
+      expect(block.innerHTML).toBe(
+        '<p>a <span data-sld-type="person"><a class="internal-link">🧑Anna</a></span> b ' +
+        '<span data-sld-type="location"><a class="internal-link">📌 Berlin</a></span></p>'
+      );
+    });
+
+    test("ignores spaces and zero-width characters in front of the emoji", () => {
+      const block = process(createBlock('<a class="internal-link"> \u200B🧑Anna</a>'));
+
+      expect(block.querySelector("span")?.getAttribute("data-sld-type")).toBe("person");
+    });
+
+    test("uses a span that surrounds the link already", () => {
+      const block = process(createBlock('<span class="own"><a class="internal-link">🧑Anna</a></span>'));
+
+      expect(block.innerHTML).toBe('<span class="own" data-sld-type="person"><a class="internal-link">🧑Anna</a></span>');
+    });
+
+    test("changes nothing if a block is processed again", () => {
+      const block = process(createBlock('<a class="internal-link">🧑Anna</a>'));
+      const once  = block.innerHTML;
+
+      expect(process(block).innerHTML).toBe(once);
+    });
+
+    test("updates the link type if the settings have changed", () => {
+      const block = process(createBlock('<a class="internal-link">🧑Anna</a>'));
+      process(block, { mappings: [mapping("@", "🧑", "friend")], loaded: true });
+
+      expect(block.innerHTML).toBe('<span data-sld-type="friend"><a class="internal-link">🧑Anna</a></span>');
+    });
+
+    test.each([
+      ["a link without an emoji", '<a class="internal-link">Anna</a>'],
+      ["a link with the emoji at the end", '<a class="internal-link">Anna 🧑</a>'],
+      ["a link without a text", '<a class="internal-link"></a>'],
+      ["an external link", '<a class="external-link">🧑Anna</a>'],
+      ["a block without links", "<p>🧑Anna</p>"]
+    ])("changes nothing for %s", (_name, html) => {
+      expect(process(createBlock(html)).innerHTML).toBe(html);
+    });
+
+    test.each([null, undefined])("changes nothing if the settings are %s", settings => {
+      const html      = '<a class="internal-link">🧑Anna</a>';
+      const block     = createBlock(html);
+      const processor = MarkdownPostProcessorPlugin.init(InternalLinkPostProcessorPlugin, invalid<SmartLinkSettings>(settings));
+      processor.postProcess(block, invalid<MarkdownPostProcessorContext>({}));
+
+      expect(block.innerHTML).toBe(html);
+    });
+  });
+});

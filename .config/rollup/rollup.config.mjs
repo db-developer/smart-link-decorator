@@ -48,7 +48,7 @@ export default {
       mangle: false,   // obsidian demands not to obfuscate code
       format: {
         comments: false,
-        beautify: true   // sorgt für ordentlich formatierten, mehrzeiligen Code
+        beautify: true   // keeps the code readable, on several lines
       }
     })
   ]

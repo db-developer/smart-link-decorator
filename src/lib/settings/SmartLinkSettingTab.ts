@@ -103,10 +103,10 @@ export class SmartLinkSettingTab extends PluginSettingTab {
 
     containerEl.createEl("h2", { text: i18n(I18N_KEYS.SETTINGS_HEADER)});
 
-    // Scroll-Wrapper
+    // Scroll wrapper
     const gridWrapper = containerEl.createDiv("smartlink-grid-wrapper");
 
-    /* === Sticky Header === */
+    // Sticky header
     const headerRow  = gridWrapper.createDiv("smartlink-grid-header");
 
     const headerGrid = headerRow.createDiv("smartlink-grid");
@@ -120,14 +120,14 @@ export class SmartLinkSettingTab extends PluginSettingTab {
 
     this.plugin.settings.mappings.forEach((mapping: PrefixMapping, index: number) => {
 
-      // Eine Setting-Zeile pro Mapping
+      // One row per mapping
       const setting = new Setting(gridWrapper)
         .setClass("smartlink-grid-row");
 
-      // Grid-Container innerhalb der Setting-Zeile
+      // Grid container inside of the row
       const grid = setting.controlEl.createDiv("smartlink-grid");
 
-      // Präfix
+      // Prefix
       new TextComponent(grid)
         .setPlaceholder(i18n(I18N_KEYS.SETTINGS_CONTROL_PLACEHOLDER_PREFIX))
         .setValue(mapping.prefix ?? "")
@@ -153,7 +153,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
           });
         });
 
-      // Link-Type
+      // Link type
       new TextComponent(grid)
         .setPlaceholder(i18n(I18N_KEYS.SETTINGS_CONTROL_PLACEHOLDER_LINKTYPE))
         .setValue(mapping.linkType ?? "")
@@ -165,7 +165,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
           });
         });
 
-      // Farbe
+      // Text color
       new ColorComponent(grid)
         .setValue(normalizeColorToHex(mapping.color) ?? "#000000")
         .onChange(async val => {
@@ -173,7 +173,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
           await this.save();
         });
 
-      // Hintergrund
+      // Background
       new ColorComponent(grid)
         .setValue(normalizeColorToHex(mapping.background) ?? "#ffffff")
         .onChange(async val => {
@@ -189,7 +189,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
           await this.save();
         });
 
-      // Delete-Button
+      // Delete button
       new ButtonComponent(grid)
         .setIcon("trash")
         .setTooltip(i18n(I18N_KEYS.SETTINGS_CONTROL_TOOLTIP_DELETE))
@@ -200,7 +200,7 @@ export class SmartLinkSettingTab extends PluginSettingTab {
         });
     });
 
-    // Neues Mapping
+    // New mapping
     new Setting(containerEl).addButton(btn =>
       btn
         .setButtonText(i18n(I18N_KEYS.SETTINGS_CONTROL_TEXT_APPEND))

@@ -377,7 +377,7 @@ describe( "Running 02.utils/05.00.color.test.ts", () => {
     });
 
     test("uses hex alpha if provided (4- or 8-digit)", () => {
-      // Mock parseHexByte / hexAlphaToFloat falls nötig
+      // Mock parseHexByte / hexAlphaToFloat
       // z.B. #33669980 → r:51,g:102,b:153,a:0.502
       const spyAlpha = vi.spyOn(ColorUtils, "hexAlphaToFloat").mockReturnValue(0.502);
       const spyParse = vi.spyOn(ColorUtils, "parseHexByte").mockImplementation((s) => parseInt(s,16));

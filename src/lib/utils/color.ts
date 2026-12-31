@@ -71,7 +71,7 @@ export function byteToHex(n: number): string {
  * filterInvalidCharacters('💥⚡a9#') // returns ['f','f','a','9','f']
  */export function filterInvalidCharacters(input: string): string[] {
     return input.toLowerCase().split("")
-                .map(c => (/[0-9a-f]/.test(c) ? c : "f")); // alles außer 0–9a–f/A–F → "f"
+                .map(c => (/[0-9a-f]/.test(c) ? c : "f")); // everything but 0-9, a-f becomes "f"
 }
 
 /**
@@ -124,7 +124,7 @@ export function extractHexComponents(hexColor: string): HexComponents {
     let hex = hexColor.trim().toLowerCase().replace("#", "");
 
     if (hex.length <= 4) {
-        hex = expandShortHex(hex); // rrggbb oder rrg gbbaa
+        hex = expandShortHex(hex); // rrggbb or rrggbbaa
     }
 
     if (hex.length !== 6 && hex.length !== 8) {
@@ -170,8 +170,8 @@ export function hexAlphaToFloat(hexA?: string | null): number {
  * - The `alpha` parameter is optional, defaults to 1, and is used only if the hex color
  *   does not provide an alpha value.
  * - Invalid or missing `alpha` parameter values (e.g., NaN, <0, >1) are clamped to 1.
- * - Der Alpha-Wert wird implizit übergeben um bei Color-Pickern, die keine Alpha-Unterstützung bieten,
- *   zusätzlich einen Alpha-Wert setzen zu können.
+ * - The alpha value is a parameter of its own, because color pickers without support for alpha
+ *   return the color only.
  * - Throws an error if `hexColor` is empty or not provided.
  *
  * @param hexColor  A string representing a hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`).

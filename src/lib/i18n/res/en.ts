@@ -4,14 +4,14 @@ import type { I18NResource } from "./I18NResource";
  * English language resource object for the plugin.
  *
  * This object implements the `I18NResource` type and provides
- * all localized strings for the German language.
+ * all localized strings for the English language.
  *
  * Each property corresponds to a translation key, ensuring
  * type-safe access to all required translations.
  *
  * Example usage:
  * ```ts
- * const title = de["settings.title"];
+ * const title = en["settings.title"];
  * ```
  */
 export const en: I18NResource = {
@@ -26,9 +26,9 @@ export const en: I18NResource = {
   "settings.table.header.underline":       "Underline",
   "settings.table.header.delete":          "Delete",
   "settings.control.placeholder.prefix":   "-",
-  "settings.control.tooltip.prefix":       "Prefix used für this type of link",
+  "settings.control.tooltip.prefix":       "Prefix used for this type of link",
   "settings.control.placeholder.emoji":    "-",
-  "settings.control.tooltip.emoji":        "Emoji used für this type of link",
+  "settings.control.tooltip.emoji":        "Emoji used for this type of link",
   "settings.control.placeholder.linktype": "The type of this link" ,
   "settings.control.tooltip.linktype":     "The type of this link" ,
   "settings.control.tooltip.delete":       "Delete mapping",

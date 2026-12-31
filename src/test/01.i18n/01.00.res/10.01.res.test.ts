@@ -22,9 +22,9 @@ describe("Running 01.i18n/05.01.resources.test.ts", () => {
     Object.values(RESOURCES).forEach(resource => {
       // Typensicherheit
       expect(resource).toBeDefined();
-      // Laufzeitprüfung
+      // check at runtime
       expect(typeof resource).toBe("object");
-      // Alle Keys sollten mindestens 1 Eintrag haben
+      // every key has at least one entry
       expect(Object.keys(resource).length).toBeGreaterThan(0);
     });
   });

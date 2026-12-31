@@ -26,9 +26,6 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   // beginning of a SmartLink trigger.
   private static readonly TRIGGER_START = "@";
 
-  // Matches alphanumeric characters and common trigger-related symbols: _, -, >
-  private static readonly TRIGGER_QUERY_REGEX = /^[\w\-_>]+/;
-
   /**
    * Creates a new SmartLinkSuggester instance.
    *
@@ -38,30 +35,6 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
   constructor(app: App, plugin: SmartLinkDecorator) {
     super(app);
     this.plugin = plugin;
-  }
-
-  /**
-   * Constructs the full query string for the suggestion, including
-   * characters before and after the cursor, starting right after the trigger character.
-   *
-   * This version uses the class static regex to determine valid characters
-   * after the cursor.
-   *
-   * @param line - The full text of the current line.
-   * @param atPos - The position of the trigger character (e.g., '@').
-   * @param cursorCh - The current cursor position within the line.
-   * @returns The complete query string to use in EditorSuggestContext.
-   */
-  private buildQuery(line: string, atPos: number, cursorCh: number): string {
-    // Extract the part before the cursor
-    const beforeCursor = line.slice(atPos + 1, cursorCh);
-
-    // Extract the part after the cursor using the static regex
-    const afterCursorMatch = line.slice(cursorCh).match(SmartLinkSuggester.TRIGGER_QUERY_REGEX);
-    const afterCursor = afterCursorMatch ? afterCursorMatch[0] : "";
-
-    // Combine both parts to form the full query
-    return beforeCursor + afterCursor;
   }
 
   /**
@@ -189,6 +162,11 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *
    * The comparison is performed case-insensitively and matches if the query
    * occurs anywhere within an alias.
+   *
+   * Aliases are suggested from the second character behind the prefix on, on
+   * purpose: {@link findMatchingAlias} removes one more character, so nothing
+   * is left to compare for a single one. {@link getSuggestions} compares the
+   * complete query afterwards.
    *
    * @param cache - The cached metadata of the file.
    * @param str - The query string from the suggestion context.

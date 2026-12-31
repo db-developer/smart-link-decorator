@@ -10,7 +10,7 @@ import { parseWikiLink   } from "../utils/parse";
 // Required by parameter `spec` of function decorate()
 type MarkDecorationSpec = Parameters<typeof Decoration.mark>[0];
 
-// Node-Typen für Obsidian-internen Wiki-Link       => [[prefix|alias]]
+// Node types of an internal link of Obsidian       => [[prefix|alias]]
 // START  = "formatting-link_formatting-link-start" => [[
 // PREFIX = "hmd-internal-link_link-has-alias"      =>  prefix
 // PIPE   = "hmd-internal-link_link-alias-pipe"     => |
@@ -238,7 +238,7 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
         else return onMatchContinue( cursor, (fragments) => {return isInternalLinksAlias(fragments);}, (cursor)=> {
           if (!cursor.nextSibling()) return null;
           else return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
-            return cursor.node.cursor(); // independant clone
+            return cursor.node.cursor(); // independent clone
           });
         });
       });
@@ -278,7 +278,7 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
  *   attributes, etc.
  *
  * @param alias
- *   The alias portion of a wiki link (e.g. `InhaltB` from `[[InhaltA|InhaltB]]`).
+ *   The alias portion of a wiki link (e.g. `PartB` from `[[PartA|PartB]]`).
  *   Matching is performed exclusively against this value.
  *
  * @param startFrom
@@ -385,7 +385,7 @@ export function buildLinkDecorations(view: EditorView, settings: PrefixMapping[]
   const tree = syntaxTree(view.state);
   const cursor = tree.cursor();
 
-  findWikiLinks(view, cursor, (startFrom, endTo, fname, alias) => {
+  findWikiLinks(view, cursor, (startFrom, endTo, _fname, alias) => {
     decorate(builder, settings, {}, alias, startFrom, endTo);
   });
 

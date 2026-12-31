@@ -9,7 +9,7 @@ export { I18N_KEYS } from "./keys";
  *
  * @param key - The translation key to look up. Must be one of the defined I18NKey values.
  * @returns The localized string corresponding to the provided key.
- *          Falls die aktuelle Sprache nicht verfügbar ist, wird die Fallback-Sprache (`FALLBACK_LANGUAGE`) verwendet.
+ *          If the current language is not available, the fallback language (`FALLBACK_LANGUAGE`) is used.
  *
  * @remarks
  * This function reads the current language from `window.localStorage` under the key `"language"`.

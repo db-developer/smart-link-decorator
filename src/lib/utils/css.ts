@@ -45,12 +45,12 @@ export function getDynamicCSS(mapping:PrefixMapping): string {
     padding: 2px 7px 4px 7px;
     text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }
-  /* Editor Hover-Effekt (Live Markdown) for ${mapping.linkType} */
+  /* Editor hover effect (Live Markdown) for ${mapping.linkType} */
   .cm-s-obsidian span.cm-hmd-internal-link.cm-link-alias [data-sld-type*="${mapping.linkType}"] > a.cm-underline:hover {
     ${mapping.background ? `background-color: color-mix(in srgb, ${mapping.background} 70%, white);` : ""}
     text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }
-  /* --- Preview (gerendert) for ${mapping.linkType} --- */
+  /* --- Preview (rendered) for ${mapping.linkType} --- */
   span[data-sld-type*="${mapping.linkType}"] a.internal-link {
     ${mapping.color ? `color: ${mapping.color};` : ""}
     ${mapping.background ? `background-color: ${mapping.background};` : ""}
@@ -59,11 +59,11 @@ export function getDynamicCSS(mapping:PrefixMapping): string {
     padding: 2px 7px 4px 7px;
     text-decoration: ${mapping.underline ? "underline" : "none"} !important;
   }
-  /* Preview Hover-Effekt (gerendert) for ${mapping.linkType} */
+  /* Preview hover effect (rendered) for ${mapping.linkType} */
   span[data-sld-type*="${mapping.linkType}"] a.internal-link:hover {
     ${mapping.background ? `background-color: color-mix(in srgb, ${mapping.background} 70%, white);` : ""}
     text-decoration: ${mapping.underline ? "underline" : "none"} !important;
-  }`.replace(/^\s*$/gm, ""); // leere Zeilen entfernen
+  }`.replace(/^\s*$/gm, ""); // remove empty lines
 }
 
 /**
@@ -73,7 +73,7 @@ export function getDynamicCSS(mapping:PrefixMapping): string {
 export function getSettingsTabCSS(): string {
   return `
     /* ===============================
-      CSS Variablen für Spalten & Zeilen
+      CSS variables for columns & rows
       =============================== */
     :root {
       --smartlink-header-row-height: 30px;
@@ -90,17 +90,17 @@ export function getSettingsTabCSS(): string {
     }
 
     /* ===============================
-      Scroll-Wrapper mit fixer Höhe
+      Scroll wrapper with a fixed height
       =============================== */
     .smartlink-grid-wrapper {
       height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
       min-height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
       max-height: calc(var(--smartlink-row-height) * var(--smartlink-max-rows));
 
-      overflow: auto; /* vertikal + horizontal */
+      overflow: auto; /* vertical + horizontal */
       border: 1px solid var(--background-modifier-border);
       border-radius: 6px;
-      padding: 0 4px 4px 4px; /* oben 0, verhindert Spalt */
+      padding: 0 4px 4px 4px; /* 0 at the top, prevents a gap */
       box-sizing: border-box;
     }
 
@@ -114,7 +114,7 @@ export function getSettingsTabCSS(): string {
 
       background-color: var(--background-primary);
       border-bottom: 1px solid var(--background-modifier-border);
-      padding-left: calc(var(--size-4-3) + var(--size-4-3)); /* Obsidian spacing token + zusätzliches Padding*/
+      padding-left: calc(var(--size-4-3) + var(--size-4-3)); /* Obsidian spacing token + additional padding */
       box-sizing: border-box;
       display: flex;
       align-items: center;
@@ -131,7 +131,7 @@ export function getSettingsTabCSS(): string {
     }
 
     /* ===============================
-      Grid für Header & Controls
+      Grid for header & controls
       =============================== */
     .smartlink-grid,
     .smartlink-grid-header .smartlink-grid {
@@ -151,7 +151,7 @@ export function getSettingsTabCSS(): string {
     }
 
     /* ===============================
-      Controls pro Zeile
+      Controls per row
       =============================== */
     .smartlink-grid-row {
       min-height: var(--smartlink-row-height);
@@ -169,7 +169,7 @@ export function getSettingsTabCSS(): string {
       box-sizing: border-box;
     }
 
-    /* Text-Input */
+    /* Text input */
     .smartlink-grid-row input[type="text"] {
       width: 100%;
       min-width: 0;
@@ -196,7 +196,7 @@ export function getSettingsTabCSS(): string {
       margin: 0 !important;
     }
 
-    /* Hover für Zeilen */
+    /* Hover for rows */
     .smartlink-grid-row:hover {
       background-color: var(--background-modifier-hover);
     }
