@@ -30,7 +30,7 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [2.0.1] - \<date\>
+## [2.0.1] - 2026-12-31
 
 ### Added
 
