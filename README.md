@@ -84,6 +84,8 @@ Notes that do not meet these conditions are excluded from the suggestion list, k
 - [Roadmap](docs/roadmap.md): goal, planned releases, known limits and ideas
 - [Grunt tasks](docs/grunt.md): how to test, build and deploy the plugin from its
   sources
+- [Obsidian vault](docs/obsidian.md): why this repository is a vault, and which
+  plugins it contains
 - [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a
   change
 - [AI report](AI.md): about AI-assisted development in this repository
