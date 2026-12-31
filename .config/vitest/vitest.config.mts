@@ -25,7 +25,8 @@ export default defineConfig({
       provider: "v8",
       reportsDirectory: path.resolve(projectRoot, "build/coverage"),
       // every file of the plugin, also those no test loads
-      include: ["src/lib/**/*.ts"]
+      include: ["src/lib/**/*.ts"],
+      thresholds: { lines: 100, statements: 100, functions: 100, branches: 100 }
     },
   },
   resolve: {
