@@ -90,11 +90,6 @@ Performance and stability:
   open.
 - Avoid conflicts with themes and with other plugins that style or change links.
 
-Code:
-
-- More tests
-  ([#11](https://github.com/db-developer/smart-link-decorator/issues/11)).
-
 ## Feedback
 
 Do you feel this page is missing essential information? Found a typo?
