@@ -30,6 +30,18 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [2.0.1] - \<date\>
+
+### Added
+
+- README: says what the plugin reads in the vault, and that it makes no network
+  requests (#48)
+
+### Changed
+
+- The code follows the recommendations of the review of the Obsidian directory. Links
+  look the same as before (#48)
+
 ## [2.0.0] - 2026-12-31
 
 ### Added

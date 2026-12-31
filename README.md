@@ -200,6 +200,10 @@ To avoid misunderstandings, this plugin intentionally does **not**:
 If you disable the plugin, the colors disappear. The emojis are part of your notes
 and stay.
 
+**Access to your vault:** The suggestion list goes through all notes to find those of
+a link type. It reads their names, aliases, tags and properties from the cache of
+Obsidian, not their text. The plugin makes no network requests.
+
 ## Documentation & Resources
 
 - [Changelog](CHANGELOG.md): version history and release notes

@@ -15,6 +15,7 @@
  *  - #28 Add file headers and doc comments to all source files
  *  - #41 Links with brackets or a second "|" in the alias are not styled in Live Preview
  *  - #43 Links whose target contains a tag or "*" are not styled in Live Preview
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -29,7 +30,6 @@ import { Decoration,
          DecorationSet,
          EditorView      } from "@codemirror/view";
 import { syntaxTree      } from "@codemirror/language";
-import { TreeCursor      } from "@lezer/common";
 import { PrefixMapping   } from "../types/PrefixMapping";
 import { startsWithMark,
          toVisibleText   } from "../utils/match";
@@ -37,6 +37,12 @@ import { parseWikiLink   } from "../utils/parse";
 
 // What `Decoration.mark` takes: the class and the attributes of a decoration.
 type MarkDecorationSpec = Parameters<typeof Decoration.mark>[0];
+
+// The cursor of a syntax tree. Its own package is no dependency of the plugin.
+type TreeCursor = ReturnType<ReturnType<typeof syntaxTree>["cursor"]>;
+
+// Goes around an alias with several parts; `styles.css` lets them look like one link.
+const PARTS = Decoration.mark({ class: "smartlink-parts" });
 
 /*
  *  Obsidian splits a link with an alias, [[target|alias]], into five nodes. The name of
@@ -347,6 +353,33 @@ export function buildLinkDecorations(view: EditorView, settings: PrefixMapping[]
 
   findWikiLinks(view, cursor, (startFrom, endTo, _fname, alias) => {
     decorate(builder, settings, {}, alias, startFrom, endTo);
+  });
+
+  return builder.finish();
+}
+
+/**
+ *  Returns the decorations of the aliases that Obsidian splits into several nodes.
+ *
+ *  @param view - The editor with the text.
+ *  @param links - The decorations of the links that belong to a link type, see
+ *    {@link buildLinkDecorations}.
+ *
+ *  @returns One decoration for every such alias. An alias with a single node has none.
+ *
+ *  @issues #48
+ */
+export function buildAliasDecorations(view: EditorView, links: DecorationSet): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+  const tree    = syntaxTree(view.state);
+
+  links.between(0, view.state.doc.length, (from, to) => {
+    const [, alias] = parseWikiLink(view.state.sliceDoc(from, to));
+    const aliasFrom = to - 2 - alias.length;
+    // Obsidian hides a "|" at the end; it must not count as the last part.
+    const aliasTo   = aliasFrom + alias.replace(/\|+$/, "").length;
+
+    if (tree.resolveInner(aliasFrom, 1).to < aliasTo) builder.add(aliasFrom, aliasTo, PARTS);
   });
 
   return builder.finish();

@@ -15,6 +15,7 @@
  *  - #10 Add ESLint and a type check
  *  - #28 Add file headers and doc comments to all source files
  *  - #32 The prefix is replaced in code and across lines
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -184,7 +185,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       const waiting = { from: link.from };
 
       this.waiting.add(waiting);
-      setTimeout(() => {
+      window.setTimeout(() => {
         if (this.waiting.delete(waiting)) this.replacePrefix(view, waiting.from);
       }, 0);
     }

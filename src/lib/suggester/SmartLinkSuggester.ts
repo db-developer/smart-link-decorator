@@ -15,6 +15,7 @@
  *  - #20 Add a setting for the number of characters before aliases are suggested
  *  - #28 Add file headers and doc comments to all source files
  *  - #39 Selecting a suggestion on a canvas card inserts nothing
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -353,7 +354,7 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
     const titleClass = "smartlink-suggestion-title" +
       (suggestion.matchType === "alias" ? " smartlink-suggestion-alias" : "");
 
-    el.createEl("div", {
+    el.createDiv({
       text: suggestion.displayName,
       cls: titleClass
     });

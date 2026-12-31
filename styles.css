@@ -11,6 +11,7 @@
  *  - #8 Attach the styles without style elements
  *  - #28 Add file headers and doc comments to all source files
  *  - #45 An alias with several parts looks like several links in Live Preview
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -27,27 +28,23 @@
 }
 
 /*
- *  Obsidian splits an alias in Live Preview, e.g. at "[". The parts look like one link:
- *  only its ends are round. A further "|" is hidden, but still stands between two parts.
- *  Every part but the last one:
+ *  Obsidian splits an alias in Live Preview, e.g. at "[". The plugin puts an element
+ *  around the parts, so that they look like one link: only its ends are round.
  */
-.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias:has(+ .cm-link-alias [data-sld-type]) [data-sld-type] .cm-underline,
-.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias:has(+ [data-sld-type] + .cm-link-alias) [data-sld-type] .cm-underline {
+.cm-s-obsidian .smartlink-parts > .cm-link-alias:not(:last-child) [data-sld-type] .cm-underline {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   padding-right: 0;
 }
 
-/* every part but the first one */
-.cm-s-obsidian .cm-link-alias:has(> [data-sld-type]) + .cm-link-alias [data-sld-type] .cm-underline,
-.cm-s-obsidian .cm-link-alias:has(> [data-sld-type]) + [data-sld-type] + .cm-link-alias [data-sld-type] .cm-underline {
+.cm-s-obsidian .smartlink-parts > .cm-link-alias:not(:first-child) [data-sld-type] .cm-underline {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   padding-left: 0;
 }
 
 /* a tag in the alias looks like the rest of the link */
-.cm-s-obsidian .cm-hashtag.cm-link-alias:has([data-sld-type] .cm-underline) {
+.cm-s-obsidian .smartlink-parts > .cm-hashtag {
   padding: 0;
   border: none;
   background-color: transparent;

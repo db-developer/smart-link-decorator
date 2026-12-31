@@ -9,6 +9,7 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
  *  - #37 Links in the same span element get the style of the last one
+ *  - #48 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -96,13 +97,13 @@ describe("Running 06.dom/01.00.InternalLinkPostProcessorPlugin.test.ts", () => {
       expect(process(block).innerHTML).toBe(expected);
     });
 
-    test("creates the span in the window of the link", () => {
+    test("moves the span into the document of the link", () => {
       const doc = createDocument();
       doc.body.innerHTML = '<a class="internal-link">🧑Anna</a>';
       process(doc.body);
 
-      const { HTMLSpanElement: SpanOfWindow } = defined(doc.defaultView, "the window");
-      expect(doc.querySelector("[data-sld-type]")).toBeInstanceOf(SpanOfWindow);
+      expect(doc.body.innerHTML).toBe('<span data-sld-type="person"><a class="internal-link">🧑Anna</a></span>');
+      expect(defined(doc.querySelector("[data-sld-type]"), "the span").ownerDocument).toBe(doc);
       resetWindows();
     });
 
