@@ -2,9 +2,9 @@
 
 [\[BOTTOM\]](#100---2025-12-23) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md) • [\[README\]](README.md)
 
-All notable changes to this project will be documented in this file.
+This file records every change that affects users of the package, including changes to what its documentation says. Changes to files that only concern the repository, updates of devDependencies and pure revisions of the documentation (typos, style, rewording) are not recorded. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with the deviations listed in [docs/design-decisions.md](docs/design-decisions.md); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [Unreleased] - \<date\>
 
 ### Added
 
@@ -14,15 +14,26 @@ All notable changes to this project will be documented in this file.
 
 - No changes yet
 
+### Deprecated
+
+- No deprecations yet
+
+### Removed
+
+- No removals yet
+
 ### Fixed
 
 - No fixes yet
 
-## [1.1.2] - \<date\>
+### Security
+
+- No security fixes yet
+
+## [2.0.0] - 2026-12-31
 
 ### Added
 
-- The documentation has a contributing guide: how to propose and submit a change (#15)
 - The files of a release carry an artifact attestation (#9)
 - Settings page: the new tab "Suggestion list" sets the number of characters after
   which aliases are suggested, from 1 to 5. The default is 2, as before (#20)
@@ -33,6 +44,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Breaking:** Obsidian 1.15.1 or later is required, before it was 1.6.0. Older versions of
+  Obsidian keep version 1.1.1 of the plugin (#7)
 - The settings page shows the link types in a table and edits them in a dialog.
   It checks a link type before it is saved: prefix, emoji and name are required,
   and every prefix can be used only once (#7)
@@ -41,6 +54,8 @@ All notable changes to this project will be documented in this file.
 - Texts, settings and messages come from the packages `ts-obsidian-i18n`,
   `ts-obsidian-plugin`, `ts-obsidian-ui-settings` and `ts-obsidian-log` (#7)
 - The manifest names `db-developer` as the author and links to the profile on GitHub (#6)
+- The changelog says what it records and has sections for deprecated and removed features
+  and for security fixes
 
 ### Fixed
 
@@ -48,9 +63,9 @@ All notable changes to this project will be documented in this file.
 - An emoji that consists of several parts is no longer cut off in the settings (#7)
 - A failed start and failed saving of the settings are reported in a notice (#7)
 - Links are styled in Live Preview again. An update of Obsidian had changed the
-  structure of links, so that the styles applied in the reading view only
+  structure of links, so that the styles applied in the reading view only (#7)
 - Links in tables and callouts are styled in notes that are open already when the
-  plugin is enabled or its settings change
+  plugin is enabled or its settings change (#7)
 - A link type without a prefix no longer changes notes. It inserted its emoji every
   time the cursor left a link. An empty prefix or emoji matches no link anymore (#2)
 - An emoji that begins with a possible prefix, e.g. `1️⃣` with `1`, is inserted only
@@ -81,7 +96,6 @@ All notable changes to this project will be documented in this file.
 - README: the introduction describes what the plugin does. It no longer promises
   metadata or the status of the linked note, which the plugin has never shown (#20)
 - README: the tag of a link type is written without `@` and the prefix (#17)
-- ROADMAP: names the two cases in which the plugin changes a note (#17)
 
 ## [1.1.1] - 2025-12-24
 
@@ -126,4 +140,4 @@ All notable changes to this project will be documented in this file.
 
 [\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md) • [\[README\]](README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-30 05:53" } -->

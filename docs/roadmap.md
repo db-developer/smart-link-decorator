@@ -37,28 +37,13 @@ The plugin does not:
   reading view.
 - The suggestion list offers the notes of a link type while typing. Note names
   are found from the first character on, aliases by default from the second
-  character on.
+  character on. A setting changes this number.
 
 ## Planned releases
 
 Patch releases are not planned: they follow when a bug is fixed.
 
-| Version | Kind | Topic | State |
-| --- | --- | --- | --- |
-| 1.2.0 | minor | Aliases in the suggestion list | implemented, not released |
-
-<!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
-
-📦 implemented, waiting for the release
-
-<!-- volatile end -->
-
-### 1.2.0: Aliases in the suggestion list
-
-- 📦 **A setting for the number of characters before aliases are suggested.** So
-  far, aliases are always suggested from the second character on. This stays
-  the default
-  ([#20](https://github.com/db-developer/ts-notes-smart-link-decorator/issues/20)).
+None yet.
 
 ## Known limits
 
