@@ -138,6 +138,14 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
       expect(suggest({ Nala: person(), Zoe: person("Anna") }, "@@na")).toEqual(["filename: Nala", "alias: Anna"]);
     });
 
+    test("suggests aliases from the second character on, as described in the README", () => {
+      const names = { Anna: person(), Carl: person("Anton") };
+
+      expect(suggest(names, "@@")).toEqual(["filename: Anna", "filename: Carl"]);
+      expect(suggest(names, "@@A")).toEqual(["filename: Anna"]);
+      expect(suggest(names, "@@An")).toEqual(["filename: Anna", "alias: Anton"]);
+    });
+
     test("ignores case", () => {
       expect(suggest(notes, "@@ANT")).toEqual(["alias: Anton"]);
     });

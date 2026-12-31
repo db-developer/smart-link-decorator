@@ -24,6 +24,8 @@ All notable changes to this project will be documented in this file.
 
 - The documentation has a contributing guide: how to propose and submit a change (#15)
 - The files of a release carry an artifact attestation (#9)
+- README: describes how the suggestion list compares names and aliases, and that
+  aliases are suggested from the second character on (#20)
 
 ### Fixed
 

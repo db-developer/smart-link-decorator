@@ -62,6 +62,14 @@ While editing a note, Smart Link Decorator enhances the creation of internal lin
 
 When typing `@<prefix><characters>`, the editor automatically opens a suggestion list that is filtered to notes matching the link type defined by `@<prefix>`. This makes it possible to create internal links quickly while ensuring that only contextually relevant notes are suggested.
 
+The characters behind the prefix are compared with the beginning of the note names and, **from the second character on**, with any part of the aliases. Aliases are left out for a single character on purpose. If *Anna* and *Carl* are notes of the link type with the prefix `@`, and *Carl* has the alias *Anton*:
+
+| Typed | Suggested |
+| --- | --- |
+| `@@` | *Anna*, *Carl* |
+| `@@A` | *Anna* |
+| `@@An` | *Anna*, *Anton* |
+
 A note appears in the suggestion list of one or more link types only, if it is explicitly associated with the corresponding link type in its frontmatter. This association can be defined in one of the following ways:
 
 - by adding the link type identifier to the note’s frontmatter `tags`, without `@` and the prefix, e.g. `person`, or

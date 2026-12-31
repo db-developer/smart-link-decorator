@@ -163,6 +163,11 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    * The comparison is performed case-insensitively and matches if the query
    * occurs anywhere within an alias.
    *
+   * Aliases are suggested from the second character behind the prefix on, on
+   * purpose: {@link findMatchingAlias} removes one more character, so nothing
+   * is left to compare for a single one. {@link getSuggestions} compares the
+   * complete query afterwards.
+   *
    * @param cache - The cached metadata of the file.
    * @param str - The query string from the suggestion context.
    * @returns `true` if any alias contains the query string, otherwise `false`.
