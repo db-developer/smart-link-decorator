@@ -30,7 +30,6 @@
     "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-node-resolve": "^16.1.0",
-    "@rollup/plugin-strip": "^3.1.0",
     "@rollup/plugin-terser": "^1.1.0",
     "@rollup/plugin-typescript": "^12.4.0",
     "@stylistic/eslint-plugin": "^6.1.2",
