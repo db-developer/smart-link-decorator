@@ -12,6 +12,7 @@
  *  - #2 A link type without a prefix inserts its emoji again and again
  *  - #10 Add ESLint and a type check
  *  - #28 Add file headers and doc comments to all source files
+ *  - #37 Links in the same span element get the style of the last one
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -24,6 +25,9 @@
 import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
 import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
 import { startsWithMark              } from "../utils/match";
+
+// The attribute with the link type. Only elements of the plugin have it.
+const TYPE = "data-sld-type";
 
 /**
  *  Marks every link whose text starts with the emoji of a link type: the link gets a
@@ -131,7 +135,6 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
     public setDataSldType(
       node: { el: HTMLAnchorElement; span: HTMLSpanElement; index: number }
     ): { el: HTMLAnchorElement; span: HTMLSpanElement; index: number } {
-      const TYPE: string = "data-sld-type";
       const span = node.span;
       // The index was found in the same settings, see filterLinks.
       const mapping = this.settings.mappings[node.index]!;
@@ -145,21 +148,25 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
     }
 
     /**
-     *  Marks a link with its link type. A link without a `<span>` around it gets one.
+     *  Marks a link with its link type. The mark is a `<span>` around the link, which is
+     *  added if it is missing.
+     *
+     *  A `<span>` of the note or of another plugin is left alone: it can contain several
+     *  links and other text.
      *
      *  @param node - The link and the index of its link type.
      *
      *  @returns The link, the element around it and the index of its link type.
      *
-     *  @issues initial implementation, #1
+     *  @issues initial implementation, #1, #37
      */
     public ensureSpanWrapper(
       node: { el: HTMLAnchorElement; index: number }
     ): { el: HTMLAnchorElement; span: HTMLSpanElement; index: number } {
-      const SPAN: string = "span";
       let parentSpan = node.el.parentElement;
-      if (!parentSpan || parentSpan.tagName.toLowerCase() !== SPAN) {
-        const span = document.createElement(SPAN);
+      if (!parentSpan?.hasAttribute(TYPE)) {
+        // The link can be in a pop-out window, which has a document of its own.
+        const span = node.el.ownerDocument.createElement("span");
 
         // The new element takes the place of the link and gets the link as its content.
         node.el.replaceWith(span);
