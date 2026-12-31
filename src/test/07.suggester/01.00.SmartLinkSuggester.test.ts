@@ -146,6 +146,13 @@ describe("Running 07.suggester/01.00.SmartLinkSuggester.test.ts", () => {
       expect(suggest(names, "@@An")).toEqual(["filename: Anna", "alias: Anton"]);
     });
 
+    test("compares every character of the query with an alias, also the first one", () => {
+      const names = { Carl: person("Anton") };
+
+      expect(suggest(names, "@@nt")).toEqual(["alias: Anton"]);
+      expect(suggest(names, "@@xt")).toEqual([]);
+    });
+
     test("ignores case", () => {
       expect(suggest(notes, "@@ANT")).toEqual(["alias: Anton"]);
     });

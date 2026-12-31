@@ -179,7 +179,6 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
 
     // Remove the prefix character (first character of the query)
     const query = str.slice(1).toLowerCase();
-    if (!query) return false;
 
     return this.hasMatchingAlias(cache, query);
   }
@@ -199,9 +198,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *          otherwise `false`.
    */
   private fileStartsWith(file: TFile, str: string): boolean {
-    if (!str) return false;
+    // Without a name behind the prefix, every file matches
     if (str.length < 2) return true;
-
 
     // Remove the prefix character (first character of the query)
     const query = str.slice(1);
@@ -233,8 +231,6 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
    *          is found.
    */
   private getAliasListFirstMatch(aliases: unknown, query: string): string | null {
-    if (!aliases) return null;
-
     // Normalize aliases into an array of strings
     const aliasList: unknown[] = Array.isArray(aliases) ? aliases : [aliases];
 
@@ -318,10 +314,8 @@ export class SmartLinkSuggester extends EditorSuggest<SmartLinkSuggestion> {
 
     const score = (s: SmartLinkSuggestion) => {
       const name = s.displayName.toLowerCase();
-      let baseScore = 0;
-
-      if (name.startsWith(query)) baseScore = 2;
-      else if (name.includes(query)) baseScore = 1;
+      // Every suggestion includes the query, see getSuggestions
+      const baseScore = name.startsWith(query) ? 2 : 1;
 
       // Penalize longer display names: subtract the extra length
       const lengthPenalty = name.length - query.length;

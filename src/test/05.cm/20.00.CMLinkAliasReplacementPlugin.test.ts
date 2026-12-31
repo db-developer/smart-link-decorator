@@ -70,6 +70,10 @@ describe("Running 05.cm/20.00.CMLinkAliasReplacementPlugin.test.ts", () => {
       expect(type(createView("[[Berlin|>Berlin]] [[Anna|@Anna]"), "]")).toBe("[[Berlin|>Berlin]] [[Anna|🧑Anna]]");
     });
 
+    test("replaces the prefix of the inner link if links are nested", () => {
+      expect(type(createView("[[Berlin|>Berlin [[Anna|@Anna]"), "]")).toBe("[[Berlin|>Berlin [[Anna|🧑Anna]]");
+    });
+
     test("changes nothing while the note is not changed by typing", () => {
       const view = createView("[[Anna|@Anna]");
       view.dispatch({ changes: { from: 13, insert: "]" }, selection: { anchor: 14 } });

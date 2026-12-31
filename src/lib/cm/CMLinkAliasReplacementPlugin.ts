@@ -92,7 +92,6 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       if (tail !== "]]") return;
 
       // Attempt to extract the completed wikilink ending at the cursor.
-      // This also validates basic structure and guards against nesting.
       const link = this.extractCompletedWikilink(
         state.doc.toString(),
         cursorPos
@@ -147,8 +146,8 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * Performs alias resolution and schedules the corresponding text replacement.
      *
      * Given a completed or exited wikilink, this method:
-     * - Extracts alias information from the link text
-     * - Resolves the alias prefix to a replacement string (e.g. an emoji)
+     * - Extracts alias information from the link text, with the emoji that
+     *   belongs to the prefix
      * - Applies the replacement to the document
      *
      * Document mutations are deliberately deferred via `setTimeout` in order
@@ -167,8 +166,8 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       const aliasInfo = this.extractAlias(update, link.text, link.from);
       if (!aliasInfo) return;
 
-      // Resolve the alias to its replacement string (e.g. an emoji).
-      const replacement = this.resolveEmoji(update, aliasInfo.alias);
+      // A link type without an emoji replaces nothing.
+      const replacement = aliasInfo.emoji;
       if (!replacement) return;
 
       // Abort if the alias already matches the replacement to avoid
@@ -194,17 +193,15 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
     }
 
     /**
-     * Attempts to extract a completed, non-nested wikilink ending at the
-     * given cursor position.
+     * Attempts to extract a completed wikilink ending at the given cursor
+     * position. The caller has checked that "]]" is in front of the cursor.
      *
      * The method searches backwards from the cursor for the most recent
-     * opening wikilink delimiter ("[[") and validates that:
-     * - The text between the opening delimiter and the cursor ends with "]]"
-     * - No additional opening delimiter occurs inside the link, preventing
-     *   nested or malformed wikilinks
+     * opening wikilink delimiter ("[["). The link therefore never contains
+     * another opening delimiter: of nested links, the inner one is returned.
      *
-     * If these conditions are met, the wikilink range and its raw text are
-     * returned. Otherwise, the method returns null.
+     * Returns the range of the wikilink and its raw text, or null if there is
+     * no opening delimiter.
      */
     private extractCompletedWikilink(
       doc: string,
@@ -214,18 +211,8 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       const open = doc.lastIndexOf("[[", cursorPos - 1);
       if (open === -1) return null;
 
-      // Find the last opening delimiter before the cursor position
-      const text = doc.slice(open, cursorPos);
-
-      // Find the last opening delimiter before the cursor position
-      if (!text.endsWith("]]")) return null;
-
-      // Reject nested or malformed wikilinks by disallowing additional
-      // opening delimiters inside the candidate link text.
-      if (text.indexOf("[[", 2) !== -1) return null;
-
       // Return the absolute document range and the raw wikilink text.
-      return { from: open, to: cursorPos, text };
+      return { from: open, to: cursorPos, text: doc.slice(open, cursorPos) };
     }
 
     /**
@@ -277,6 +264,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
      * - alias: the extracted alias string
      * - from: the absolute document position where the alias starts
      * - prefixLength: the length of the matching prefix, used for replacement
+     * - emoji: the emoji that replaces the prefix
      *
      * Returns null if:
      * - No '|' character is found
@@ -287,7 +275,7 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       update: ViewUpdate,
       linkText: string,
       linkFrom: number
-    ): { alias: string; from: number; prefixLength: number } | null {
+    ): { alias: string; from: number; prefixLength: number; emoji: string } | null {
       // Find the pipe character separating the target from the alias
       const pipeIndex = linkText.indexOf("|");
       if (pipeIndex === -1) return null;
@@ -309,32 +297,12 @@ export const CMLinkAliasReplacementPlugin = ViewPlugin.fromClass(
       if (!mapping) return null;
 
       // Return alias information including absolute start position and prefix length
-      return { alias, from: linkFrom + aliasStart, prefixLength: mapping.prefix.length };
-    }
-
-    /**
-     * Resolves the emoji (or other replacement string) corresponding to a given alias.
-     *
-     * This method:
-     * 1) Retrieves the current prefix mappings from the SLD_SettingsFacet.
-     * 2) Finds the first mapping whose prefix matches the start of the alias.
-     * 3) Returns the associated emoji (or replacement string) if a mapping exists.
-     *
-     * Returns null if no matching mapping is found.
-     *
-     * Note:
-     * - This method is stateless and reads settings dynamically from the editor state.
-     * - It does not modify the document; it only performs lookup logic.
-     */
-    private resolveEmoji(update: ViewUpdate, alias: string): string | null {
-      // Retrieve current prefix mappings from the facet
-      const mappings = update.state.facet(SLD_SettingsFacet);
-
-      // Find the first mapping whose prefix matches the alias
-      const mapping = mappings.find(m => alias.startsWith(m.prefix));
-
-      // Return the emoji if found, otherwise null
-      return mapping?.emoji ?? null;
+      return {
+        alias,
+        from: linkFrom + aliasStart,
+        prefixLength: mapping.prefix.length,
+        emoji: mapping.emoji
+      };
     }
   }
 );
