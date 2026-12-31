@@ -10,8 +10,8 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #12 Update the devDependencies and remove unused ones
  *  - #28 Add file headers and doc comments to all source files
- *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
- *  - #43 Links in tables are not styled in source mode
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in Live Preview
+ *  - #43 Links whose target contains a tag or "*" are not styled in Live Preview
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.

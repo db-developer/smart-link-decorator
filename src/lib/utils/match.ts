@@ -8,7 +8,7 @@
  *//*
  *  Issues:
  *  - #2 A link type without a prefix inserts its emoji again and again
- *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in Live Preview
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.

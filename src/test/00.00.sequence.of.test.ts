@@ -8,6 +8,7 @@
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
+ *  - #45 An alias with several parts looks like several links in Live Preview
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -31,6 +32,7 @@ import "./03.settings/20.00.check.test";
 import "./04.css/01.00.values.test";
 import "./04.css/05.00.linkStyles.test";
 import "./04.css/10.00.StyleSheets.test";
+import "./04.css/15.00.styles.test";
 import "./05.cm/01.00.SettingsFacet.test";
 import "./05.cm/05.00.buildDecorations.test";
 import "./05.cm/05.10.buildDecorations.test";
