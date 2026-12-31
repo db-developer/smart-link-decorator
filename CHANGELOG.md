@@ -39,6 +39,7 @@ All notable changes to this project will be documented in this file.
   older versions of the plugin cannot read the new colors correctly (#7)
 - Texts, settings and messages come from the packages `ts-obsidian-i18n`,
   `ts-obsidian-plugin`, `ts-obsidian-ui-settings` and `ts-obsidian-log` (#7)
+- The manifest names `db-developer` as the author and links to the profile on GitHub (#6)
 
 ### Fixed
 

@@ -4,7 +4,7 @@
   "version": "1.1.1",
   "minAppVersion": "1.6.0",
   "description": "Categorize internal links with aliases into types and style them.",
-  "author": "Dirk Brenckmann <db.developer@gmx.de>",
-  "authorUrl": "https://slashlib.org",
+  "author": "db-developer",
+  "authorUrl": "https://github.com/db-developer",
   "isDesktopOnly": false
 }
