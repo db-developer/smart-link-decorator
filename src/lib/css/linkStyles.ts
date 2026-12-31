@@ -9,6 +9,7 @@
  *  Issues:
  *  - #7 Use the ts-obsidian packages for settings, translations and logging
  *  - #8 Attach the styles without style elements
+ *  - #35 A link type also styles the links of types whose name contains its own
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -28,15 +29,18 @@ import      { cssColor,
  *  has changed the link from `<a>` to `<span>`, and puts another element around a link
  *  to a missing note.
  *
+ *  The whole name is compared: it can be a part of the name of another link type, and it
+ *  can contain spaces.
+ *
  *  @param linkType - The name of the link type.
  *  @param state - What follows the link in the selector, e.g. `:hover`.
  *
  *  @returns The selector.
  *
- *  @issues #8
+ *  @issues #8, #35
  */
 function selectorOf(linkType: string, state = ""): string {
-  const type = `[data-sld-type*=${cssString(linkType)}]`;
+  const type = `[data-sld-type=${cssString(linkType)}]`;
 
   return `.cm-s-obsidian .cm-hmd-internal-link.cm-link-alias ${type} .cm-underline${state}, span${type} a.internal-link${state}`;
 }
@@ -92,13 +96,13 @@ function cssOfLinkType({ linkType, color, colorOpacity, background, backgroundOp
  *
  *  @returns The CSS, empty if there are no link types.
  *
- *  @issues #8
+ *  @issues #8, #35
  */
 export function generateLinkCss(mappings: readonly (PrefixMapping | null | undefined)[]): string {
   if (!Array.isArray(mappings)) return "";
 
   return mappings
-    .filter((mapping: PrefixMapping | null | undefined): mapping is PrefixMapping => typeof mapping?.linkType === "string")
+    .filter((mapping: PrefixMapping | null | undefined): mapping is PrefixMapping => (typeof mapping?.linkType === "string") && (mapping.linkType !== ""))
     .map(cssOfLinkType)
     .join("");
 }
