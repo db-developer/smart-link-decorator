@@ -10,6 +10,7 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #28 Add file headers and doc comments to all source files
  *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
+ *  - #43 Links in tables are not styled in source mode
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -95,8 +96,8 @@ describe( "Running 05.cm/05.10.buildDecorations.test.ts", () => {
       expect(result).toBeNull();
     });
 
-    test.each([1, 2, 3, 4, 5, 6])("returns null if the text ends after %i of the nodes", count => {
-      const nodes  = [START, PREFIX, PIPE, ALIAS, PIPE, ALIAS, END].slice(0, count);
+    test.each([1, 2, 3, 4, 5, 6, 7])("returns null if the text ends after %i of the nodes", count => {
+      const nodes  = [START, PREFIX, PREFIX, PIPE, ALIAS, PIPE, ALIAS, END].slice(0, count);
       const cursor = {
         node: { cursor() { return cursor; }, type: { name: defined(nodes.shift(), "a node") } },
         nextSibling() {

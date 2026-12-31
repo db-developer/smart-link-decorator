@@ -8,6 +8,8 @@
  *  - initial implementation (before issues were tracked)
  *  - #10 Add ESLint and a type check
  *  - #28 Add file headers and doc comments to all source files
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
+ *  - #43 Links in tables are not styled in source mode
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -87,6 +89,11 @@ describe( "Running 02.utils/15.00.parse.test.ts", () => {
       ["[[A|B [C]]", "B [C"]
     ])("keeps brackets and \"|\" in the alias of %j", (link, alias) => {
       expect(parseWikiLink(link)).toEqual(["A", alias]);
+    });
+
+    test("does not count the backslash in front of the \"|\" in a table as a part of the target", () => {
+      expect(parseWikiLink("[[A\\|B]]")).toEqual(["A", "B"]);
+      expect(parseWikiLink("[[\\|B]]")).toEqual(["", "B"]);
     });
 
     test("does not match text behind the first closing brackets", () => {
