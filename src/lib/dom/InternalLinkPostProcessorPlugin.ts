@@ -13,6 +13,7 @@
  *  - #10 Add ESLint and a type check
  *  - #28 Add file headers and doc comments to all source files
  *  - #37 Links in the same span element get the style of the last one
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -24,7 +25,8 @@
  */
 import { MarkdownPostProcessorPlugin } from "./MarkdownPostProcessorPlugin";
 import { SmartLinkSettings           } from "../settings/SmartLinkSettings";
-import { startsWithMark              } from "../utils/match";
+import { startsWithMark,
+         toVisibleText               } from "../utils/match";
 
 // The attribute with the link type. Only elements of the plugin have it.
 const TYPE = "data-sld-type";
@@ -101,7 +103,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
      *
      *  @returns The links that belong to a link type, each with the index of its emoji.
      *
-     *  @issues initial implementation, #1, #2
+     *  @issues initial implementation, #1, #2, #41
      */
     public filterLinks(
       links: readonly HTMLAnchorElement[],
@@ -110,8 +112,7 @@ export const InternalLinkPostProcessorPlugin = MarkdownPostProcessorPlugin.fromC
       const result: { el: HTMLAnchorElement; index: number }[] = [];
 
       for (const link of links) {
-        // A zero-width space in front of the emoji cannot be seen, but would hide it.
-        const text = link.textContent.replace(/\u200B/g, "").trim();
+        const text = toVisibleText(link.textContent);
         if (!text) continue;
 
         const idx = prefixes.findIndex(prefix => startsWithMark(text, prefix));

@@ -13,6 +13,7 @@
  *  - #10 Add ESLint and a type check
  *  - #14 Remove unused code and translate the German comments
  *  - #28 Add file headers and doc comments to all source files
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -29,7 +30,8 @@ import { Decoration,
 import { syntaxTree      } from "@codemirror/language";
 import { TreeCursor      } from "@lezer/common";
 import { PrefixMapping   } from "../types/PrefixMapping";
-import { startsWithMark  } from "../utils/match";
+import { startsWithMark,
+         toVisibleText   } from "../utils/match";
 import { parseWikiLink   } from "../utils/parse";
 
 // What `Decoration.mark` takes: the class and the attributes of a decoration.
@@ -44,6 +46,9 @@ type MarkDecorationSpec = Parameters<typeof Decoration.mark>[0];
  *    |       hmd-internal-link_link-alias-pipe
  *    alias   hmd-internal-link_link-alias
  *    ]]      formatting-link_formatting-link-end
+ *
+ *  An alias with certain characters, e.g. "[" or "*", is split into several nodes. All of
+ *  them have the parts of the alias in their name. A further "|" has the name of the first.
  */
 
 // The brackets of a link.
@@ -142,6 +147,20 @@ export function isInternalLinksAlias(fragments: string[]): boolean {
 }
 
 /**
+ *  Returns whether a node behind the first node of an alias still belongs to it. A
+ *  further "|" is a part of the alias.
+ *
+ *  @param fragments - The parts of the name of a node, see {@link getFragments}.
+ *
+ *  @returns `true` for a further node of the alias, otherwise `false`.
+ *
+ *  @issues #41
+ */
+function isAliasPart(fragments: string[]): boolean {
+  return isInternalLinksAlias(fragments) || isInternalLinksPipe(fragments);
+}
+
+/**
  *  Continues with `next` if the current node is the expected one.
  *
  *  @param cursor - A cursor at the node to check.
@@ -168,8 +187,8 @@ export function onMatchContinue(
 /**
  *  Returns the end of the link that starts at the current node.
  *
- *  A link consists of five nodes that follow each other: "[[", the target, "|", the
- *  alias and "]]". A link without an alias is not found.
+ *  A link consists of nodes that follow each other: "[[", the target, "|", one or more
+ *  nodes of the alias and "]]". A link without an alias is not found.
  *
  *  @param cursor - A cursor at the node to check; it is not moved.
  *
@@ -182,7 +201,7 @@ export function onMatchContinue(
  *  if (end) console.log(`a link from ${cursor.from} to ${end.to}`);
  *  ```
  *
- *  @issues none (initial implementation)
+ *  @issues initial implementation, #41
  */
 export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
   // A cursor of its own: the cursor of the caller stays where it is.
@@ -195,8 +214,12 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
       else return onMatchContinue( cursor, (fragments) => {return isInternalLinksPipe(fragments);}, (cursor)=> {
         if (!cursor.nextSibling()) return null;
         else return onMatchContinue( cursor, (fragments) => {return isInternalLinksAlias(fragments);}, (cursor)=> {
-          if (!cursor.nextSibling()) return null;
-          else return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
+          // The first node behind the alias, which can consist of several nodes.
+          do {
+            if (!cursor.nextSibling()) return null;
+          } while (isAliasPart(getFragments(cursor)));
+
+          return onMatchContinue( cursor, (fragments) => {return isFLinkEnd(fragments);}, (cursor)=> {
             // The end of the link.
             return cursor.node.cursor();
           });
@@ -213,6 +236,9 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
  *  alias. An empty prefix or emoji matches nothing. If no link type matches, nothing is
  *  added.
  *
+ *  Spaces in front of an emoji are ignored, as in the reading view. In front of a prefix
+ *  they are not: such a prefix is not replaced with the emoji either.
+ *
  *  @param builder - Collects the decorations.
  *  @param settings - The link types.
  *  @param spec - Further properties of the decoration, e.g. a class.
@@ -220,11 +246,13 @@ export function matchesInternalLink(cursor: TreeCursor): TreeCursor | null {
  *  @param startFrom - The position at which the link starts.
  *  @param endTo - The position behind the link.
  *
- *  @issues initial implementation, #2
+ *  @issues initial implementation, #2, #41
  */
 export function decorate(builder: RangeSetBuilder<Decoration>, settings: PrefixMapping[], spec: MarkDecorationSpec, alias: string, startFrom: number, endTo: number) {
+  const visible = toVisibleText(alias);
+
   for (const setting of settings) {
-    if (startsWithMark(alias, setting.prefix) || startsWithMark(alias, setting.emoji)) {
+    if (startsWithMark(alias, setting.prefix) || startsWithMark(visible, setting.emoji)) {
         const attributes = {"data-sld-type": setting.linkType};
         const newspec    = {...spec, attributes: { ...spec.attributes || {}, ...attributes }};
         const decoration = Decoration.mark( newspec );

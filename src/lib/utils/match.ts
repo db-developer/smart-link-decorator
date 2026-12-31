@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #2 A link type without a prefix inserts its emoji again and again
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -33,4 +34,19 @@
  */
 export function startsWithMark(alias: string, mark: string): boolean {
   return Boolean(alias && mark) && alias.startsWith(mark);
+}
+
+/**
+ *  Returns what can be seen of a text: without zero-width spaces, and without spaces at
+ *  its beginning and its end. A zero-width space in front of an emoji would hide it.
+ *
+ *  @param text - The text or the alias of a link.
+ *
+ *  @returns The visible text; an empty string if nothing is left, or if the text is
+ *           missing.
+ *
+ *  @issues #41
+ */
+export function toVisibleText(text: string | null | undefined): string {
+  return (text ?? "").replace(/\u200B/g, "").trim();
 }

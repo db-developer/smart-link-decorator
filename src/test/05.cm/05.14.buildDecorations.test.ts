@@ -10,6 +10,7 @@
  *  - #11 Cover the suggester, the settings page and the alias replacement with tests
  *  - #12 Update the devDependencies and remove unused ones
  *  - #28 Add file headers and doc comments to all source files
+ *  - #41 Links with brackets or a second "|" in the alias are not styled in the editor
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -60,6 +61,13 @@ describe( "Running 05.cm/05.14.buildDecorations.test.ts", () => {
         [2, 9, "b", "c"],
         [10, 17, "d", "e"],
         [17, 24, "f", "g"]
+      ]);
+    });
+
+    test("should call callback for links with brackets and \"|\" in the alias", () => {
+      expect(findIn("[[a|b [c] d]] [[e|f|g]]")).toEqual([
+        [0, 13, "a", "b [c] d"],
+        [14, 23, "e", "f|g"]
       ]);
     });
 
