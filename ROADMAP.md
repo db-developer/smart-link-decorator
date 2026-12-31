@@ -16,7 +16,7 @@ It is intended to provide transparency, not guarantees.
 
 - Add language info to settings tab
 - [Minor usability improvements in the settings UI.](docs/minor_usability_improvements_in_settings_ui.md)
-- [Additional validation and error handling for link type configuration.](docs/additional_validation_and_error%20handling_for_link_type_configuration.md)
+- [Additional validation and error handling for link type configuration.](docs/additional_validation_and_error_handling_for_link_type_configuration.md)
 - [Performance and stability improvements.](docs/performance_and_stability_improvements.md)
 
 ## Long-Term (Optional)
@@ -31,7 +31,9 @@ It is intended to provide transparency, not guarantees.
 
 ## Out of Scope (Things that will NOT be touched by this plugin)
 
-- Automatic modification of note content.
+- Automatic modification of note content, with two exceptions: the plugin
+  replaces the prefix in the alias of a link with the emoji of its link type,
+  and it inserts the link that is selected from a suggestion list.
 - Deep semantic analysis of note content.
 - Graph-level manipulation or visualization.
 - Workflow automation beyond link decoration.
