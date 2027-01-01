@@ -42,7 +42,7 @@ them.
 
 1. Open an issue that describes the change, or comment on an existing
    one.
-2. Create a branch for the issue and base your pull request on `main`.
+2. Create a branch for the issue and base your pull request on `master`.
 3. Make sure that these commands pass; they need Node.js 24 or later:
    - `npm run coverage`: all tests, with a coverage of 100 %
    - `npm run lint`
