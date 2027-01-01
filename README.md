@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
 ![Build & Test](https://github.com/db-developer/ts-notes-smart-link-decorator/actions/workflows/ci.yml/badge.svg)
+[![codecov](https://codecov.io/gh/db-developer/ts-notes-smart-link-decorator/branch/main/graph/badge.svg)](https://codecov.io/gh/db-developer/ts-notes-smart-link-decorator)
 [![Obsidian>=1.15.1](docs/images/obsidian-version.svg)](https://obsidian.md)
 
 [\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)

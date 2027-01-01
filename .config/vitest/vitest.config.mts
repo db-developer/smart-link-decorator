@@ -12,6 +12,7 @@
  *  - #13 Add a script that deploys the plugin to a vault
  *  - #14 Remove unused code and translate the German comments
  *  - #28 Add file headers and doc comments to all source files
+ *  - #51 Upload the coverage to Codecov and show it as a badge
  *
  *  © 2025 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -48,6 +49,8 @@ export default defineConfig({
     server: { deps: { inline: [/ts-obsidian-/] } },
     coverage: {
       provider: "v8",
+      // the CI uploads the lcov report
+      reporter: ["text", "lcov"],
       reportsDirectory: path.resolve(projectRoot, "build/coverage"),
       // every file of the plugin, also those no test loads
       include: ["src/lib/**/*.ts"],
