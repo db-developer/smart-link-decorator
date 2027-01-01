@@ -201,9 +201,27 @@ To avoid misunderstandings, this plugin intentionally does **not**:
 If you disable the plugin, the colors disappear. The emojis are part of your notes
 and stay.
 
-**Access to your vault:** The suggestion list goes through all notes to find those of
-a link type. It reads their names, aliases, tags and properties from the cache of
-Obsidian, not their text. The plugin makes no network requests.
+## Access to Your Vault
+
+The plugin styles the links in the notes that you open, and it changes a note only as
+described above. It makes no network requests.
+
+### Vault Enumeration
+
+In the community directory of Obsidian, the scorecard of this plugin contains this note:
+
+> **Vault Enumeration:** Enumerates all files in the vault (`vault.getFiles`, `getMarkdownFiles`, etc.). Gives the plugin access to every file path in the vault.
+
+That is true, and there is one reason for it: **the suggestion list.** It offers the
+notes that belong to a link type. To find them, the plugin has to go through the list
+of all notes (`getMarkdownFiles`).
+
+- The plugin reads the names, paths, aliases, tags and properties of the notes from the
+  cache of Obsidian, not their text.
+- It goes through the notes only while the suggestion list is in use, not when Obsidian
+  starts.
+- It does not store the list and does not send it anywhere. Only the link that you
+  select is inserted into your note.
 
 ## Documentation & Resources
 
